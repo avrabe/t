@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+import json
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RIVET = os.environ.get("RIVET") or shutil.which("rivet") or "rivet"
+
+
+def run_command(arguments):
+    return subprocess.run(arguments, cwd=ROOT, text=True, capture_output=True)
+
+
+def rivet_json(*arguments):
+    result = run_command([RIVET, "--quiet", *arguments])
+    if result.returncode != 0:
+        raise AssertionError(
+            f"rivet {' '.join(arguments)} exited {result.returncode}\n"
+            f"stdout: {result.stdout}\nstderr: {result.stderr}"
+        )
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as error:
+        raise AssertionError(
+            f"rivet {' '.join(arguments)} returned invalid JSON: {result.stdout!r}"
+        ) from error
+
+
+def get_artifact(artifact_id):
+    return rivet_json("get", artifact_id, "--format", "json")
+
+
+def list_artifacts(artifact_type):
+    return rivet_json(
+        "list", "--type", artifact_type, "--format", "json", "--full"
+    )["artifacts"]
+
+
+def link_targets(artifact, link_type):
+    return {
+        link["target"]
+        for link in artifact.get("links", [])
+        if link.get("type") == link_type
+    }
+
+
+def normalized(value):
+    return json.dumps(value, sort_keys=True).lower()
+
+
+class ProjectContractTests(unittest.TestCase):
+    maxDiff = None
+
+    def test_validation_and_graph_oracles(self):
+        # rivet: verifies REQ-008
+        validation = rivet_json("validate", "--format", "json")
+        self.assertEqual("PASS", validation["result"])
+        self.assertEqual(0, validation["errors"])
+        self.assertEqual(0, validation["warnings"])
+        self.assertEqual(0, validation["infos"])
+        self.assertEqual([], validation["diagnostics"])
+
+        bidirectional = rivet_json("check", "bidirectional", "--format", "json")
+        self.assertEqual([], bidirectional["violations"])
+        gaps = rivet_json("check", "gaps-json", "--format", "json")
+        self.assertEqual(0, gaps["total"])
+        self.assertEqual([], gaps["gaps"])
+
+        stats = rivet_json("stats", "--format", "json")
+        listing = rivet_json("list", "--format", "json")
+        orphans = rivet_json("list", "--orphans", "--format", "json")
+        self.assertEqual(0, stats["broken_links"])
+        self.assertEqual([], stats["orphans"])
+        self.assertEqual(stats["total"], listing["count"])
+        ids = [artifact["id"] for artifact in listing["artifacts"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(0, orphans["count"])
+
+        coverage = rivet_json("coverage", "--strict-empty", "--format", "json")
+        self.assertFalse(coverage["overall"]["empty_scope"])
+        self.assertEqual(100.0, coverage["overall"]["percentage"])
+
+    def test_primary_detection_and_baseline_contract(self):
+        # rivet: verifies REQ-001
+        # rivet: verifies REQ-003
+        # rivet: verifies REQ-005
+        # rivet: verifies REQ-007
+        card = get_artifact("EXP-002")
+        fields = card["fields"]
+        question = fields["question"].lower()
+        self.assertIn("unseen", question)
+        self.assertIn("future", question)
+        self.assertIn("false-alert", question)
+
+        metric = fields["metric"].lower()
+        for term in (
+            "pr-auc",
+            "false-alerts/day",
+            "time-to-detection",
+            "calibration",
+            "latency",
+            "memory",
+            "throughput",
+            "confidence intervals",
+        ):
+            self.assertIn(term, metric)
+
+        arm_ids = {arm["id"] for arm in fields["arms"]}
+        self.assertTrue(
+            {
+                "temporal-jepa",
+                "t-jepa",
+                "xgboost",
+                "tabicl",
+                "cnn-bilstm",
+                "autoencoder",
+                "deepsvdd",
+            }.issubset(arm_ids)
+        )
+        self.assertGreaterEqual(len(fields["seeds"]), 2)
+        self.assertTrue(
+            all(
+                isinstance(seed, int) and not isinstance(seed, bool)
+                for seed in fields["seeds"]
+            )
+        )
+        self.assertTrue(fields["acceptance-rule"].strip())
+        self.assertTrue(fields["kill-rule"].strip())
+        self.assertTrue((ROOT / fields["judge"]["path"]).is_file())
+        self.assertTrue(
+            {"REQ-001", "REQ-003", "REQ-005", "REQ-007"}.issubset(
+                link_targets(card, "informs")
+            )
+        )
+
+    def test_temporal_holdout_and_drift_contract(self):
+        # rivet: verifies REQ-002
+        # rivet: verifies REQ-004
+        card_text = normalized(get_artifact("EXP-002"))
+        for term in ("unseen", "future", "leakage", "attack families"):
+            self.assertIn(term, card_text)
+        plan = (ROOT / "docs" / "experiment-plan.md").read_text().lower()
+        for term in ("earliest period", "final test", "threshold", "mawiflow"):
+            self.assertIn(term, plan)
+        self.assertIn("never recycle the final test set for tuning", plan)
+        dataset_reference = normalized(get_artifact("REF-006"))
+        for year in ("2011", "2016", "2021"):
+            self.assertIn(year, dataset_reference)
+
+    def test_claim_separation_and_evidence_provenance(self):
+        # rivet: verifies REQ-006
+        # rivet: verifies REQ-008
+        # rivet: verifies REQ-009
+        detector = get_artifact("EXP-002")
+        response = get_artifact("EXP-004")
+        self.assertNotIn("REQ-011", link_targets(detector, "informs"))
+        self.assertIn("REQ-011", link_targets(response, "informs"))
+
+        for card_id in ("EXP-001", "EXP-002", "EXP-003", "EXP-004"):
+            card = get_artifact(card_id)
+            self.assertEqual("draft", card["status"])
+            self.assertIsNone(card.get("frozen"))
+            self.assertTrue(card["fields"]["judge"]["path"])
+        stats = rivet_json("stats", "--format", "json")
+        self.assertNotIn("experiment-verdict", stats["types"])
+
+        withdrawn = normalized(get_artifact("REF-002"))
+        self.assertIn("withdrawn", withdrawn)
+        self.assertIn("do not cite", withdrawn)
+        self.assertIn("may not hold", withdrawn)
+        thesis = normalized(get_artifact("REF-003"))
+        self.assertIn("not peer-reviewed", thesis)
+        self.assertIn("no reduction", thesis)
+        self.assertIn("inconsistencies", thesis)
+
+    def test_followup_and_deployment_safety_contract(self):
+        # rivet: verifies REQ-010
+        # rivet: verifies REQ-011
+        # rivet: verifies REQ-012
+        features = list_artifacts("feature")
+        idea_ids = {
+            feature["id"]
+            for feature in features
+            if "idea" in feature.get("tags", [])
+        }
+        self.assertTrue(
+            {"FEAT-008", "FEAT-009", "FEAT-010", "FEAT-011", "FEAT-012", "FEAT-013", "FEAT-014"}.issubset(idea_ids)
+        )
+
+        response = get_artifact("EXP-004")
+        response_text = normalized(response)
+        self.assertIn("live-infrastructure", response_text)
+        self.assertIn("stop immediately", response_text)
+        self.assertTrue(
+            {"dreamer-rssm", "model-free-ppo"}.issubset(
+                {arm["id"] for arm in response["fields"]["arms"]}
+            )
+        )
+        verification = get_artifact("VER-006")
+        self.assertTrue(
+            {"REQ-011", "REQ-012"}.issubset(link_targets(verification, "verifies"))
+        )
+        plan = (ROOT / "docs" / "experiment-plan.md").read_text().lower()
+        self.assertIn("human review", plan)
+        deployment_requirement = normalized(get_artifact("REQ-012"))
+        self.assertIn("rollback", deployment_requirement)
+        self.assertIn("human security review", deployment_requirement)
+
+    def test_security_traceability_contract(self):
+        # rivet: verifies SECREQ-001
+        requirement = get_artifact("SECREQ-001")
+        design = get_artifact("SECDESIGN-001")
+        verification = get_artifact("SECVER-001")
+        self.assertIn("SECGOAL-001", link_targets(requirement, "derives-from"))
+        self.assertIn("SECREQ-001", link_targets(design, "satisfies"))
+        self.assertTrue(
+            {"SECREQ-001", "SECDESIGN-001"}.issubset(
+                link_targets(verification, "verifies")
+            )
+        )
+
+    def test_draft_judge_fails_closed(self):
+        # rivet: verifies REQ-008
+        # rivet: verifies REQ-009
+        judge = ROOT / "tools" / "judge.py"
+        existing = run_command(
+            [
+                sys.executable,
+                str(judge),
+                "--card",
+                str(ROOT / "artifacts" / "experiments.yaml"),
+                "--evidence",
+                str(ROOT / "artifacts" / "experiments.yaml"),
+            ]
+        )
+        self.assertEqual(2, existing.returncode)
+        self.assertEqual("", existing.stdout.strip())
+        self.assertIn("No verdict produced", existing.stderr)
+
+        missing = run_command(
+            [
+                sys.executable,
+                str(judge),
+                "--card",
+                str(ROOT / "missing-card.yaml"),
+                "--evidence",
+                str(ROOT / "missing-evidence.json"),
+            ]
+        )
+        self.assertEqual(2, missing.returncode)
+        self.assertIn("Missing draft judge inputs", missing.stderr)
+
+    def test_source_marker_coverage_is_nonempty(self):
+        # rivet: verifies REQ-008
+        coverage = rivet_json("coverage", "--tests", "--format", "json")
+        self.assertGreater(coverage["total_markers"], 0)
+        self.assertEqual([], coverage["broken_refs"])
+        self.assertEqual([], coverage["uncovered"])
+
+    def test_python_sources_compile(self):
+        # rivet: verifies REQ-008
+        for path in (ROOT / "tools" / "judge.py", Path(__file__)):
+            compile(path.read_text(), str(path), "exec")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -322,8 +322,8 @@ artifacts:
     tags: [verification, exp-001, exp-002]
     fields:
       method: analysis
-      test-name: primary_detection_evidence
-      test-location: tools/judge.py
+      test-name: test_primary_detection_and_baseline_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-001
@@ -341,8 +341,8 @@ artifacts:
     tags: [verification, leakage, drift]
     fields:
       method: automated-test
-      test-name: split_and_drift_audit
-      test-location: tools/judge.py
+      test-name: test_temporal_holdout_and_drift_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-002
@@ -358,8 +358,8 @@ artifacts:
     tags: [verification, provenance, reproducibility]
     fields:
       method: review
-      test-name: claim_and_provenance_review
-      test-location: docs/experiment-plan.md
+      test-name: test_claim_separation_and_evidence_provenance
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-006
@@ -377,8 +377,8 @@ artifacts:
     tags: [verification, streaming, calibration]
     fields:
       method: test
-      test-name: streaming_cost_and_calibration
-      test-location: tools/judge.py
+      test-name: test_primary_detection_and_baseline_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-007
@@ -392,8 +392,8 @@ artifacts:
     tags: [verification, robustness, backlog]
     fields:
       method: review
-      test-name: robustness_hypothesis_review
-      test-location: docs/idea-backlog.md
+      test-name: test_followup_and_deployment_safety_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-010
@@ -407,8 +407,8 @@ artifacts:
     tags: [verification, safety, deployment]
     fields:
       method: review
-      test-name: simulator_and_deployment_gate
-      test-location: docs/experiment-plan.md
+      test-name: test_followup_and_deployment_safety_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-011

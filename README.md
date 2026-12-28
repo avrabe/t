@@ -43,6 +43,8 @@ A positive result at one level is not evidence for the others.
 - `configs/README.md`: status of planned experiment configuration files.
 - `tools/judge.py`: draft judge boundary; it is not an experiment result or an approved judge yet.
 - `schemas/`: vendored Rivet schema definitions pinned for repeatable validation.
+- `tests/test_project.py`: standard-library contract tests with requirement-linked Rivet markers.
+- `.github/workflows/verify.yml`: pinned Rivet download, checksum verification, tests, and oracle gates.
 
 ## Rivet baseline
 
@@ -55,6 +57,20 @@ rivet validate
 rivet list
 rivet stats
 ```
+
+## Verification
+
+Run the requirement-linked contract suite and oracle gates with:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+rivet check bidirectional
+rivet check gaps-json
+rivet coverage --strict-empty
+rivet coverage --tests
+```
+
+Set `RIVET=/absolute/path/to/rivet` if the binary is not on `PATH`. The suite checks artifact graph integrity, experiment-card contracts, temporal holdouts, baseline and metric coverage, evidence cautions, safety gates, security traceability, and fail-closed draft-judge behavior. It does not train a model or execute the planned JEPA experiments.
 
 The verified sandbox binary can also be invoked by its absolute path when working in the original setup environment.
 

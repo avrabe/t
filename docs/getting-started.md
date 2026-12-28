@@ -18,9 +18,16 @@ rivet validate
 rivet list
 rivet stats
 rivet list --orphans
+rivet check bidirectional
+rivet check gaps-json
+rivet coverage --strict-empty
+rivet coverage --tests
+python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-The expected baseline result is `PASS` with zero warnings, 73 artifacts, zero broken links, and zero orphans. The schemas are vendored under `schemas/`; do not replace them casually because validation rules are part of the baseline.
+If Rivet is not on `PATH`, set `RIVET=/absolute/path/to/rivet` for the unittest command. The expected baseline result is `PASS` with zero warnings, 73 artifacts, zero broken links, zero orphans, nine passing tests, 18 source markers, and no uncovered requirements. The schemas are vendored under `schemas/`; do not replace them casually because validation rules are part of the baseline.
+
+The tests check planning and traceability contracts, not model accuracy. They do not run the draft JEPA experiments or turn the draft judge into evidence. The CI workflow downloads Rivet 0.44.1, verifies its pinned SHA-256, and runs the same test and oracle commands.
 
 ## Work on an idea
 
