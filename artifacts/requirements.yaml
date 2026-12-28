@@ -1,0 +1,156 @@
+artifacts:
+  - id: REQ-001
+    type: requirement
+    title: Test temporal JEPA for unseen-attack detection at a fixed alert budget
+    status: draft
+    description: >
+      The project shall test whether temporal JEPA representations improve detection of unseen attacks and future traffic at a pre-registered operational false-alert budget compared with strong baselines. A representation probe alone shall not satisfy this requirement.
+    tags: [jepa, intrusion-detection, primary-question]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        the primary detection card reports final unseen-period, unseen-family, and unseen-entity results at the frozen alert budget, with per-seed predictions and confidence intervals.
+
+  - id: REQ-002
+    type: requirement
+    title: Prevent temporal, attack-family, and entity leakage
+    status: draft
+    description: >
+      All comparisons shall use earliest-period training, later-period or attack-family validation, and final future-period, unseen-family, and unseen-network tests. Final test data shall not tune features, models, thresholds, or alert budgets.
+    tags: [evaluation, leakage, holdout]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        the prerequisite audit and the primary detection card include split manifests and an automated leakage review; any test-set tuning invalidates the run.
+
+  - id: REQ-003
+    type: requirement
+    title: Report operational detection metrics with uncertainty
+    status: draft
+    description: >
+      The evaluation shall report PR-AUC, recall at fixed false-positive rate, false alerts per day, time-to-detection, calibration, and confidence intervals across seeds, with rare-attack and unseen-family results shown separately.
+    tags: [metrics, operations, uncertainty]
+    fields:
+      priority: must
+      category: non-functional
+      verification-criteria: >
+        The judge output contains every required metric, the operating point, per-seed values, and aggregate uncertainty for each arm.
+
+  - id: REQ-004
+    type: requirement
+    title: Measure temporal drift and cross-period degradation
+    status: draft
+    description: >
+      The project shall evaluate performance over time using approved temporal data such as MAWIFlow 2011, 2016, and 2021, and shall report degradation rather than only a random-split average.
+    tags: [drift, temporal, mawi flow]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        the primary detection card produces performance-over-time curves and a cross-period degradation summary for every comparator.
+
+  - id: REQ-005
+    type: requirement
+    title: Compare against strong and adjacent baselines
+    status: draft
+    description: >
+      The comparison shall include applicable XGBoost, Random Forest, TabICL, T-JEPA, autoencoder/VAE, DeepSVDD, CNN-BiLSTM, DeepLog/LogBERT, supervised Transformer, SAFE, and non-contrastive SSL baselines, with any omission justified before freezing.
+    tags: [baselines, comparison]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        the prerequisite audit reproduces the applicable baselines and the primary detection card reports the same pre-registered comparison set or a documented invalidation.
+
+  - id: REQ-006
+    type: requirement
+    title: Separate representation, detection, and response claims
+    status: draft
+    description: >
+      Representation quality, operational detection, and action-conditioned world-model or response capability shall have separate hypotheses, evidence packages, and verdicts. No detector-only result shall be described as response capability.
+    tags: [claims, world-models, scope]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        the primary detection card and the optional response card have distinct metrics and verdicts, and the final report maps every claim to its own evidence.
+
+  - id: REQ-007
+    type: requirement
+    title: Measure streaming cost and calibration
+    status: draft
+    description: >
+      The evaluation shall record streaming latency, memory, throughput, and calibration so that a detection gain can be assessed against deployment cost and alert interpretability.
+    tags: [streaming, latency, calibration]
+    fields:
+      priority: should
+      category: non-functional
+      verification-criteria: >
+        the primary detection card includes resource measurements and reliability/calibration outputs for every arm on the same hardware protocol.
+
+  - id: REQ-008
+    type: requirement
+    title: Preserve reproducible and tamper-evident experiment evidence
+    status: draft
+    description: >
+      Each run shall record seeds, configurations, data hashes, split manifests, full commit SHA, judge output, and hashed evidence. Experiment cards shall be frozen before runs and shall not be edited afterward.
+    tags: [reproducibility, rivet, evidence]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        Rivet validation and the evidence audit confirm the frozen card, run commit, judge output, and evidence hashes before a verdict is accepted.
+
+  - id: REQ-009
+    type: requirement
+    title: Record evidence quality and citation limitations
+    status: draft
+    description: >
+      The research register shall distinguish peer-reviewed, preprint, thesis, withdrawn, inaccessible, and adjacent-work evidence. Withdrawn JA4-JEPA numbers shall not be used as reliable support, and label or benchmark inconsistencies shall be reported.
+    tags: [research, citations, evidence-quality]
+    fields:
+      priority: must
+      category: non-functional
+      verification-criteria: >
+        The data audit and final report list evidence provenance and limitations, including the withdrawn JA4-JEPA preprint and the Politecnico thesis cautions.
+
+  - id: REQ-010
+    type: requirement
+    title: Evaluate robustness and adaptation as separate follow-ups
+    status: draft
+    description: >
+      Uncertainty, continual adaptation, poisoning resistance, adversarial evasion, explainability, graph context, and multimodal transfer shall be tested as separate hypotheses with explicit threat models and kill rules.
+    tags: [robustness, continual-learning, backlog]
+    fields:
+      priority: could
+      category: functional
+      verification-criteria: >
+        Each approved follow-up has a new draft card, baseline, threat model or ablation, and a pre-registered boundary condition.
+
+  - id: REQ-011
+    type: requirement
+    title: Restrict response experiments to approved defensive simulators
+    status: draft
+    description: >
+      Any action-conditioned response experiment shall run only in CyberWheel or another approved defensive simulator, with Dreamer/CyberWorld-style and model-free PPO baselines and no connection to live infrastructure.
+    tags: [response, simulator, safety]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        the optional response card has a separate safety review, simulator manifest, action budget, and response-specific verdict before execution.
+
+  - id: REQ-012
+    type: requirement
+    title: Require human operational review before deployment
+    status: draft
+    description: >
+      A deployment candidate shall require human security review, an approved data/privacy basis, a fixed alert budget, rollback criteria, and a documented decision; a benchmark score alone shall not authorize deployment.
+    tags: [deployment, human-review, safety]
+    fields:
+      priority: should
+      category: constraint
+      verification-criteria: >
+        The deployment review records the operating budget, data approval, rollback trigger, reviewer, and residual risks.

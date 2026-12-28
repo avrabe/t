@@ -1,0 +1,502 @@
+artifacts:
+  - id: REF-001
+    type: academic-reference
+    title: "GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning"
+    status: draft
+    description: >
+      Terminology guardrail: GEPA is reflective prompt evolution, not a world model or JEPA.
+    tags: [gepa, terminology, prompt-optimization]
+    fields:
+      authors: "Lakshya A Agrawal; Shangyin Tan; Dilara Soylu; Noah Ziems; Rishi Khare; Krista Opsahl-Ong; Arnav Singhvi; Herumb Shandilya; Michael J Ryan; Meng Jiang; Christopher Potts; Koushik Sen; Alexandros G. Dimakis; Ion Stoica; Dan Klein; Matei Zaharia; Omar Khattab"
+      year: 2025
+      venue: arXiv preprint
+      url: https://arxiv.org/abs/2507.19457
+      key-finding: >
+        GEPA uses natural-language reflection and Pareto-front prompt search to improve compound AI systems, reporting gains over GRPO and MIPROv2 in its evaluated tasks.
+      relevance: >
+        Keep GEPA separate from JEPA in the research narrative; it could only be a later experiment-harness tool, not evidence for a world model.
+    links:
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-002
+    type: academic-reference
+    title: "Applying JEPA-Style Predictive Learning to JA4-Derived Network Fingerprints"
+    status: draft
+    description: >
+      Direct JEPA-style network-fingerprint work, with a mandatory withdrawal warning.
+    tags: [jepa, ja4, network-fingerprint, withdrawn]
+    fields:
+      authors: "Aygul Zagidullina; Javier Izquierdo"
+      year: 2026
+      venue: "arXiv:2607.08465; v2 withdrawn"
+      url: https://arxiv.org/abs/2607.08465
+      key-finding: >
+        The v1 manuscript reports JEPA-style embeddings from JA4-derived fingerprints and protocol-family probes, but v2 was withdrawn because the manuscript requires substantial revision following further validation and its findings may not hold.
+      relevance: >
+        Use only as a cautious prior-art pointer. Do not cite its numerical results as reliable evidence or as an operational intrusion-detection claim.
+    links:
+      - type: traces-to
+        target: REQ-001
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-003
+    type: academic-reference
+    title: "JEPA Representation Learning for Intrusion Detection on Real-World Drifting Network Traffic"
+    status: draft
+    description: >
+      Politecnico di Torino master's thesis by Bekhzod Anvarov; direct but non-peer-reviewed JEPA-IDS evidence.
+    tags: [jepa, intrusion-detection, thesis, drift]
+    fields:
+      authors: "Bekhzod Anvarov"
+      year: 2026
+      venue: Politecnico di Torino
+      url: https://webthesis.biblio.polito.it/view/classes/CLASSE=5FLM-32/2026.html
+      key-finding: >
+        The author summary reports experiments on MAWIFlow traffic from 2011, 2016, and 2021, better linear separation, no reduction in cross-year performance drop, and label-meaning and benchmark-metric inconsistencies.
+      relevance: >
+        Motivates temporal holdouts and data audits. The thesis is not peer-reviewed and its PDF was not retrieved for this baseline; verify the original before citing details.
+    links:
+      - type: traces-to
+        target: REQ-001
+      - type: traces-to
+        target: REQ-004
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-004
+    type: academic-reference
+    title: "T-JEPA: Augmentation-Free Self-Supervised Learning for Tabular Data"
+    status: draft
+    description: >
+      Augmentation-free tabular JEPA baseline and representation-learning reference.
+    tags: [jepa, tabular, baseline, iclr]
+    fields:
+      authors: "Hugo Thimonier; José Lucas De Melo Costa; Fabrice Popineau; Arpad Rimmel; Bich-Liên Doan"
+      year: 2024
+      venue: ICLR 2025
+      url: https://arxiv.org/abs/2410.05016
+      key-finding: >
+        T-JEPA predicts latent representations of one feature subset from another without augmentations and reports strong general tabular classification and regression results, with regularization tokens important for avoiding collapse.
+      relevance: >
+        Include as a tabular JEPA comparator and collapse/ablation reference; its general tabular results are not IDS-specific proof.
+    links:
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: DD-001
+
+  - id: REF-005
+    type: academic-reference
+    title: "Evaluating Tabular Representation Learning for Network Intrusion Detection"
+    status: draft
+    description: >
+      Systematic adjacent evidence on tabular representation learning for NetFlow intrusion detection.
+    tags: [nids, tabular, representation-learning, baselines]
+    fields:
+      authors: "Muhammad Usman Butt; Andreas Hotho; Daniel Schlör"
+      year: 2026
+      venue: "arXiv:2605.02519"
+      url: https://arxiv.org/abs/2605.02519
+      key-finding: >
+        TabICL achieves the best supervised classification result on CIDDS, while autoencoders and end-to-end Transformers are competitive on average rank; no approach dominates everywhere, supervised methods substantially outperform unsupervised anomaly detection, transfer varies, and rare attacks remain difficult.
+      relevance: >
+        Requires strong supervised and unsupervised baselines, cross-dataset tests, rare-attack reporting, and avoidance of a universal-winner claim.
+    links:
+      - type: traces-to
+        target: REQ-001
+      - type: traces-to
+        target: REQ-005
+
+  - id: REF-006
+    type: academic-reference
+    title: "MAWIFlow Benchmark: Realistic Flow-Based Evaluation for Network Intrusion Detection"
+    status: draft
+    description: >
+      Temporal flow benchmark derived from MAWILAB v1.1 trans-Pacific backbone traffic.
+    tags: [mawi flow, dataset, temporal-drift, nids]
+    fields:
+      authors: "Joshua Schraven; Alexander Windmann; Oliver Niggemann"
+      year: 2025
+      venue: "arXiv:2506.17041"
+      url: https://arxiv.org/abs/2506.17041
+      key-finding: >
+        MAWIFlow provides flow data from January 2011, 2016, and 2021; tree classifiers degrade over time while CNN-BiLSTM generalizes better in the paper's experiments.
+      relevance: >
+        Candidate dataset for temporal holdouts and drift curves, subject to label, preprocessing, license, and usage approval audits.
+    links:
+      - type: traces-to
+        target: REQ-002
+      - type: traces-to
+        target: REQ-004
+
+  - id: REF-007
+    type: academic-reference
+    title: "SAFE: Self-Supervised Anomaly Detection Framework for Intrusion Detection"
+    status: draft
+    description: >
+      Masked-autoencoder IDS baseline adjacent to, but distinct from, JEPA.
+    tags: [safe, masked-autoencoder, self-supervised, nids]
+    fields:
+      authors: "Elvin Li; Zhengli Shang; Onat Gungor; Tajana Rosing"
+      year: 2025
+      venue: "arXiv:2502.07119"
+      url: https://arxiv.org/abs/2502.07119
+      key-finding: >
+        SAFE transforms tabular network data into an image-like format for masked autoencoders and reports improved novelty-detection results over its selected baselines.
+      relevance: >
+        Use as an adjacent self-supervised baseline; do not count its results as JEPA evidence.
+    links:
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-010
+
+  - id: REF-008
+    type: academic-reference
+    title: "An Investigation into the Performance of Non-Contrastive Self-Supervised Learning Methods for Network Intrusion Detection"
+    status: draft
+    description: >
+      Non-contrastive SSL comparison with encoder and augmentation ablations.
+    tags: [self-supervised, non-contrastive, nids, baselines]
+    fields:
+      authors: "Hamed Fard; Tobias Schalau; Gerhard Wunder"
+      year: 2025
+      venue: "arXiv:2510.02349"
+      url: https://arxiv.org/abs/2510.02349
+      key-finding: >
+        The study compares five non-contrastive SSL methods, three encoders, and six augmentations on UNSW-NB15 and 5G-NIDD, with DeepSVDD and autoencoder baselines.
+      relevance: >
+        Informs augmentation, encoder, and anomaly-detector baselines and the need to report dataset-dependent effects.
+    links:
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-010
+
+  - id: REF-009
+    type: academic-reference
+    title: "CND-IDS: Continual Novelty Detection for Intrusion Detection Systems"
+    status: draft
+    description: >
+      Continual novelty-detection reference for streaming drift and scarce labels.
+    tags: [continual-learning, novelty-detection, nids]
+    fields:
+      authors: "Sean Fuhrman; Onat Gungor; Tajana Rosing"
+      year: 2025
+      venue: "arXiv:2502.14094"
+      url: https://arxiv.org/abs/2502.14094
+      key-finding: >
+        CND-IDS combines continually updated representations with PCA reconstruction novelty detection and reports improvements over a selected unsupervised continual-learning baseline.
+      relevance: >
+        Motivates continual-adaptation experiments with forgetting, rollback, alert-stability, and poisoning checks.
+    links:
+      - type: traces-to
+        target: REQ-004
+      - type: traces-to
+        target: REQ-010
+
+  - id: REF-010
+    type: academic-reference
+    title: "CyberWorld: World Models for Sample-Efficient Autonomous Cyber Defense"
+    status: draft
+    description: >
+      Dreamer-style RSSM cyber-defense reference; response evidence is separate from JEPA detection.
+    tags: [cyberworld, dreamer, rssm, response, simulator]
+    fields:
+      authors: "Ryozo Masukawa; Sanggeon Yun; Raheeb Hassan; Hyunwoo Oh; SungHeon Jeong; Mohsen Imani"
+      year: 2026
+      venue: "arXiv:2609.31893"
+      url: https://arxiv.org/abs/2609.31893
+      key-finding: >
+        CyberWorld learns latent cyber dynamics from vector, graph, textual, and multimodal representations and reports sample-efficient defensive control in CyberWheel experiments compared with model-free PPO.
+      relevance: >
+        Use only as a response-model baseline and architecture contrast; it is not JEPA and not detection state of the art.
+    links:
+      - type: traces-to
+        target: REQ-006
+      - type: traces-to
+        target: REQ-011
+
+  - id: TECH-001
+    type: technology-evaluation
+    title: JEPA for temporal network representation learning
+    status: draft
+    description: >
+      Assess JEPA as a hypothesis, not an adopted IDS solution.
+    tags: [jepa, technology-assessment]
+    fields:
+      technology: Joint-Embedding Predictive Architecture
+      category: algorithm
+      maturity: research
+      recommendation: trial
+    links:
+      - type: traces-to
+        target: REQ-001
+      - type: traces-to
+        target: DD-001
+
+  - id: TECH-002
+    type: technology-evaluation
+    title: T-JEPA as a tabular baseline
+    status: draft
+    description: >
+      Assess augmentation-free tabular JEPA as a comparator.
+    tags: [t-jepa, tabular, baseline]
+    fields:
+      technology: T-JEPA
+      category: algorithm
+      maturity: research
+      recommendation: trial
+    links:
+      - type: traces-to
+        target: REQ-005
+
+  - id: TECH-003
+    type: technology-evaluation
+    title: Dreamer-style RSSM for separate response experiments
+    status: draft
+    description: >
+      Assess latent dynamics models only in the optional simulator response track.
+    tags: [dreamer, rssm, response, simulator]
+    fields:
+      technology: Dreamer-style recurrent state-space model
+      category: algorithm
+      maturity: research
+      recommendation: assess
+    links:
+      - type: traces-to
+        target: REQ-011
+      - type: traces-to
+        target: DD-003
+
+  - id: TECH-004
+    type: technology-evaluation
+    title: Rivet for artifact and evidence traceability
+    status: draft
+    description: >
+      Rivet 0.44.1 is used for typed YAML artifacts, links, validation, and experiment-card governance.
+    tags: [rivet, traceability, tooling]
+    fields:
+      technology: Rivet
+      category: framework
+      maturity: beta
+      recommendation: adopt
+    links:
+      - type: traces-to
+        target: REQ-008
+
+  - id: MARKET-001
+    type: market-finding
+    title: Temporal drift and label scarcity are central IDS evaluation problems
+    status: draft
+    description: >
+      Real network traffic changes over time and operational attack labels are expensive and inconsistent.
+    tags: [drift, labels, operational-need]
+    fields:
+      domain: network-security
+      finding-type: pain-point
+      source: https://arxiv.org/abs/2506.17041
+      confidence: high
+    links:
+      - type: traces-to
+        target: REQ-004
+      - type: traces-to
+        target: REQ-001
+
+  - id: MARKET-002
+    type: market-finding
+    title: No replicated JEPA-IDS state-of-the-art evidence found in the focused scan
+    status: draft
+    description: >
+      The scan found direct but limited or withdrawn work, adjacent tabular SSL, and no convincing replicated operational JEPA-IDS winner as of 2026-12-28.
+    tags: [evidence-gap, jepa, ids]
+    fields:
+      domain: network-security
+      finding-type: tool-gap
+      source: docs/research-landscape.md
+      confidence: medium
+    links:
+      - type: traces-to
+        target: REQ-001
+      - type: traces-to
+        target: REQ-009
+
+  - id: MARKET-003
+    type: market-finding
+    title: Generalized world models need explicit interventions
+    status: draft
+    description: >
+      A latent architecture can be applied outside physics, but a world-model claim needs states, observations, actions, dynamics, and a task-specific test.
+    tags: [generalized-world-models, interventions]
+    fields:
+      domain: cloud-infrastructure-and-cyber-defense
+      finding-type: opportunity
+      source: docs/research-landscape.md
+      confidence: medium
+    links:
+      - type: traces-to
+        target: REQ-006
+      - type: traces-to
+        target: REQ-011
+
+  - id: MARKET-004
+    type: market-finding
+    title: False-alert budget is an operational requirement, not a secondary metric
+    status: draft
+    description: >
+      A model with better average ranking can still be unusable if its operating point creates too many alerts.
+    tags: [false-alerts, operations, metrics]
+    fields:
+      domain: security-operations
+      finding-type: pain-point
+      source: docs/experiment-plan.md
+      confidence: high
+    links:
+      - type: traces-to
+        target: REQ-003
+      - type: traces-to
+        target: REQ-012
+
+  - id: COMP-001
+    type: competitive-analysis
+    title: AMI Labs — latent world models and action-conditioned planning
+    status: draft
+    description: >
+      Paris-founded frontier lab with public world-model research and a 2026-03-10 launch update; not established as an IDS vendor.
+    tags: [ami-labs, jepa, world-models, company-landscape]
+    fields:
+      tool-name: Advanced Machine Intelligence Labs
+      tool-url: https://amilabs.xyz/
+      vendor: AMI Labs
+      tool-status: active
+      approach: Abstract latent representations, prediction in representation space, persistent memory, action-conditioned planning, and safety guardrails.
+      limitations: >
+        Public evidence is concentrated in general real-world, visual, robotic, and planning research; no operational JEPA-IDS result was established in this scan.
+      differentiation: >
+        Informs architecture and adaptation ideas, but is not a direct IDS baseline or product comparator.
+    links:
+      - type: traces-to
+        target: COMP-002
+      - type: traces-to
+        target: COMP-003
+      - type: traces-to
+        target: COMP-004
+      - type: traces-to
+        target: COMP-005
+      - type: traces-to
+        target: COMP-006
+      - type: traces-to
+        target: COMP-007
+      - type: traces-to
+        target: COMP-008
+
+  - id: COMP-002
+    type: competitive-analysis
+    title: Meta FAIR — JEPA research lineage
+    status: draft
+    description: >
+      Research organization associated with I-JEPA/V-JEPA and related latent-prediction work.
+    tags: [meta, fair, jepa, research]
+    fields:
+      tool-name: Meta FAIR JEPA research
+      tool-url: https://ai.meta.com/
+      vendor: Meta
+      tool-status: active
+      approach: Joint-embedding predictive architectures for images, video, and related representation-learning problems.
+      limitations: Research results need task- and modality-specific replication before use as IDS evidence.
+      differentiation: Source of foundational comparisons rather than a turnkey IDS comparator.
+
+  - id: COMP-003
+    type: competitive-analysis
+    title: Primate Intelligence — JEPA-oriented world-model effort
+    status: draft
+    description: >
+      Company identified in the landscape scan as working on JEPA-oriented world models; verify current public technical claims before citation.
+    tags: [primate-intelligence, jepa, company-landscape]
+    fields:
+      tool-name: Primate Intelligence
+      vendor: Primate Intelligence
+      tool-status: active
+      approach: JEPA-oriented world-model research identified in the prior landscape scan.
+      limitations: Public evidence and current product status require fresh primary-source verification.
+      differentiation: Landscape context only; no IDS claim is inferred.
+
+  - id: COMP-004
+    type: competitive-analysis
+    title: PhAI Labs — physics and AI hybrid approaches
+    status: draft
+    description: >
+      Company identified in the landscape scan as a physics/AI hybrid world-model effort.
+    tags: [phai-labs, physics, hybrid, company-landscape]
+    fields:
+      tool-name: PhAI Labs
+      vendor: PhAI Labs
+      tool-status: active
+      approach: Physics-informed or hybrid AI world modeling identified in the prior landscape scan.
+      limitations: Not a JEPA-IDS result; current public evidence requires verification.
+      differentiation: Contrasts explicit physical constraints with purely latent prediction.
+
+  - id: COMP-005
+    type: competitive-analysis
+    title: Z Robotics — robotics world-model effort
+    status: draft
+    description: >
+      Robotics company identified in the landscape scan; included as an adjacent world-model effort.
+    tags: [z-robotics, robotics, company-landscape]
+    fields:
+      tool-name: Z Robotics
+      vendor: Z Robotics
+      tool-status: active
+      approach: Robotics and world-model research identified in the prior landscape scan.
+      limitations: No direct network-IDS evidence is inferred; verify current public sources.
+      differentiation: Adjacent embodied-world-model context.
+
+  - id: COMP-006
+    type: competitive-analysis
+    title: World Labs — generative and spatial world models
+    status: draft
+    description: >
+      Contrasting generative/spatial approach rather than a JEPA-IDS comparator.
+    tags: [world-labs, generative, spatial, company-landscape]
+    fields:
+      tool-name: Marble and spatial world models
+      tool-url: https://worldlabs.ai/blog/marble-world-model
+      vendor: World Labs
+      tool-status: commercial
+      approach: Generative spatial and 3D world modeling.
+      limitations: Different modality and objective from network-flow detection.
+      differentiation: Useful contrast for explaining why world model does not mean one architecture.
+
+  - id: COMP-007
+    type: competitive-analysis
+    title: Wayve — GAIA-3 generative driving world model
+    status: draft
+    description: >
+      Generative driving-world-model contrast.
+    tags: [wayve, gaia-3, generative, driving]
+    fields:
+      tool-name: GAIA-3
+      tool-url: https://wayve.ai/thinking/gaia-3/
+      vendor: Wayve
+      tool-status: active
+      approach: Generative world modeling for driving and control.
+      limitations: Driving video evidence does not establish network-IDS detection performance.
+      differentiation: Contrasts generation-oriented world models with latent-prediction JEPA.
+
+  - id: COMP-008
+    type: competitive-analysis
+    title: Runway — GWM-1 generative world model
+    status: draft
+    description: >
+      Generative world-model contrast.
+    tags: [runway, gwm-1, generative, video]
+    fields:
+      tool-name: Runway GWM-1
+      tool-url: https://runway.com/research/introducing-runway-gwm-1
+      vendor: Runway
+      tool-status: commercial
+      approach: Generative world modeling for video and interaction.
+      limitations: Not an IDS method and not evidence for latent-prediction detection.
+      differentiation: Helps keep generative video and JEPA categories distinct.

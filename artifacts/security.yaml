@@ -1,0 +1,112 @@
+artifacts:
+  - id: ASSET-001
+    type: asset
+    title: Network telemetry and detection service
+    status: draft
+    description: >
+      Optional security-traceability asset for the planned research service. This is not an automotive asset inventory or a certification claim.
+    tags: [security, asset, network-telemetry]
+    fields:
+      asset-type: component
+      cybersecurity-properties: [confidentiality, integrity, availability]
+
+  - id: THREAT-001
+    type: threat-scenario
+    title: Novel multi-stage intrusion evades static detection
+    status: draft
+    description: >
+      An attacker changes behavior over time or across entities so that a static or randomly validated detector misses the campaign or generates excessive alerts.
+    tags: [security, threat, drift, evasion]
+    fields:
+      attack-vector: network
+      attack-feasibility: high
+      impact: major
+    links:
+      - type: threatens
+        target: ASSET-001
+
+  - id: RISK-001
+    type: risk-assessment
+    title: Unacceptable risk until temporal detection is evaluated
+    status: draft
+    description: >
+      Initial research risk posture; this is a planning assessment, not a quantified operational risk assessment.
+    tags: [security, risk, planning]
+    fields:
+      risk-level: unacceptable
+      risk-treatment: mitigate
+    links:
+      - type: assesses
+        target: THREAT-001
+
+  - id: SECGOAL-001
+    type: cybersecurity-goal
+    title: Detect novel campaigns within an approved alert budget
+    status: draft
+    description: >
+      Planned security goal linked to the primary research question; no deployed control is implied.
+    tags: [security, goal, detection]
+    fields:
+      cal: "1"
+      verification-criteria: >
+        Demonstrate fixed-budget detection on approved unseen temporal and attack-family holdouts, or record the negative result and residual risk.
+    links:
+      - type: mitigates
+        target: THREAT-001
+      - type: traces-to
+        target: REQ-001
+      - type: traces-to
+        target: REQ-003
+
+  - id: SECREQ-001
+    type: cybersecurity-req
+    title: Evaluate temporal detection and alert-rate controls
+    status: draft
+    description: >
+      Planned detailed security requirement derived from the optional goal; it does not assert an implemented security control.
+    tags: [security, requirement, detection]
+    fields:
+      priority: must
+      verification-criteria: >
+        The primary detection card reports detection and false-alert outcomes under the approved split and operating-point protocol.
+    links:
+      - type: derives-from
+        target: SECGOAL-001
+      - type: traces-to
+        target: REQ-001
+
+  - id: SECDESIGN-001
+    type: cybersecurity-design
+    title: Temporal latent-prediction detector with alert-budget policy
+    status: draft
+    description: >
+      Planned design concept only; no source implementation exists in this baseline.
+    tags: [security, design, jepa]
+    fields:
+      mechanism: Temporal latent-prediction representation, separately evaluated detector head, and frozen alert-budget policy.
+    links:
+      - type: satisfies
+        target: SECREQ-001
+      - type: traces-to
+        target: DD-001
+
+  - id: SECVER-001
+    type: cybersecurity-verification
+    title: Planned temporal detection verification
+    status: draft
+    description: >
+      Planned verification activity linked to the optional security chain; it has not been executed.
+    tags: [security, verification, planned]
+    fields:
+      method: automated-test
+      preconditions:
+        - Approved dataset and labels
+        - Frozen split manifests and alert budget
+        - Reviewed judge and committed configurations
+    links:
+      - type: verifies
+        target: SECREQ-001
+      - type: verifies
+        target: SECDESIGN-001
+      - type: traces-to
+        target: VER-001

@@ -1,0 +1,185 @@
+artifacts:
+  - id: EXP-001
+    type: experiment-card
+    title: Data audit and strong-baseline reproduction
+    status: draft
+    description: >
+      Prerequisite experiment to establish whether the approved data, labels, splits, and baseline implementations can support a credible JEPA comparison. This card does not test JEPA superiority.
+    tags: [data-audit, baselines, prerequisite]
+    fields:
+      question: >
+        Can the approved temporal IDS data and strong baselines be reproduced with auditable labels, leakage-free splits, and per-seed operational metrics?
+      prediction: >
+        At least the pre-registered XGBoost, TabICL, CNN-BiLSTM, and autoencoder arms will produce valid per-seed outputs, and any label or metric inconsistency will be documented before model comparison.
+      arms:
+        - id: xgboost
+          description: Gradient-boosted tree baseline on approved flow features.
+          config: "planned:configs/exp-001/xgboost.yaml"
+        - id: tabicl
+          description: Tabular in-context learning baseline where supported by the approved environment.
+          config: "planned:configs/exp-001/tabicl.yaml"
+        - id: cnn-bilstm
+          description: Temporal convolutional/recurrent baseline for sequence windows.
+          config: "planned:configs/exp-001/cnn-bilstm.yaml"
+        - id: autoencoder
+          description: Reconstruction-based anomaly baseline on the same features and splits.
+          config: "planned:configs/exp-001/autoencoder.yaml"
+      seeds: [11, 22, 33]
+      metric: >
+        Per-seed PR-AUC, recall at the validation-frozen false-alert budget, false alerts/day, time-to-detection, and data/label audit completeness.
+      acceptance-rule: >
+        Keep only if every applicable arm emits auditable per-seed predictions and metrics, the data/label report is complete, split manifests pass leakage checks, and no final-test data influenced selection or thresholds.
+      kill-rule: >
+        Stop and mark invalid if data usage is unapproved, labels cannot be reconciled, future or entity leakage is found, or any arm lacks the evidence needed for an independent rerun.
+      judge:
+        path: tools/judge.py
+    links:
+      - type: informs
+        target: REQ-001
+      - type: informs
+        target: REQ-002
+      - type: informs
+        target: REQ-005
+      - type: informs
+        target: REQ-009
+
+  - id: EXP-002
+    type: experiment-card
+    title: Temporal JEPA versus strong IDS baselines
+    status: draft
+    description: >
+      Primary detector experiment. The numeric false-alert budget and final configurations must be approved and committed before this card can be frozen.
+    tags: [jepa, temporal, detection, primary]
+    fields:
+      question: >
+        Does temporal JEPA improve detection of unseen attacks and future traffic at a fixed operational false-alert budget compared with strong supervised, self-supervised, and temporal baselines?
+      prediction: >
+        Temporal JEPA will improve mean recall at the pre-registered false-alert budget on final unseen periods and attack families relative to the pre-registered comparators, with uncertainty intervals and no leakage; a null or negative result will be retained.
+      arms:
+        - id: temporal-jepa
+          description: Temporal encoder and latent predictor with a separately evaluated detector head.
+          config: "planned:configs/exp-002/temporal-jepa.yaml"
+        - id: t-jepa
+          description: Augmentation-free tabular JEPA comparator from REF-004.
+          config: "planned:configs/exp-002/t-jepa.yaml"
+        - id: xgboost
+          description: Strong supervised tabular comparator.
+          config: "planned:configs/exp-002/xgboost.yaml"
+        - id: tabicl
+          description: Strong tabular foundation-model comparator where supported.
+          config: "planned:configs/exp-002/tabicl.yaml"
+        - id: cnn-bilstm
+          description: Temporal neural comparator.
+          config: "planned:configs/exp-002/cnn-bilstm.yaml"
+        - id: autoencoder
+          description: Reconstruction-based anomaly comparator.
+          config: "planned:configs/exp-002/autoencoder.yaml"
+        - id: deepsvdd
+          description: One-class deep anomaly comparator where applicable.
+          config: "planned:configs/exp-002/deepsvdd.yaml"
+      seeds: [11, 22, 33, 44, 55]
+      metric: >
+        Primary: recall at the frozen false-alerts/day budget on final unseen conditions. Secondary: PR-AUC, time-to-detection, calibration, temporal degradation, rare-attack recall, latency, memory, and throughput with confidence intervals.
+      acceptance-rule: >
+        Keep the JEPA hypothesis only if temporal JEPA improves the primary operational metric over every pre-registered comparator on the final unseen conditions at the same frozen alert budget, with reported uncertainty and supporting ablations; otherwise record tie, negative, or boundary evidence.
+      kill-rule: >
+        Stop and mark invalid for test-set threshold tuning, future or entity leakage, unreconciled labels, missing per-seed predictions, unapproved data use, or a judge that cannot reproduce the reported metrics.
+      judge:
+        path: tools/judge.py
+    links:
+      - type: informs
+        target: REQ-001
+      - type: informs
+        target: REQ-002
+      - type: informs
+        target: REQ-003
+      - type: informs
+        target: REQ-004
+      - type: informs
+        target: REQ-005
+      - type: informs
+        target: REQ-007
+
+  - id: EXP-003
+    type: experiment-card
+    title: Temporal latent-prediction ablations and representation evidence
+    status: draft
+    description: >
+      Mechanism experiment to determine whether any detection gain is attributable to temporal latent prediction rather than model capacity or a supervised head.
+    tags: [ablation, representation, collapse, mechanism]
+    fields:
+      question: >
+        Which components of temporal JEPA are necessary for representation quality, drift robustness, and fixed-budget detection?
+      prediction: >
+        Removing temporal context or the latent predictor will reduce the proposed mechanism's advantage, while a random/frozen encoder and supervised Transformer will expose capacity- or supervision-only explanations.
+      arms:
+        - id: full-temporal-jepa
+          description: Full temporal context and latent predictor.
+          config: "planned:configs/exp-003/full-temporal-jepa.yaml"
+        - id: no-temporal-context
+          description: Same capacity and training budget without temporal context.
+          config: "planned:configs/exp-003/no-temporal-context.yaml"
+        - id: no-latent-predictor
+          description: Encoder trained without the JEPA latent-prediction objective.
+          config: "planned:configs/exp-003/no-latent-predictor.yaml"
+        - id: random-frozen-encoder
+          description: Random frozen representation with the same downstream evaluation protocol.
+          config: "planned:configs/exp-003/random-frozen-encoder.yaml"
+        - id: supervised-transformer
+          description: Supervised sequence baseline with comparable capacity where feasible.
+          config: "planned:configs/exp-003/supervised-transformer.yaml"
+      seeds: [11, 22, 33]
+      metric: >
+        Frozen linear-probe PR-AUC, detector recall at fixed false-alert budget, representation collapse diagnostics, temporal drift, and calibration; report each claim level separately.
+      acceptance-rule: >
+        Keep a mechanism claim only if the full model shows a reproducible advantage over the relevant ablations on both representation and operational measures, or explicitly narrow the claim to the level where the advantage appears.
+      kill-rule: >
+        Stop if arms have uncontrolled capacity or training-budget differences, if collapse checks are missing, or if representation metrics are presented as operational detection evidence.
+      judge:
+        path: tools/judge.py
+    links:
+      - type: informs
+        target: REQ-001
+      - type: informs
+        target: REQ-003
+      - type: informs
+        target: REQ-006
+      - type: informs
+        target: REQ-007
+
+  - id: EXP-004
+    type: experiment-card
+    title: Optional action-conditioned response in a defensive simulator
+    status: draft
+    description: >
+      Separate response-model hypothesis. This card must not be used to support a detector claim and must never be connected to live infrastructure.
+    tags: [response, world-model, simulator, safety-gated]
+    fields:
+      question: >
+        Can an action-conditioned JEPA world model improve sample-efficient defensive control in an approved simulator compared with Dreamer/CyberWorld-style RSSM and model-free PPO?
+      prediction: >
+        The JEPA response arm will achieve better defensive success per environment interaction at a fixed false-action budget on held-out attacker strategies or topologies, without violating simulator safety constraints.
+      arms:
+        - id: jepa-world-model
+          description: Action-conditioned latent dynamics and planner for simulated defensive actions.
+          config: "planned:configs/exp-004/jepa-world-model.yaml"
+        - id: dreamer-rssm
+          description: Dreamer/CyberWorld-style recurrent state-space world-model baseline.
+          config: "planned:configs/exp-004/dreamer-rssm.yaml"
+        - id: model-free-ppo
+          description: Model-free reinforcement-learning baseline with the same interaction budget.
+          config: "planned:configs/exp-004/model-free-ppo.yaml"
+      seeds: [11, 22, 33]
+      metric: >
+        Simulator defensive success at a fixed false-action budget, sample efficiency, held-out attacker/topology robustness, and constraint violations; no detection metric is substituted for response evidence.
+      acceptance-rule: >
+        Keep only after separate safety approval and only if the response arm improves the pre-registered simulator metric over both baselines on held-out conditions with auditable interaction logs and no live-system access.
+      kill-rule: >
+        Stop immediately for any live-infrastructure connection, unsafe or unapproved action, simulator integrity failure, missing interaction logs, or attempt to generalize the result to operational IDS detection.
+      judge:
+        path: tools/judge.py
+    links:
+      - type: informs
+        target: REQ-006
+      - type: informs
+        target: REQ-011

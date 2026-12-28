@@ -1,0 +1,416 @@
+artifacts:
+  - id: DD-001
+    type: design-decision
+    title: Test latent prediction rather than pixel or flow reconstruction
+    status: draft
+    description: >
+      Use a temporal JEPA arm whose predictor estimates target latent representations from context, with the detector head evaluated separately.
+    tags: [jepa, architecture]
+    fields:
+      decision: >
+        Make latent prediction the mechanism under test and keep reconstruction-based models as adjacent baselines.
+      rationale: >
+        This isolates the JEPA hypothesis and avoids treating every autoencoder or latent-space model as JEPA.
+      alternatives: >
+        Masked autoencoding, contrastive learning, supervised Transformers, and generative sequence models.
+    links:
+      - type: satisfies
+        target: REQ-001
+      - type: satisfies
+        target: REQ-006
+
+  - id: DD-002
+    type: design-decision
+    title: Pre-register temporal and attack-family holdouts
+    status: draft
+    description: >
+      Freeze split manifests, threshold selection rules, and the operational alert budget before final testing.
+    tags: [evaluation, pre-registration]
+    fields:
+      decision: >
+        Use temporal, attack-family, and entity holdouts with a single final-test evaluation.
+      rationale: >
+        Random row splits can overstate generalization under drift and allow future information to leak into training.
+      alternatives: >
+        Random cross-validation, leave-one-dataset-out only, or tuning on the final test period.
+    links:
+      - type: satisfies
+        target: REQ-002
+      - type: satisfies
+        target: REQ-008
+
+  - id: DD-003
+    type: design-decision
+    title: Keep response modeling outside the initial detector claim
+    status: draft
+    description: >
+      Defer action-conditioned response experiments to a separately approved simulator card.
+    tags: [scope, response, safety]
+    fields:
+      decision: >
+        Use detector-only evidence for the first milestone and require a new card for response claims.
+      rationale: >
+        Observational network flows do not establish the consequences of defensive actions or safe autonomous control.
+      alternatives: >
+        Combining detection and response in one score, or running response agents on live systems.
+    links:
+      - type: satisfies
+        target: REQ-006
+      - type: satisfies
+        target: REQ-011
+
+  - id: DD-004
+    type: design-decision
+    title: Use draft Rivet cards until evidence inputs exist
+    status: draft
+    description: >
+      Keep all current experiment cards draft and defer freezing until configurations, judge logic, data hashes, and split manifests are committed and reviewed.
+    tags: [rivet, experiment-governance]
+    fields:
+      decision: >
+        Treat the current cards as pre-registration drafts, not completed or frozen experiments.
+      rationale: >
+        Rivet can check card shape and hashes but cannot supply missing data, judge semantics, or human approval.
+      alternatives: >
+        Freezing incomplete cards, editing cards after seeing results, or treating validation as scientific proof.
+    links:
+      - type: satisfies
+        target: REQ-008
+      - type: satisfies
+        target: REQ-009
+
+  - id: FEAT-001
+    type: feature
+    title: Temporal JEPA detection prototype
+    status: draft
+    description: >
+      Planned encoder, temporal predictor, and detector head for the primary hypothesis; no implementation exists in this baseline.
+    tags: [jepa, prototype, phase-1]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given approved temporal data, when the prototype is evaluated, then it emits per-seed scores under the frozen split protocol.
+        - Given the final unseen conditions, when scores are judged, then operational metrics are reported separately from representation probes.
+    links:
+      - type: satisfies
+        target: REQ-001
+      - type: satisfies
+        target: REQ-004
+
+  - id: FEAT-002
+    type: feature
+    title: Leakage-safe evaluation harness
+    status: draft
+    description: >
+      Planned split manifests, baseline runners, fixed-threshold evaluation, metrics, and resource measurement.
+    tags: [evaluation, baselines, metrics]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given a candidate split, when the harness runs, then future, attack-family, and entity leakage checks are emitted.
+        - Given frozen thresholds, when final scoring runs, then all required operational metrics and seed intervals are emitted.
+    links:
+      - type: satisfies
+        target: REQ-002
+      - type: satisfies
+        target: REQ-003
+      - type: satisfies
+        target: REQ-005
+      - type: satisfies
+        target: REQ-007
+
+  - id: FEAT-003
+    type: feature
+    title: Reproducible evidence pipeline
+    status: draft
+    description: >
+      Planned configuration, data-hash, commit, judge-output, and evidence-hash capture with explicit provenance limitations.
+    tags: [reproducibility, evidence, rivet]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given a completed run, when evidence is packaged, then configs, seeds, data hashes, commit SHA, and outputs are recorded.
+        - Given a withdrawn or limited source, when research is cited, then its limitation remains visible in the report.
+    links:
+      - type: satisfies
+        target: REQ-008
+      - type: satisfies
+        target: REQ-009
+
+  - id: FEAT-004
+    type: feature
+    title: Claim-separated research registry
+    status: draft
+    description: >
+      Planned reporting structure that keeps representation, detection, and response evidence in distinct sections and verdicts.
+    tags: [claims, reporting]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given any result, when the report is generated, then its claim level and linked evidence are explicit.
+    links:
+      - type: satisfies
+        target: REQ-006
+
+  - id: FEAT-005
+    type: feature
+    title: Robustness and adaptation research track
+    status: draft
+    description: >
+      Planned follow-up experiments for uncertainty, continual adaptation, poisoning, evasion, explainability, graph context, and multimodal transfer.
+    tags: [robustness, adaptation, phase-2]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given a follow-up hypothesis, when it is approved, then a separate card defines its threat model or ablation and kill rule.
+    links:
+      - type: satisfies
+        target: REQ-010
+
+  - id: FEAT-006
+    type: feature
+    title: Simulator-only response experiment
+    status: draft
+    description: >
+      Planned action-conditioned world-model comparison in an approved defensive simulator; no live-system connection is permitted.
+    tags: [response, simulator, future]
+    fields:
+      phase: future
+      acceptance-criteria:
+        - Given an approved simulator, when response arms run, then RSSM/Dreamer and PPO baselines and false-action costs are reported.
+    links:
+      - type: satisfies
+        target: REQ-011
+
+  - id: FEAT-007
+    type: feature
+    title: Operational deployment review gate
+    status: draft
+    description: >
+      Planned human review record for data approval, alert budget, rollback, residual risk, and deployment decision.
+    tags: [deployment, human-review, phase-2]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given a deployment candidate, when review occurs, then the reviewer records budget, data approval, rollback, and residual risks.
+    links:
+      - type: satisfies
+        target: REQ-012
+
+  - id: FEAT-008
+    type: feature
+    title: Idea — uncertainty-aware selective JEPA detection
+    status: draft
+    description: >
+      Backlog hypothesis: calibrated latent uncertainty could route ambiguous cases to humans without exceeding the alert budget.
+    tags: [idea, uncertainty, calibration]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given shifted data, when selective prediction is evaluated, then coverage-risk and calibration curves are reported at fixed alert budgets.
+    links:
+      - type: satisfies
+        target: REQ-010
+      - type: traces-to
+        target: REQ-003
+
+  - id: FEAT-009
+    type: feature
+    title: Idea — continual JEPA adaptation with rollback
+    status: draft
+    description: >
+      Backlog hypothesis: limited adaptation may recover drifted performance while preserving prior attack-family detection.
+    tags: [idea, continual-learning, drift]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given a stream of shifts, when adaptation runs, then forward transfer, forgetting, alert stability, and rollback behavior are measured.
+    links:
+      - type: satisfies
+        target: REQ-010
+      - type: traces-to
+        target: REQ-004
+
+  - id: FEAT-010
+    type: feature
+    title: Idea — poisoning and adversarial-evasion evaluation
+    status: draft
+    description: >
+      Backlog hypothesis: unlabeled latent training and deployment flows may be vulnerable to poisoning or adaptive evasion.
+    tags: [idea, poisoning, evasion, threat-model]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given an explicit attacker capability, when poisoning or evasion is applied, then fixed-budget detection and transfer are reported.
+    links:
+      - type: satisfies
+        target: REQ-010
+
+  - id: FEAT-011
+    type: feature
+    title: Idea — faithful latent-change explanations
+    status: draft
+    description: >
+      Backlog hypothesis: latent change points could support analyst triage if their explanations are faithful and useful.
+    tags: [idea, explainability, triage]
+    fields:
+      phase: future
+      acceptance-criteria:
+        - Given analyst cases, when explanations are evaluated, then faithfulness, agreement, and triage time are measured.
+    links:
+      - type: satisfies
+        target: REQ-010
+
+  - id: FEAT-012
+    type: feature
+    title: Idea — graph-context JEPA for entity transfer
+    status: draft
+    description: >
+      Backlog hypothesis: topology and dependency context could improve detection on unseen networks and multi-stage behavior.
+    tags: [idea, graph, topology, transfer]
+    fields:
+      phase: future
+      acceptance-criteria:
+        - Given unseen topologies, when graph and non-graph arms are compared, then entity-transfer and attack-family results are reported.
+    links:
+      - type: satisfies
+        target: REQ-010
+      - type: traces-to
+        target: REQ-002
+
+  - id: FEAT-013
+    type: feature
+    title: Idea — Intervention-JEPA for simulated cloud control
+    status: draft
+    description: >
+      Backlog hypothesis: action-conditioned latent prediction can be studied beyond physical world models using explicit simulated interventions.
+    tags: [idea, intervention, cloud, generalized-world-model]
+    fields:
+      phase: future
+      acceptance-criteria:
+        - Given an approved cloud simulator, when held-out interventions are predicted, then action-conditioned error and counterfactual boundaries are reported.
+        - Given no live-system approval, when the experiment is proposed, then it remains simulator-only.
+    links:
+      - type: satisfies
+        target: REQ-010
+      - type: traces-to
+        target: REQ-011
+
+  - id: FEAT-014
+    type: feature
+    title: Idea — multimodal flow, log, and trace JEPA
+    status: draft
+    description: >
+      Backlog hypothesis: complementary telemetry may improve detection when flows alone omit important behavior.
+    tags: [idea, multimodal, flows, logs, traces]
+    fields:
+      phase: future
+      acceptance-criteria:
+        - Given missing modalities, when multimodal and flow-only arms are compared, then fixed-budget detection and resource costs are reported.
+    links:
+      - type: satisfies
+        target: REQ-010
+      - type: traces-to
+        target: REQ-007
+
+  - id: VER-001
+    type: verification
+    title: Primary detection and baseline evidence review
+    status: draft
+    description: >
+      Planned verification of the primary detection comparison and its baseline set; not yet executed.
+    tags: [verification, exp-001, exp-002]
+    fields:
+      method: analysis
+      test-name: primary_detection_evidence
+      test-location: tools/judge.py
+    links:
+      - type: verifies
+        target: REQ-001
+      - type: verifies
+        target: REQ-003
+      - type: verifies
+        target: REQ-005
+
+  - id: VER-002
+    type: verification
+    title: Split leakage and temporal-drift audit
+    status: draft
+    description: >
+      Planned verification of split manifests, threshold isolation, and performance-over-time reporting.
+    tags: [verification, leakage, drift]
+    fields:
+      method: automated-test
+      test-name: split_and_drift_audit
+      test-location: tools/judge.py
+    links:
+      - type: verifies
+        target: REQ-002
+      - type: verifies
+        target: REQ-004
+
+  - id: VER-003
+    type: verification
+    title: Claim, provenance, and reproducibility review
+    status: draft
+    description: >
+      Planned human and automated review of claim separation, source limitations, frozen cards, and evidence hashes.
+    tags: [verification, provenance, reproducibility]
+    fields:
+      method: review
+      test-name: claim_and_provenance_review
+      test-location: docs/experiment-plan.md
+    links:
+      - type: verifies
+        target: REQ-006
+      - type: verifies
+        target: REQ-008
+      - type: verifies
+        target: REQ-009
+
+  - id: VER-004
+    type: verification
+    title: Streaming cost and calibration measurement
+    status: draft
+    description: >
+      Planned measurement of latency, memory, throughput, and calibration under a common hardware protocol.
+    tags: [verification, streaming, calibration]
+    fields:
+      method: test
+      test-name: streaming_cost_and_calibration
+      test-location: tools/judge.py
+    links:
+      - type: verifies
+        target: REQ-007
+
+  - id: VER-005
+    type: verification
+    title: Follow-up robustness hypothesis review
+    status: draft
+    description: >
+      Planned review ensuring each robustness or adaptation idea has its own falsifiable card and boundary condition.
+    tags: [verification, robustness, backlog]
+    fields:
+      method: review
+      test-name: robustness_hypothesis_review
+      test-location: docs/idea-backlog.md
+    links:
+      - type: verifies
+        target: REQ-010
+
+  - id: VER-006
+    type: verification
+    title: Simulator safety and deployment gate review
+    status: draft
+    description: >
+      Planned safety review for simulator-only response work and human approval for any deployment candidate.
+    tags: [verification, safety, deployment]
+    fields:
+      method: review
+      test-name: simulator_and_deployment_gate
+      test-location: docs/experiment-plan.md
+    links:
+      - type: verifies
+        target: REQ-011
+      - type: verifies
+        target: REQ-012

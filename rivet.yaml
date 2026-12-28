@@ -1,0 +1,13 @@
+project:
+  name: jepa-ids
+  version: "0.1.0"
+  schemas:
+    - common
+    - dev
+    - cybersecurity
+    - research
+    - experiment
+
+sources:
+  - path: artifacts
+    format: generic-yaml
