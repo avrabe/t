@@ -1,15 +1,17 @@
 # Measured local smoke evidence
 
-These are complete outputs from four real local training runs. The two legacy runs were produced at implementation commit `9d915cb1d10df06c989e15fcd08db927c8e2a35d`; the five-arm comparison was produced at `6b5b04e11f965e656b2017a779b4c65c70085752`; the P0 control run was produced at `3ee70f4ce3f0d34106120711cb0c3296fc974a57`. Every run manifest recorded `dirty: false`. They are **software smoke evidence only**, not a frozen experiment, operational IDS evaluation, state-of-the-art claim, or research verdict.
+These are complete outputs from five real local training runs. The two legacy runs were produced at implementation commit `9d915cb1d10df06c989e15fcd08db927c8e2a35d`; the five-arm comparison was produced at `6b5b04e11f965e656b2017a779b4c65c70085752`; the P0 control run was produced at `3ee70f4ce3f0d34106120711cb0c3296fc974a57`; the Event-P1 run was produced at `11926697659edee4c61ed22c0e9c99fc0996bfcb`. Every run manifest recorded `dirty: false`. They are **software smoke evidence only**, not a frozen experiment, operational IDS evaluation, state-of-the-art claim, or research verdict.
 
 - Legacy synthetic run: `synthetic-smoke/`, run ID `f43eaec363086c0d`, data SHA-256 `349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278`.
 - Five-arm synthetic comparison: `synthetic-comparison/`, run ID `014525625ef012e1`, data SHA-256 `74382ace3eb954b468a4c88664af5873b985b6adbc6380b9958352761f5148d5`.
 - Legacy reference run: `reference-smoke/`, run ID `6ea1c2c921f8718d`, data SHA-256 `0e5eed85f9568eebbd06eef3d7787332a1e21bc2f63bb5cda40487faf94a2b09`.
 - Nine-arm P0 synthetic controls: `p0-controls/`, run ID `7d4ffe3a8abe0fd0`, data SHA-256 `14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa`.
+- Six-arm Event-P1 synthetic controls: `event-controls/`, run ID `ea8fd40857427859`, data SHA-256 `083a0d671711e0d61181ab22911aa5b4184534eab1ae74ea63ccbac5a573cc0a`.
 - Read-only full-source audit: `reference-data-audit.json`; it is data-quality evidence, not model evidence.
 - Cross-run inventory: `comparison.md`. Different data hashes are not scientifically comparable.
+- Rivet planning evidence: `rivet-release-status-v0.2.0-event-p1.json` and `rivet-release-notes-v0.2.0-event-p1.md`. The scope is non-cuttable; “delivered” in Rivet's generated note means ready-status artifacts, not a published release.
 
-The three legacy runs used seed 42; the P0 run used model seeds 42, 43, and 44 on one deterministic synthetic dataset. All runs used Linux x86_64 CPU with Python 3.12.16, NumPy 2.6.0, and PyTorch 2.16.0+cpu. CUDA and MPS were unavailable; `mps_tested` is false. No managed job, paid API call, cloud spending, public service, or live-network response was used. Cloud cost is null with that reason in each manifest.
+The three legacy runs used seed 42; the P0 and Event-P1 runs used model seeds 42, 43, and 44 on one deterministic synthetic dataset per config. All runs used Linux x86_64 CPU with Python 3.12.16, NumPy 2.6.0, and PyTorch 2.16.0+cpu. CUDA and MPS were unavailable; `mps_tested` is false. No managed job, paid API call, cloud spending, public service, or live-network response was used. Cloud cost is null with that reason in each manifest.
 
 ## Legacy observed metrics
 
@@ -58,9 +60,26 @@ The quantile and random-frozen controls preserve weak/negative results. The synt
 
 `grouped-folds.json` records three zero-overlap synthetic fixtures. Its final fixture holdout repeats across origins and is not a sealed confirmatory test. Validation-only target/predictor diagnostics and per-arm plateau records are in every temporal record and checkpoint. The legacy temporal checkpoint and legacy synthetic data hash remain unchanged and are covered by regression tests.
 
-Total recorded training time was 0.768842064 seconds for the legacy synthetic run, 1.270569479 seconds for the five-arm comparison, 0.848878511 seconds for the reference run, and 1.693406105 seconds for the P0 run. These tiny local timings, single-pass latency/throughput measurements, and one-seed results are not production benchmarks or statistical evidence.
+Total recorded training time was 0.768842064 seconds for the legacy synthetic run, 1.270569479 seconds for the five-arm comparison, 0.848878511 seconds for the reference run, 1.693406105 seconds for the P0 run, and 1.471060806994501 seconds for Event-P1. These tiny local timings and single-pass latency/throughput measurements are not production benchmarks or statistical evidence.
 
-`false_alerts_per_day` and `detection_delay_seconds` are null with reasons: the inputs lack the required timestamps and observation window. No values are inferred.
+For window runs, `false_alerts_per_day` and `detection_delay_seconds` are null with reasons because the inputs lack the required timestamps and observation window. Event runs keep operational false-alerts/day and event-to-alert latency null; only explicitly labeled synthetic campaign-delay differences are reported. No operational values are inferred.
+
+## Six-arm Event-P1 synthetic controls
+
+Clean run `ea8fd40857427859` was produced at `11926697659edee4c61ed22c0e9c99fc0996bfcb` with `dirty: false`. It used 96 train, 32 validation, 32 calibration, and 32 test single events, six synthetic capture groups, three grouped software fixtures, and model seeds 42/43/44 on one fixed dataset. Thresholds were selected on calibration with the explicit zero minimum-recall smoke exception. The table reports arithmetic means across model seeds, not grouped repeated-split uncertainty.
+
+| Arm | Total / trainable parameters | Mean test PR-AUC | Mean test recall | Mean test FPR | Mean test FP / 10k benign | Mean campaign detection rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `supervised_linear` | 9 / 9 | 0.737931 | 0.666667 | 0.012821 | 128.205128 | 0.666667 |
+| `supervised_mlp` | 161 / 161 | 0.962302 | 0.944444 | 0.089744 | 897.435897 | 1.000000 |
+| `quantile_control` | 0 / 0 | 0.958333 | 1.000000 | 0.076923 | 769.230769 | 1.000000 |
+| `frequency_control` | 0 / 0 | 0.187500 | 0.000000 | 0.000000 | 0.000000 | 0.000000 |
+| `pca_control` | 0 / 0 | 0.645751 | 0.333333 | 0.000000 | 0.000000 | 0.666667 |
+| `dependency_control` | 0 / 0 | 0.601984 | 0.166667 | 0.000000 | 0.000000 | 0.333333 |
+
+The frequency shortcut's zero recall and zero campaign detection are preserved as a negative control result. PCA and dependency controls are weak on this fixture. Quantile and MLP results must not be tuned on test: their test FPR exceeds the 0.05 calibration target, illustrating shift rather than an operational guarantee. These synthetic outcomes do not establish real attack detection or JEPA superiority.
+
+Event metadata and campaign metrics are recomputed from the 1,728 saved predictions. Offline `event_to_alert_latency_seconds` is null with a reason; campaign delays are synthetic timestamp differences only. `grouped-folds.json` reports campaign overlap explicitly and warns that capture-group folds are not campaign-disjoint or sealed confirmatory holdouts. Temporal JEPA/value/random arms are excluded from this single-event config; causal dense-event JEPA remains draft EXP-005 Phase C work for the exact-SHA Mac handoff.
 
 ## Reference provenance and data-quality audits
 
@@ -91,11 +110,12 @@ PY="${JEPA_IDS_VENV:-${TMPDIR:-/tmp}/jepa-ids-venv}/bin/python"
 "$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
 "$PY" -m jepa_ids evaluate --run-dir evidence/reference-smoke
 "$PY" -m jepa_ids evaluate --run-dir evidence/p0-controls
+"$PY" -m jepa_ids evaluate --run-dir evidence/event-controls
 "$PY" -m jepa_ids compare \
-  --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls \
+  --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls \
   --output "${TMPDIR:-/tmp}/jepa-ids-evidence-comparison.md"
 ```
 
-Expected verification: 9 hashed artifacts and 2 arm/seed records for each legacy run, 12 hashed artifacts and 5 records for the comparison, and 35 hashed artifacts and 27 records for P0. Saved prediction counts are 128 for legacy synthetic, 480 for the five-arm comparison, 192 for reference, and 2,784 for P0. Verification checks safe paths, hashes and byte counts, config/data/split consistency, audit counts, checkpoints, per-arm threshold-selection rules, grouped-fold records, control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. It does not independently retrain the models.
+Expected verification: 9 hashed artifacts and 2 arm/seed records for each legacy run, 12 hashed artifacts and 5 records for the comparison, 35 hashed artifacts and 27 records for P0, and 26 hashed artifacts and 18 records for Event-P1. Saved prediction counts are 128 for legacy synthetic, 480 for the five-arm comparison, 192 for reference, 2,784 for P0, and 1,728 for Event-P1. Verification checks safe paths, hashes and byte counts, config/data/split consistency, audit counts, checkpoints, per-arm threshold-selection rules, grouped-fold records, control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. Event verification also recomputes campaign metrics from saved metadata and scores. It does not independently retrain the models.
 
 See `docs/prototype-runbook.md` for reproduction commands and `docs/improvement-plan.md` for remaining approval gates. The temporal arm is a simplified stop-gradient latent-prediction prototype, not full I-JEPA/V-JEPA. All experiment cards remain draft and the draft judge has not produced a verdict.

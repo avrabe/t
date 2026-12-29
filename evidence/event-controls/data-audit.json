@@ -1,0 +1,99 @@
+{
+  "capture_groups": 6,
+  "data_sha256": "083a0d671711e0d61181ab22911aa5b4184534eab1ae74ea63ccbac5a573cc0a",
+  "event_splits": {
+    "calibration": {
+      "arrival_unit": "event",
+      "attack_campaigns": 3,
+      "campaigns": 4,
+      "caution": "Synthetic event metadata tests software and metric semantics only; it is not verified operational telemetry",
+      "events": 32,
+      "observation_duration_seconds": 7.75,
+      "roles": {
+        "arrival_timestamp": "temporal-order and delay audit only",
+        "attack_start_timestamp": "delay evaluation only",
+        "campaign_id": "campaign evaluation grouping only",
+        "campaign_label": "campaign evaluation only",
+        "destination_group": "frequency-shortcut audit and grouping only",
+        "event_type": "frequency-shortcut audit only",
+        "source_group": "frequency-shortcut audit and grouping only"
+      },
+      "scoring_unit": "event",
+      "unit": "event"
+    },
+    "test": {
+      "arrival_unit": "event",
+      "attack_campaigns": 3,
+      "campaigns": 4,
+      "caution": "Synthetic event metadata tests software and metric semantics only; it is not verified operational telemetry",
+      "events": 32,
+      "observation_duration_seconds": 7.75,
+      "roles": {
+        "arrival_timestamp": "temporal-order and delay audit only",
+        "attack_start_timestamp": "delay evaluation only",
+        "campaign_id": "campaign evaluation grouping only",
+        "campaign_label": "campaign evaluation only",
+        "destination_group": "frequency-shortcut audit and grouping only",
+        "event_type": "frequency-shortcut audit only",
+        "source_group": "frequency-shortcut audit and grouping only"
+      },
+      "scoring_unit": "event",
+      "unit": "event"
+    },
+    "train": {
+      "arrival_unit": "event",
+      "attack_campaigns": 8,
+      "campaigns": 12,
+      "caution": "Synthetic event metadata tests software and metric semantics only; it is not verified operational telemetry",
+      "events": 96,
+      "observation_duration_seconds": 23.75,
+      "roles": {
+        "arrival_timestamp": "temporal-order and delay audit only",
+        "attack_start_timestamp": "delay evaluation only",
+        "campaign_id": "campaign evaluation grouping only",
+        "campaign_label": "campaign evaluation only",
+        "destination_group": "frequency-shortcut audit and grouping only",
+        "event_type": "frequency-shortcut audit only",
+        "source_group": "frequency-shortcut audit and grouping only"
+      },
+      "scoring_unit": "event",
+      "unit": "event"
+    },
+    "validation": {
+      "arrival_unit": "event",
+      "attack_campaigns": 3,
+      "campaigns": 4,
+      "caution": "Synthetic event metadata tests software and metric semantics only; it is not verified operational telemetry",
+      "events": 32,
+      "observation_duration_seconds": 7.75,
+      "roles": {
+        "arrival_timestamp": "temporal-order and delay audit only",
+        "attack_start_timestamp": "delay evaluation only",
+        "campaign_id": "campaign evaluation grouping only",
+        "campaign_label": "campaign evaluation only",
+        "destination_group": "frequency-shortcut audit and grouping only",
+        "event_type": "frequency-shortcut audit only",
+        "source_group": "frequency-shortcut audit and grouping only"
+      },
+      "scoring_unit": "event",
+      "unit": "event"
+    }
+  },
+  "kind": "synthetic",
+  "limitations": [
+    "Synthetic data tests software execution only and is not IDS evidence.",
+    "Attack-family names are labels for audit output, not real attack observations.",
+    "Capture names are synthetic grouping fixtures, not verified hosts, captures, or timestamps; rolling folds reuse the final fixture holdout across origins and are not confirmatory evidence."
+  ],
+  "nonfinite_values": 0,
+  "rows": {
+    "calibration": 32,
+    "test": 32,
+    "train": 96,
+    "validation": 32
+  },
+  "seed": 42,
+  "split_manifest_sha256": "083a0d671711e0d61181ab22911aa5b4184534eab1ae74ea63ccbac5a573cc0a",
+  "synthetic": true,
+  "window_construction": "independent synthetic sequences"
+}
