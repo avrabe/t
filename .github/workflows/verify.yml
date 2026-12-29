@@ -61,6 +61,13 @@ jobs:
           python3 -m jepa_ids train --config configs/event-controls.json --device cpu --output "$RUNNER_TEMP/event-controls"
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/event-controls"
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/event-controls" --output "$RUNNER_TEMP/event-controls-comparison.md"
+      - name: Run synthetic representation controls
+        run: |
+          python3 -m jepa_ids train --config configs/representation-controls.json --device cpu --output "$RUNNER_TEMP/representation-controls"
+          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/representation-controls"
+          python3 -m jepa_ids representation-audit --run-dir "$RUNNER_TEMP/representation-controls" --repo-root "$GITHUB_WORKSPACE"
+          python3 -m jepa_ids representation-audit --run-dir "$RUNNER_TEMP/representation-controls" --repo-root "$GITHUB_WORKSPACE" --check
+          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/representation-controls" --output "$RUNNER_TEMP/representation-controls-comparison.md"
       - name: Verify committed measured evidence
         run: |
           python3 -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
@@ -68,4 +75,6 @@ jobs:
           python3 -m jepa_ids evaluate --run-dir evidence/reference-smoke
           python3 -m jepa_ids evaluate --run-dir evidence/p0-controls
           python3 -m jepa_ids evaluate --run-dir evidence/event-controls
-          python3 -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls --output "$RUNNER_TEMP/committed-comparison.md"
+          python3 -m jepa_ids evaluate --run-dir evidence/representation-controls
+          python3 -m jepa_ids representation-audit --run-dir evidence/representation-controls --repo-root "$GITHUB_WORKSPACE" --check
+          python3 -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls evidence/representation-controls --output "$RUNNER_TEMP/committed-comparison.md"

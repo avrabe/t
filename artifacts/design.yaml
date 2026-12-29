@@ -854,3 +854,57 @@ artifacts:
     links:
       - type: verifies
         target: REQ-024
+
+  - id: DD-007
+    type: design-decision
+    title: Use biology and chemistry results as falsifiable controls rather than IDS proof
+    status: implemented
+    description: >
+      Separate shift types and compare hybrid/target-layer objectives and robustness only through small synthetic controls with explicit negative and inconclusive outcomes.
+    tags: [research, biology, chemistry, shift, hybrid, robustness]
+    fields:
+      decision: >
+        Audit pretraining/evaluation overlap and family granularity; compare value-only, pure-latent, hybrid, and target-layer arms with shared keys; recompute operational metrics and embedding drift independently at frozen thresholds.
+      rationale: >
+        ProteinJEPA showed that latent prediction can complement rather than replace token prediction, RetroOOD separated covariate and label shift, and medical JEPA work showed that embedding stability does not guarantee task robustness.
+      alternatives: >
+        Pure-JEPA-only model selection, latent-loss-only claims, random-split transfer claims, assumed invariance or discretization robustness, and Phase C expansion without separate approval.
+    links:
+      - type: satisfies
+        target: REQ-002
+      - type: satisfies
+        target: REQ-009
+      - type: satisfies
+        target: REQ-025
+
+  - id: FEAT-027
+    type: feature
+    title: CPU synthetic shift, hybrid objective, target-layer, and robustness controls
+    status: implemented
+    description: >
+      An opt-in representation package adds shift audits, hybrid and target-layer temporal objectives with shared checkpoint keys, and independent clean/perturbed prediction and embedding recomputation using existing dependencies.
+    tags: [representation, synthetic, cpu, hybrid, target-layer, robustness]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given the representation config, when eight arms run over three seeds, then controlled temporal parameter counts and state keys match while latent-zero and context arms remain explicitly unmatched.
+        - Given saved checkpoints, when the CPU audit runs, then clean evidence reloads and clean/noise/drift/suppression predictions, family metrics, and embedding drift recompute with tamper detection.
+        - Given the current fixture, when shift is audited, then exact overlap, source overlap, fine/coarse family overlap, and concept-shift `not_evaluated` status are explicit and confirmatory remains false.
+    links:
+      - type: satisfies
+        target: REQ-025
+
+  - id: VER-020
+    type: verification
+    title: Representation shift, objective, robustness, and tamper regression tests
+    status: implemented
+    description: >
+      Exercises duplicate/granularity audits, concept-shift refusal, hybrid and target-layer loss math, shared state keys, deterministic perturbations, invalid configs, checkpoint reloads, independent evidence recomputation, and tamper failure.
+    tags: [verification, representation, shift, robustness, checkpoints]
+    fields:
+      method: automated-test
+      test-name: test_shift_audit_dedup_granularity_and_concept_gate and test_objective_and_target_layer_controls_share_checkpoint_keys and test_perturbations_are_deterministic_and_do_not_mutate_training and test_invalid_representation_configs_fail_closed and test_representation_end_to_end_and_tamper_detection and test_representation_research_and_controls_contract
+      test-location: tests/test_representation_controls.py and tests/test_project.py
+    links:
+      - type: verifies
+        target: REQ-025

@@ -504,6 +504,65 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("docs/research-event-level-2026-12-29.md", (ROOT / "README.md").read_text())
         self.assertIn("docs/release-plan-event-p1.md", (ROOT / "README.md").read_text())
 
+    def test_representation_research_and_controls_contract(self):
+        # rivet: verifies REQ-025
+        # rivet: verifies REQ-009
+        memo = (ROOT / "docs" / "research-biology-chemistry-2026-12-29.md").read_text().lower()
+        for term in (
+            "proteinjepa",
+            "jepa-only",
+            "17/19",
+            "ps-jepa",
+            "pretraining proteins were not filtered",
+            "retroood",
+            "covariate",
+            "label shift",
+            "concept shift",
+            "seq-jepa-dense",
+            "one run per method",
+            "cracks in embeddings",
+            "0.33",
+            "not packet-level",
+            "exact wall-clock and flop matching is **not** claimed",
+        ):
+            self.assertIn(term, memo)
+        config = json.loads((ROOT / "configs" / "representation-controls.json").read_text())
+        self.assertEqual("cpu", config["device"])
+        self.assertEqual([42, 43, 44], config["seeds"])
+        self.assertEqual(8, len(config["arms"]))
+        self.assertTrue(config["controls"]["representation"]["enabled"])
+        self.assertEqual(
+            {"noise", "covariate_drift", "signal_suppression"},
+            set(config["controls"]["representation"]["conditions"]),
+        )
+        self.assertEqual(
+            {"fine", "coarse"},
+            set(config["controls"]["representation"]["family_granularities"]),
+        )
+        self.assertTrue((ROOT / "scripts" / "representation-controls.sh").is_file())
+        workflow = (ROOT / ".github" / "workflows" / "verify.yml").read_text()
+        self.assertIn("configs/representation-controls.json", workflow)
+        self.assertIn("representation-audit", workflow)
+        self.assertIn("representation-audit", (ROOT / "scripts" / "check.sh").read_text())
+        self.assertEqual("verified", get_artifact("REQ-025")["status"])
+        self.assertEqual("implemented", get_artifact("FEAT-027")["status"])
+        self.assertEqual("implemented", get_artifact("VER-020")["status"])
+        self.assertEqual("draft", get_artifact("EXP-003")["status"])
+        self.assertIn("REQ-025", link_targets(get_artifact("FEAT-027"), "satisfies"))
+        self.assertIn("REQ-025", link_targets(get_artifact("VER-020"), "verifies"))
+        self.assertIn("REQ-025", link_targets(get_artifact("DD-007"), "satisfies"))
+        self.assertIn("REQ-025", link_targets(get_artifact("EXP-003"), "informs"))
+        experiment_arms = {arm["id"] for arm in get_artifact("EXP-003")["fields"]["arms"]}
+        self.assertTrue({"hybrid-latent-value", "intermediate-target", "multi-depth-target", "robustness-stress"}.issubset(experiment_arms))
+        for number in range(46, 51):
+            reference = get_artifact(f"REF-{number:03d}")
+            self.assertTrue(reference["fields"]["url"].startswith("https://"))
+            self.assertTrue(reference["fields"]["key-finding"].strip())
+            self.assertTrue(reference["fields"]["relevance"].strip())
+            self.assertIn("REQ-025", link_targets(reference, "traces-to"))
+        self.assertIn("docs/research-biology-chemistry-2026-12-29.md", (ROOT / "README.md").read_text())
+        self.assertTrue((ROOT / "evidence" / "representation-controls" / "representation-manifest.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,15 +1,28 @@
+TEMPORAL_OBJECTIVE_ARMS = {
+    "temporal_jepa",
+    "temporal_value_only",
+    "temporal_latent_zero",
+    "temporal_hybrid",
+    "temporal_target_intermediate",
+    "temporal_target_multidepth",
+}
+
+CONTROLLED_TEMPORAL_ARMS = {
+    "temporal_hybrid",
+    "temporal_target_intermediate",
+    "temporal_target_multidepth",
+}
+
 SUPPORTED_BASE_ARMS = {
     "supervised_mlp",
     "supervised_linear",
     "supervised_temporal",
     "random_temporal",
-    "temporal_jepa",
-    "temporal_value_only",
-    "temporal_latent_zero",
     "quantile_control",
     "frequency_control",
     "pca_control",
     "dependency_control",
+    *TEMPORAL_OBJECTIVE_ARMS,
 }
 
 EVENT_UNIT_ARMS = {

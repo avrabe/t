@@ -2,7 +2,7 @@ import copy
 
 import numpy as np
 
-from .arms import base_arm_name
+from .arms import TEMPORAL_OBJECTIVE_ARMS, base_arm_name
 from .errors import GateError
 
 
@@ -225,10 +225,19 @@ def build_model(arm, feature_count, sequence_length, model_config, event_config=
                 return self.detector(self.encode(values)).squeeze(-1)
 
         return TemporalProbe()
-    if base_arm in {"temporal_jepa", "temporal_value_only", "temporal_latent_zero"}:
+    if base_arm in TEMPORAL_OBJECTIVE_ARMS:
         class TemporalJEPA(nn.Module):
             def __init__(self):
                 super().__init__()
+                options = model_config.get("arm_overrides", {}).get(arm, {})
+                default_target = {
+                    "temporal_target_intermediate": "intermediate",
+                    "temporal_target_multidepth": "multidepth",
+                }.get(arm, "final")
+                self.latent_dim = latent
+                self.target_layer = options.get("target_layer", default_target)
+                self.hybrid_value_weight = float(options.get("hybrid_value_weight", 1.0))
+                self.variance_weight = float(options.get("variance_weight", 0.01))
                 self.encoder = nn.Sequential(
                     nn.Linear(feature_count, hidden),
                     nn.ReLU(),
@@ -250,24 +259,41 @@ def build_model(arm, feature_count, sequence_length, model_config, event_config=
             def forward(self, values):
                 return self.detector(self.encode(values)).squeeze(-1)
 
+            @torch.no_grad()
+            def _target_states(self, values):
+                hidden = self.target_encoder[0](values)
+                intermediate = self.target_encoder[1](hidden)
+                final = self.target_encoder[2](intermediate)
+                return intermediate, final
+
             def diagnostic_outputs(self, values, objective="latent"):
                 context = values[:, :-1, :]
                 context_latent = self.encoder(context).mean(dim=1)
                 predicted = self.predictor(context_latent)
                 if objective == "value":
-                    target = values[:, :, :latent].mean(dim=1)
+                    target = values[:, :, :self.latent_dim].mean(dim=1)
                 else:
-                    with torch.no_grad():
-                        target = self.target_encoder(values[:, -1, :])
+                    intermediate, final = self._target_states(values[:, -1, :])
+                    if self.target_layer in {"intermediate", "multidepth"} and intermediate.shape != predicted.shape:
+                        raise GateError("Intermediate and multi-depth targets require hidden_dim == latent_dim")
+                    target = intermediate if self.target_layer == "intermediate" else final
                 return target, predicted
 
             def pretext_loss(self, values, objective="latent"):
-                if objective not in {"latent", "value"}:
+                if objective not in {"latent", "value", "hybrid"}:
                     raise GateError(f"Unknown pretext objective: {objective}")
-                target, predicted = self.diagnostic_outputs(values, objective)
+                target, predicted = self.diagnostic_outputs(values, "value" if objective == "value" else "latent")
                 prediction_loss = torch.mean((predicted - target) ** 2)
+                if objective == "hybrid":
+                    value_target = values[:, :, :self.latent_dim].mean(dim=1)
+                    value_loss = torch.mean((predicted - value_target) ** 2)
+                    prediction_loss = prediction_loss + self.hybrid_value_weight * value_loss
+                elif objective == "latent" and self.target_layer == "multidepth":
+                    intermediate, _ = self._target_states(values[:, -1, :])
+                    intermediate_loss = torch.mean((predicted - intermediate) ** 2)
+                    prediction_loss = 0.5 * (prediction_loss + intermediate_loss)
                 variance = torch.relu(1.0 - predicted.std(dim=0, unbiased=False)).mean()
-                return prediction_loss + 0.01 * variance
+                return prediction_loss + self.variance_weight * variance
 
             @torch.no_grad()
             def update_target_encoder(self, momentum=0.95):

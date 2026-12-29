@@ -1244,3 +1244,103 @@ artifacts:
         target: REQ-009
       - type: traces-to
         target: REQ-024
+
+  - id: REF-046
+    type: academic-reference
+    title: "ProteinJEPA: Latent Prediction Improves Protein Language Model Pretraining"
+    status: draft
+    description: Direct protein sequence JEPA objective and ablation evidence.
+    tags: [protein, jepa, hybrid-objective, target-layer, preprint]
+    fields:
+      authors: "Dan Ofer; Michal Linial; Dafna Shahaf"
+      year: 2026
+      venue: "arXiv:2605.07554v2 preprint"
+      url: https://arxiv.org/abs/2605.07554
+      key-finding: >
+        MLM+JEPA beat compute-matched MLM-only in 78/114 comparisons, with gains concentrated on structure/homology tasks. JEPA-only training degraded every pretrained backbone and lost 17/19 ESM2-35M tasks; shallower added targets removed much of the gain and random-initialization results were inconsistent.
+      relevance: Motivates hybrid latent+value and final/intermediate/multi-depth controls with operational metrics and compute limitations; it is not IDS evidence.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-025
+
+  - id: REF-047
+    type: academic-reference
+    title: "PS-JEPA: Learning Protein Structure Representations through Joint-Embedding Prediction"
+    status: draft
+    description: Protein structure masked-latent prediction and downstream evaluation.
+    tags: [protein, structure, jepa, downstream, preprint]
+    fields:
+      authors: "Untaek Hwang; Yoobeen Shin; Jinung Song; Dongwoo Kim; Jaemin Sim; Juyong Lee"
+      year: 2026
+      venue: "bioRxiv DOI:10.64898/2026.11.25.769343 preprint"
+      url: https://doi.org/10.64898/2026.11.25.769343
+      key-finding: >
+        Frozen representations reached remote-homology macro F1 72.24 versus 67.12 for the strongest baseline, while functional and flexibility scores were slightly below their best baselines. A separate decoder recovered geometry without coordinate-reconstruction pretraining.
+      relevance: Separates reconstruction from downstream utility and motivates pretraining/evaluation overlap audits and local/global ablations; pretraining was not filtered against evaluation proteins.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-025
+
+  - id: REF-048
+    type: academic-reference
+    title: "RetroOOD: Understanding Out-of-Distribution Generalization in Retrosynthesis Prediction"
+    status: draft
+    description: Chemistry OOD benchmark separating molecular covariate and reaction-strategy label shift.
+    tags: [chemistry, retrosynthesis, covariate-shift, label-shift, ood]
+    fields:
+      authors: "Yemin Yu; Luotian Yuan; Ying Wei; Hanyu Gao; Xinhai Ye; Zhihua Wang; Fei Wu"
+      year: 2024
+      venue: "AAAI-copyright 2024; arXiv:2312.10900v1"
+      url: https://arxiv.org/abs/2312.10900
+      key-finding: >
+        Top-1 accuracy dropped 30–40% under molecular covariate shift and almost 100% on strict minimal-template holdouts. IRM improvements were inconsistent when selection bias and concept drift violated invariance assumptions.
+      relevance: Requires separate covariate, label/prior, and concept-shift axes plus explicit taxonomy granularity; invariant learning is not an assumed fix.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-025
+
+  - id: REF-049
+    type: academic-reference
+    title: "Biomedical Self-Supervised Learning using Sequential and Action-Conditioned Prediction"
+    status: draft
+    description: Histopathology sequential JEPA and dense causal proof of concept.
+    tags: [biomedical, sequential, action-conditioned, dense-jepa, workshop]
+    fields:
+      authors: "Linus Schilpp; Angelo Jovin Yamachui Sitcheu; Thomas Lautenschlager; Leonard Saur; Nils Friederich; Ralf Mikut; Stephan Allgeier"
+      year: 2026
+      venue: "Proceedings. 36. Workshop Computational Intelligence, KIT; arXiv:2612.05651v1"
+      url: https://arxiv.org/abs/2612.05651
+      key-finding: >
+        seq-JEPA-dense improved aggregated linear-probe accuracy from 88.3% to 91.9%, approaching SimCLR at 93.3%, and improved cross-image retrieval. One run per method and differing supervision/architecture prevent attributing the gain to dense supervision alone.
+      relevance: Any later dense causal IDS test needs matched supervision/compute, repeated seeds, and stochastic-future controls; this does not approve Phase C.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-025
+
+  - id: REF-050
+    type: academic-reference
+    title: "Cracks in Embeddings: Robustness and Stability of JEPA-Based Chest X-Ray Representations"
+    status: draft
+    description: Medical JEPA robustness, corruption, attack, and discretization evaluation.
+    tags: [medical, jepa, robustness, embedding-drift, preprint]
+    fields:
+      authors: "Zahid Mansur; Kalpana Yadav; Deepak Mishra"
+      year: 2026
+      venue: "arXiv:2611.17905v1 preprint"
+      url: https://arxiv.org/abs/2611.17905
+      key-finding: >
+        Four JEPA encoders showed model-dependent degradation under attacks and corruptions; embedding cosine fell as low as 0.33 and AUROC dropped by as much as 0.12. A clean-trained vector-quantized bottleneck degraded all four models.
+      relevance: Requires embedding drift and operational metrics together; latent stability, discretization, or anti-collapse alone does not establish robustness.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-025

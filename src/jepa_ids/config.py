@@ -3,7 +3,7 @@ import json
 import math
 from pathlib import Path
 
-from .arms import EVENT_UNIT_ARMS, SUPPORTED_BASE_ARMS, base_arm_name, control_kind
+from .arms import CONTROLLED_TEMPORAL_ARMS, EVENT_UNIT_ARMS, SUPPORTED_BASE_ARMS, TEMPORAL_OBJECTIVE_ARMS, base_arm_name, control_kind
 from .errors import GateError
 
 
@@ -175,6 +175,43 @@ def validate_config(config):
         raise GateError("controls.grouped_folds must be a non-negative integer")
     if grouped_folds and (data["kind"] != "synthetic" or capture_groups < grouped_folds + 3):
         raise GateError("grouped folds require synthetic data and at least grouped_folds + 3 capture groups")
+    representation = controls.get("representation", {})
+    if not isinstance(representation, dict):
+        raise GateError("controls.representation must be an object")
+    if set(representation) - {"enabled", "family_granularities", "conditions", "seed"}:
+        raise GateError("controls.representation contains unsupported fields")
+    enabled = representation.get("enabled", False)
+    if not isinstance(enabled, bool):
+        raise GateError("controls.representation.enabled must be boolean")
+    if enabled:
+        if data["kind"] != "synthetic" or unit != "window":
+            raise GateError("representation controls require synthetic window data")
+        if not any(base_arm_name(arm) in TEMPORAL_OBJECTIVE_ARMS for arm in arms):
+            raise GateError("representation controls require a temporal objective arm")
+        granularities = representation.get("family_granularities")
+        if not isinstance(granularities, dict) or not granularities:
+            raise GateError("representation controls require family_granularities")
+        for level, mapping in granularities.items():
+            if not isinstance(level, str) or not level or not isinstance(mapping, dict) or not mapping:
+                raise GateError("family granularity levels must be non-empty objects")
+            if any(not isinstance(key, str) or not isinstance(value, str) or not key or not value for key, value in mapping.items()):
+                raise GateError("family granularity mappings must contain non-empty strings")
+        conditions = representation.get("conditions")
+        if not isinstance(conditions, dict) or not conditions:
+            raise GateError("representation controls require at least one robustness condition")
+        if set(conditions) - {"noise", "covariate_drift", "signal_suppression"}:
+            raise GateError("representation controls contain an unsupported robustness condition")
+        for name, options in conditions.items():
+            if not isinstance(options, dict) or set(options) != {"severity"}:
+                raise GateError(f"robustness condition {name} requires only severity")
+            severity = options["severity"]
+            if not isinstance(severity, (int, float)) or isinstance(severity, bool) or not math.isfinite(severity) or severity <= 0:
+                raise GateError(f"robustness condition {name} requires finite positive severity")
+            if name == "signal_suppression" and severity > 1:
+                raise GateError("signal_suppression severity must not exceed 1")
+        audit_seed = representation.get("seed", 0)
+        if not isinstance(audit_seed, int) or isinstance(audit_seed, bool) or audit_seed < 0:
+            raise GateError("controls.representation.seed must be a non-negative integer")
     if data["kind"] == "reference":
         if not data.get("reference_path"):
             raise GateError("reference data requires data.reference_path")
@@ -196,6 +233,32 @@ def validate_config(config):
     plateau_min_delta = model.get("plateau_min_delta", 0.0)
     if not isinstance(plateau_min_delta, (int, float)) or isinstance(plateau_min_delta, bool) or not math.isfinite(plateau_min_delta) or plateau_min_delta < 0:
         raise GateError("model.plateau_min_delta must be finite and non-negative")
+    overrides = model.get("arm_overrides", {})
+    if not isinstance(overrides, dict) or any(arm not in arms for arm in overrides):
+        raise GateError("model.arm_overrides must be an object keyed by configured arms")
+    for arm, options in overrides.items():
+        if arm not in CONTROLLED_TEMPORAL_ARMS or not isinstance(options, dict):
+            raise GateError("model.arm_overrides are restricted to controlled temporal arms")
+        if set(options) - {"target_layer", "hybrid_value_weight", "variance_weight"}:
+            raise GateError(f"unsupported arm override for {arm}")
+        target_layer = options.get("target_layer", "final")
+        if target_layer not in {"final", "intermediate", "multidepth"}:
+            raise GateError(f"invalid target layer for {arm}")
+        if arm == "temporal_hybrid" and target_layer != "final":
+            raise GateError("temporal_hybrid requires the final target layer")
+        if target_layer != "final" and model["hidden_dim"] != model["latent_dim"]:
+            raise GateError("intermediate and multi-depth targets require hidden_dim == latent_dim")
+        for key in ("hybrid_value_weight", "variance_weight"):
+            if key in options and (
+                not isinstance(options[key], (int, float)) or isinstance(options[key], bool)
+                or not math.isfinite(options[key]) or options[key] < 0
+            ):
+                raise GateError(f"{key} must be finite and non-negative")
+    if "temporal_hybrid" in arms and model["latent_dim"] > data["features"]:
+        raise GateError("temporal_hybrid requires model.latent_dim <= data.features")
+    for arm in ("temporal_target_intermediate", "temporal_target_multidepth"):
+        if arm in arms and model["hidden_dim"] != model["latent_dim"]:
+            raise GateError(f"{arm} requires hidden_dim == latent_dim")
     pca_components = model.get("pca_components", 4)
     if not isinstance(pca_components, int) or isinstance(pca_components, bool) or pca_components <= 0:
         raise GateError("model.pca_components must be a positive integer")

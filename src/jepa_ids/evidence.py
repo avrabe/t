@@ -99,7 +99,7 @@ def _verify_checkpoint(record, root, arm, seed, selection_split, threshold, erro
             errors.append(f"checkpoint base arm does not match metrics for {arm} seed {seed}")
         if saved.get("control_kind") != record.get("control_kind") or record.get("control_kind") != control_kind(arm):
             errors.append(f"checkpoint control kind does not match metrics for {arm} seed {seed}")
-        for field in ("objective", "control_report", "plateau", "representation_diagnostics"):
+        for field in ("objective", "control_report", "plateau", "representation_diagnostics", "control_metadata"):
             if saved.get(field) != record.get(field):
                 errors.append(f"checkpoint {field} does not match metrics for {arm} seed {seed}")
         diagnostics = record.get("representation_diagnostics")
@@ -249,6 +249,17 @@ def verify_run(run_dir):
                     errors.append(f"grouped fold {fold.get('origin')} has incomplete partitions")
         if event_unit and "event_campaign_caution" not in grouped:
             errors.append("event grouped folds lack the campaign-disjointness caution")
+    representation_enabled = config.get("controls", {}).get("representation", {}).get("enabled", False)
+    if representation_enabled:
+        shift_path = root / "shift-audit.json"
+        if not shift_path.is_file():
+            errors.append("missing artifact: shift-audit.json")
+        else:
+            shift = _read_json(shift_path)
+            if shift != metrics.get("shift_audit"):
+                errors.append("shift audit does not match metrics")
+            if shift.get("format") != "jepa-ids-shift-audit-v1" or shift.get("confirmatory") is not False:
+                errors.append("shift audit has an invalid format or confirmatory claim")
     if manifest["software"] != metrics.get("software") or manifest["resource_usage"] != metrics.get("resource_usage"):
         errors.append("manifest software or resource usage does not match metrics")
     if not metrics.get("records"):

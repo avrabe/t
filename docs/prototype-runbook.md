@@ -80,6 +80,18 @@ MPS selection support is present, but MPS execution is **untested** in the origi
 
 Prediction and checkpoint byte identity should be expected only within the same platform, Python, and PyTorch stack. The Mac report preserved different bytes across Linux, macOS CPU, and MPS while reporting identical discrete metrics; classify that as an environment difference, not a demonstrated software defect or a general cross-platform byte-determinism guarantee.
 
+## CPU representation controls
+
+`configs/representation-controls.json` is an opt-in synthetic-window package for shift/deduplication/granularity audits, hybrid latent+value objectives, final/intermediate/multi-depth targets, and checkpoint-reloaded robustness comparisons. It does not run Phase C, MPS, external data, external checkpoints, or new dependencies.
+
+```bash
+bash scripts/representation-controls.sh "${TMPDIR:-/tmp}/jepa-ids-representation-controls"
+```
+
+The script forces CPU, trains eight arms over seeds 42/43/44, verifies the source run, writes the representation audit, recomputes it with `--check`, and writes a descriptive comparison. Controlled temporal objective arms share architecture and optimizer-step budgets; latent-zero is an explicit skipped-pretext control and supervised/random arms are context only. Exact wall-clock/FLOP matching is not claimed.
+
+`shift-audit.json` reports exact pretraining/evaluation overlap, source overlap, fine/coarse family overlap, and concept shift as `not_evaluated` when no independent fixture or verified ordering exists. `representation-audit.json` records clean/noise/covariate-drift/signal-suppression metrics and embedding drift at frozen thresholds. `representation-predictions.csv`, `representation-embeddings.json`, and `representation-manifest.json` support independent recomputation and tamper detection. Test attack labels are used only to construct the offline suppression fixture, never as model inputs or for threshold selection. Synthetic source names and perturbations do not establish cross-network, temporal, concept, problem-space adversarial, or operational robustness claims.
+
 ## Approved pinned-reference smoke
 
 Reference-data training is disabled by default. It requires both an explicit approval flag and exact hash/schema/label/source validation. Approval for this minimal local smoke does not approve a larger dataset, a final experiment, redistribution, production use, or live response.
@@ -187,7 +199,7 @@ comparison.md
 run-manifest.json
 ```
 
-The manifest hashes every other run file. It also records the code commit/dirty state, effective config, data and split hashes, seeds, split counts, hardware, software, resource usage, approval note, and claim level. `evaluate` checks safe relative paths, hashes and byte counts, saved config/split consistency, data-quality and window-context counts, checkpoint hashes and per-arm threshold splits, grouped-fold overlap records when configured, checkpoint/control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. For event runs it also checks event-schema hashes and recomputes campaign metrics from saved event metadata and scores. It remains compatible with the original evidence format and does not independently retrain the model.
+The manifest hashes every other run file. It also records the code commit/dirty state, effective config, data and split hashes, seeds, split counts, hardware, software, resource usage, approval note, and claim level. `evaluate` checks safe relative paths, hashes and byte counts, saved config/split consistency, data-quality and window-context counts, checkpoint hashes and per-arm threshold splits, grouped-fold overlap records when configured, checkpoint/control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. For event runs it also checks event-schema hashes and recomputes campaign metrics from saved event metadata and scores. Representation-enabled runs additionally require a matching `shift-audit.json`; `representation-audit --check` independently reloads checkpoints on CPU and recomputes clean/perturbed predictions, family metrics, and embedding drift. It remains compatible with the original evidence format and does not independently retrain the model.
 
 To compare separate synthetic and reference runs without treating them as scientifically comparable:
 

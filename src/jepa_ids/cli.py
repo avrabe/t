@@ -10,6 +10,7 @@ from .errors import GateError
 from .evidence import compare_runs, verify_run
 from .hardware import hardware_report
 from .reference import download_reference, prepare_reference
+from .representation import check_representation_audit, write_representation_audit
 from .runner import run_training
 
 
@@ -59,6 +60,11 @@ def _parser():
     evaluate = subparsers.add_parser("evaluate", help="Verify run hashes and recompute saved-prediction metrics")
     evaluate.add_argument("--run-dir", required=True)
 
+    representation = subparsers.add_parser("representation-audit", help="Recompute synthetic shift, robustness, and embedding evidence on CPU")
+    representation.add_argument("--run-dir", required=True)
+    representation.add_argument("--repo-root")
+    representation.add_argument("--check", action="store_true")
+
     compare = subparsers.add_parser("compare", help="Create a descriptive comparison of existing runs")
     compare.add_argument("--runs", nargs="+", required=True)
     compare.add_argument("--output", required=True)
@@ -84,6 +90,11 @@ def main(argv=None):
             return 0
         if args.command == "prepare-reference":
             _print_json(prepare_reference(args.manifest, args.input, args.output))
+            return 0
+        if args.command == "representation-audit":
+            repo_root = Path(args.repo_root).resolve() if args.repo_root else Path.cwd().resolve()
+            result = check_representation_audit(args.run_dir, repo_root) if args.check else write_representation_audit(args.run_dir, repo_root)
+            _print_json(result)
             return 0
         if args.command == "evaluate":
             _print_json(verify_run(args.run_dir))

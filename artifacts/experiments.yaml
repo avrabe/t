@@ -129,7 +129,7 @@ artifacts:
     title: Temporal latent-prediction ablations and representation evidence
     status: draft
     description: >
-      Mechanism experiment to determine whether any detection gain is attributable to temporal latent prediction rather than model capacity or a supervised head.
+      Mechanism experiment to determine whether any detection gain is attributable to temporal latent prediction rather than model capacity or a supervised head. The representation-control package supplies synthetic software evidence only; it does not execute or freeze this card.
     tags: [ablation, representation, collapse, mechanism]
     fields:
       question: >
@@ -140,6 +140,18 @@ artifacts:
         - id: value-only
           description: Matched value-only/latent-weight-zero control with the same data stream and plateau rule.
           config: "planned:configs/exp-003/value-only.yaml"
+        - id: hybrid-latent-value
+          description: Synthetic hybrid latent plus value-target objective with shared architecture and checkpoint keys.
+          config: "implemented:configs/representation-controls.json#temporal_hybrid"
+        - id: intermediate-target
+          description: Synthetic intermediate-layer latent target with hidden and latent dimensions matched.
+          config: "implemented:configs/representation-controls.json#temporal_target_intermediate"
+        - id: multi-depth-target
+          description: Synthetic multi-depth latent target with a single-layer control and no claimed exact compute match.
+          config: "implemented:configs/representation-controls.json#temporal_target_multidepth"
+        - id: robustness-stress
+          description: Checkpoint-reloaded clean/noise/covariate-drift/signal-suppression metrics and embedding drift at frozen thresholds.
+          config: "implemented:configs/representation-controls.json#representation-audit"
         - id: lejepa-sigreg
           description: SIGReg mechanism comparator only after implementation and CC BY-NC license review.
           config: "planned:configs/exp-003/lejepa-sigreg.yaml"
@@ -160,11 +172,11 @@ artifacts:
           config: "planned:configs/exp-003/supervised-transformer.yaml"
       seeds: [11, 22, 33]
       metric: >
-        Frozen linear-probe PR-AUC, detector recall at fixed false-alert budget, target/predictor effective rank, pairwise cosine and per-dimension variance, per-arm plateau/compute records, temporal drift, and calibration; report each claim level separately.
+        Frozen linear-probe PR-AUC, per-family detector recall at fixed false-alert budget, target/predictor effective rank, pairwise cosine and per-dimension variance, per-arm plateau/compute records, clean/perturbed operational metrics, and embedding drift; report each claim level separately.
       acceptance-rule: >
-        Keep a mechanism claim only if the full model shows a reproducible advantage over the relevant ablations on both representation and operational measures, or explicitly narrow the claim to the level where the advantage appears.
+        Keep a mechanism claim only if the relevant arm shows a reproducible advantage over every applicable ablation on operational measures across grouped repeated splits and seeds under an exact compute budget, or explicitly narrow the claim to the level where the advantage appears. Hybrid and target-layer claims require both pure-latent and value-only controls.
       kill-rule: >
-        Stop if arms have uncontrolled capacity or training-budget differences, if collapse checks are missing, or if representation metrics are presented as operational detection evidence.
+        Stop if arms have uncontrolled capacity, supervision, or training-budget differences; if shift or collapse checks are missing; if embedding stability or latent loss is substituted for operational detection; or if synthetic software controls are presented as a frozen result.
       judge:
         path: tools/judge.py
     links:
@@ -176,6 +188,8 @@ artifacts:
         target: REQ-006
       - type: informs
         target: REQ-007
+      - type: informs
+        target: REQ-025
 
   - id: EXP-004
     type: experiment-card

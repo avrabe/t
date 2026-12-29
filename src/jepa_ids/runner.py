@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .arms import base_arm_name, control_kind
+from .arms import CONTROLLED_TEMPORAL_ARMS, TEMPORAL_OBJECTIVE_ARMS, base_arm_name, control_kind
 from .config import canonical_json, config_digest, sha256_bytes, sha256_file, validate_config
 from .controls import class_weight_report, oversample_minority, representation_diagnostics, rolling_capture_folds
 from .data import SplitData, load_dataset, preprocessing_json, split_manifest
@@ -18,6 +18,7 @@ from .event import EVENT_METADATA_FIELDS, event_detection_metrics
 from .hardware import resolve_device
 from .metrics import aggregate_seed_metrics, classification_metrics, family_classification_metrics, select_validation_threshold
 from .models import build_model, parameter_count, state_dict_json, trainable_parameter_count
+from .shift import build_shift_report
 
 
 def _torch():
@@ -273,7 +274,7 @@ def _predict(model, split, device, batch_size=256):
     return scores_array, timing
 
 
-def _representation_report(model, split, device, objective, batch_size=256):
+def _representation_report(model, split, device, objective, batch_size=256, include_control_metadata=False):
     if not hasattr(model, "diagnostic_outputs"):
         return None
     torch = _torch()
@@ -297,7 +298,7 @@ def _representation_report(model, split, device, objective, batch_size=256):
         target_normalized = np.divide(target, target_norm, out=np.zeros_like(target), where=target_norm > 1e-12)
         predicted_normalized = np.divide(predicted, predicted_norm, out=np.zeros_like(predicted), where=predicted_norm > 1e-12)
         paired_cosine = float(np.mean(np.sum(target_normalized * predicted_normalized, axis=1)))
-    return {
+    report = {
         "split": "validation",
         "objective": objective,
         "target": representation_diagnostics(target),
@@ -305,6 +306,11 @@ def _representation_report(model, split, device, objective, batch_size=256):
         "paired_cosine_mean": paired_cosine,
         "caution": "Validation-only diagnostics; effective rank, cosine, variance, and latent loss do not alone establish useful or non-collapsed task representations.",
     }
+    if include_control_metadata and hasattr(model, "target_layer"):
+        report["target_layer"] = model.target_layer
+        report["hybrid_value_weight"] = model.hybrid_value_weight
+        report["variance_weight"] = model.variance_weight
+    return report
 
 
 def _plateau_summary(losses):
@@ -325,7 +331,9 @@ def _objective_for(arm):
         return "training-only pairwise dependency-residual error"
     if base_arm == "temporal_value_only":
         return "value"
-    if base_arm in {"temporal_jepa", "temporal_latent_zero"}:
+    if base_arm == "temporal_hybrid":
+        return "hybrid"
+    if base_arm in {"temporal_jepa", "temporal_latent_zero", "temporal_target_intermediate", "temporal_target_multidepth"}:
         return "latent"
     if base_arm == "random_temporal":
         return "random_frozen_encoder"
@@ -467,6 +475,11 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
     grouped_fold_count = config.get("controls", {}).get("grouped_folds", 0)
     if grouped_fold_count:
         _write_json(output / "grouped-folds.json", rolling_capture_folds(_combined_splits(dataset), grouped_fold_count))
+    representation_enabled = config.get("controls", {}).get("representation", {}).get("enabled", False)
+    shift_report = None
+    if representation_enabled:
+        shift_report = build_shift_report(dataset, config["controls"]["representation"])
+        _write_json(output / "shift-audit.json", shift_report)
     records = []
     prediction_rows = []
     seeds = config.get("seeds", [config["seed"]])
@@ -514,10 +527,11 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                 losses, control_report = _train_baseline(model, dataset.splits["train"], config, seed, device, kind)
             elif base_arm == "random_temporal":
                 losses = _train_frozen_probe(model, dataset.splits["train"], config, seed, device)
-            elif base_arm in {"temporal_jepa", "temporal_value_only", "temporal_latent_zero"}:
+            elif base_arm in TEMPORAL_OBJECTIVE_ARMS:
+                objective_name = "value" if base_arm == "temporal_value_only" else "hybrid" if base_arm == "temporal_hybrid" else "latent"
                 losses = _train_temporal_jepa(
                     model, dataset.splits["train"], config, seed, device,
-                    "value" if base_arm == "temporal_value_only" else "latent",
+                    objective_name,
                     skip_pretext=base_arm == "temporal_latent_zero",
                 )
             else:
@@ -585,6 +599,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                 model, dataset.splits["validation"], device,
                 "value" if base_arm == "temporal_value_only" else "latent",
                 config["model"]["batch_size"],
+                include_control_metadata=representation_enabled,
             )
             plateau = _plateau_summary(losses)
             metadata = {
@@ -595,6 +610,19 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                 "plateau": plateau,
                 "representation_diagnostics": representations,
             }
+            if representation_enabled:
+                if base_arm == "temporal_latent_zero":
+                    matching = "explicit skipped-pretext control; not optimizer-step matched"
+                elif base_arm in TEMPORAL_OBJECTIVE_ARMS:
+                    matching = "same-architecture and optimizer-step matched temporal objective arm; exact wall-clock and FLOP matching are not claimed"
+                else:
+                    matching = "context arm only; not capacity- or compute-matched"
+                metadata["control_metadata"] = {
+                    "target_layer": getattr(model, "target_layer", None),
+                    "hybrid_value_weight": getattr(model, "hybrid_value_weight", None),
+                    "variance_weight": getattr(model, "variance_weight", None),
+                    "matching": matching,
+                }
             checkpoint = _checkpoint(
                 model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, hashes, selection_split, metadata
             )
@@ -628,6 +656,8 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                     "bytes": checkpoint_path.stat().st_size,
                 },
             }
+            if "control_metadata" in metadata:
+                record["control_metadata"] = metadata["control_metadata"]
             if event_metrics:
                 record["event_metrics"] = event_metrics
             if "calibration" in prediction_cache:
@@ -675,6 +705,16 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             "One small local run does not establish detection effectiveness, drift robustness, or deployment readiness.",
         ],
     }
+    if representation_enabled:
+        metrics["shift_audit"] = shift_report
+        metrics["comparison_protocol"] = {
+            "status": "synthetic_software_controls_only",
+            "controlled_arms": sorted(arm for arm in config["arms"] if base_arm_name(arm) in TEMPORAL_OBJECTIVE_ARMS and base_arm_name(arm) != "temporal_latent_zero"),
+            "skipped_pretext_controls": sorted(arm for arm in config["arms"] if base_arm_name(arm) == "temporal_latent_zero"),
+            "context_arms": sorted(arm for arm in config["arms"] if base_arm_name(arm) not in TEMPORAL_OBJECTIVE_ARMS),
+            "matching": "Controlled temporal objective arms share architecture, data, seeds, and optimizer-step budgets; latent-zero is an explicit skipped-pretext control. Exact wall-clock and FLOP matching are not claimed; measured seconds and parameter counts are preserved.",
+            "research_gate": "These runs do not execute or freeze EXP-002, EXP-003, EXP-005, or Phase C and do not bypass EXP-001 or representative-data gates.",
+        }
     if config["data"].get("unit") == "event":
         metrics["event_evaluation"] = {
             "detection_unit": "event",

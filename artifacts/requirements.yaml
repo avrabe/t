@@ -313,3 +313,16 @@ artifacts:
       category: functional
       verification-criteria: >
         focused tests prove metadata propagation, training-only frequency/PCA/dependency fitting, checkpoint reloads, known-answer campaign metrics, null offline latency, evidence recomputation, invalid-config refusal, and preservation of the legacy window data hash.
+
+  - id: REQ-025
+    type: requirement
+    title: Audit shift and compare hybrid, target-layer, and robustness controls synthetically
+    status: verified
+    description: >
+      The CPU-only representation package shall audit exact pretraining/evaluation overlap, source overlap, fine/coarse family granularity, and unavailable concept shift; compare value-only, pure-latent, hybrid, and target-layer objectives with shared checkpoint keys; and recompute clean/perturbed detection metrics and embedding drift from reloaded checkpoints. Synthetic software controls shall not execute Phase C or claim exact compute matching, representative shift coverage, or operational robustness.
+    tags: [representation, shift-audit, hybrid-objective, target-layer, robustness, synthetic]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        focused tests prove duplicate and granularity detection, concept-shift fail-closed reporting, target-loss math, matched parameter counts and state keys, deterministic training-only perturbations, invalid-config refusal, checkpoint reloads, clean/perturbed evidence recomputation, and tamper detection; negative results remain visible.
