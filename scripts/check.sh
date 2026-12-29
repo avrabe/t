@@ -23,6 +23,7 @@ export PYTHONDONTWRITEBYTECODE=1
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/p0-controls
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/event-controls
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/representation-controls
+"$PYTHON" tools/representation_delta.py --run-dir evidence/representation-controls --repo-root "$ROOT" --output "${TMPDIR:-/tmp}/jepa-ids-representation-delta.json" --quiet
 "$PYTHON" -m jepa_ids representation-audit --run-dir evidence/representation-controls --repo-root "$ROOT" --check
 "$PYTHON" -m jepa_ids compare \
   --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls evidence/representation-controls \

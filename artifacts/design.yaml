@@ -1176,15 +1176,15 @@ artifacts:
 
   - id: VER-025
     type: verification
-    title: Planned Apple Silicon numeric-delta and evidence-contract diagnostic
+    title: Apple Silicon numeric-delta and evidence-contract diagnostic
     status: draft
     description: >
-      Future exact-base measurement of the five representation-audit mismatches and maximum clean-score drift before choosing a platform-pinned or semantic cross-platform contract.
+      Read-only diagnostic records actual/expected metric deltas, saved-versus-reloaded score drift, CPU/BLAS/build context, and CI identity. The cross-platform evidence contract remains draft pending measurements.
     tags: [verification, apple-silicon, numerical-evidence, representation-audit]
     fields:
       method: automated-test
-      test-name: "planned: Apple Silicon representation evidence diagnostic"
-      test-location: "planned:tests/test_apple_silicon_evidence.py"
+      test-name: test_metric_delta_preserves_actual_expected_and_errors and test_committed_report_is_read_only_and_compact and test_cli_rejects_evidence_output_and_tamper and test_workflow_collects_delta_and_allows_manual_rerun
+      test-location: tests/test_representation_delta.py
     links:
       - type: verifies
         target: REQ-013

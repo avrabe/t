@@ -56,6 +56,7 @@ A positive result at one level is not evidence for the others.
 - `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
 - `docs/improvement-plan.md`: literature-informed next improvements, implementation status, and remaining approval gates.
 - `docs/integrated-runtime-research-plan.md`: proposed Rust-only runtime, Zwinger adapter, device matrix, dataset/baseline/pattern-lab approvals, Apple/PR #6 holds, and layered falsification regime; no implementation or new approval is granted.
+- `docs/representation-delta.md`: read-only CPU/BLAS/build-context and actual/expected metric-delta diagnostic; it does not change evidence tolerances or gates.
 - `docs/agent-handoff.md`: reusable GitHub issue/PR template and safety rules for local/remote agent collaboration.
 - `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
 - `configs/`: deterministic synthetic, five-arm calibration comparison, nine-arm P0 controls, six-arm Event-P1 controls, CPU representation controls, and gated reference smoke configurations.
@@ -63,6 +64,7 @@ A positive result at one level is not evidence for the others.
 - `scripts/`: isolated bootstrap, Rivet installation, checks, and synthetic/reference smoke helpers.
 - `evidence/`: complete measured smoke-run directories and descriptive comparisons, when present.
 - `tools/judge.py`: draft judge boundary; it is not an experiment result or an approved judge yet.
+- `tools/representation_delta.py`: read-only actual/expected metric and score-drift diagnostic with host/build context; it does not alter evidence gates.
 - `schemas/`: vendored Rivet schema definitions pinned for repeatable validation.
 - `tests/`: standard-library project contracts plus requirement-linked training/evidence tests.
 - `.github/workflows/verify.yml`: Python/CPU-PyTorch setup, pinned Rivet verification, tests, oracles, and synthetic train/evaluate/compare smoke.
