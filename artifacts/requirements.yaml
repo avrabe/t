@@ -326,3 +326,29 @@ artifacts:
       category: functional
       verification-criteria: >
         focused tests prove duplicate and granularity detection, concept-shift fail-closed reporting, target-loss math, matched parameter counts and state keys, deterministic training-only perturbations, invalid-config refusal, checkpoint reloads, clean/perturbed evidence recomputation, and tamper detection; negative results remain visible.
+
+  - id: REQ-026
+    type: requirement
+    title: Provide a Rust-only offline replay runtime with an optional Zwinger adapter
+    status: draft
+    description: >
+      The target Raspberry Pi, Mac, and Linux cloud runtime shall execute a reviewed Rust binary over a hashed model bundle and approved offline input, write minimized local scores/alerts/evidence, and contain no Python bridge, training, capture, listener, network response, or automatic learning. Zwinger shall confine the same standalone binary rather than replace it.
+    tags: [rust, offline-replay, zwinger, fail-closed, local-evidence]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        the integrated plan contract is present and future Rust golden-parity, input/approval/hash refusal, output-safety, no-retraining, Zwinger profile, and exact-base device tests pass with nonempty evidence; unapproved real input and PCAP fail before scoring.
+
+  - id: REQ-027
+    type: requirement
+    title: Apply layered independent falsification and cross-device evidence gates
+    status: draft
+    description: >
+      Runtime and research changes shall adopt the useful Zwinger regime of locked tests, real-platform execution, explicit skip ledgers, manifest/payload consistency, mutation and planted-bug controls, state/model checks, independent review, and later formally verified or attested layers only when actually implemented.
+    tags: [verification, mutation, planted-bugs, cross-device, independent-review]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        each claimed layer has a nonempty falsifiable oracle, required planted bugs fail, skips and empty runs fail closed, device evidence cites checks that actually ran, and no formal proof, architecture analysis, mutation, or release claim is made before its evidence exists.

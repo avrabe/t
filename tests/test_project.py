@@ -563,6 +563,68 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("docs/research-biology-chemistry-2026-12-29.md", (ROOT / "README.md").read_text())
         self.assertTrue((ROOT / "evidence" / "representation-controls" / "representation-manifest.json").is_file())
 
+    def test_integrated_runtime_research_plan_contract(self):
+        # rivet: verifies REQ-026
+        # rivet: verifies REQ-027
+        # rivet: verifies REQ-013
+        # rivet: verifies REQ-016
+        # rivet: verifies REQ-010
+        # rivet: verifies REQ-017
+        # rivet: verifies REQ-008
+        plan = (ROOT / "docs" / "integrated-runtime-research-plan.md").read_text().lower()
+        for term in (
+            "rust-only",
+            "no python",
+            "zwinger",
+            "raspberry pi 5",
+            "mac mini m4",
+            "macbook m1",
+            "linux x86_64 cloud",
+            "nf3-unsw-nb15",
+            "genis",
+            "mawiflow-approval-plan.md",
+            "external-baselines-approval-plan.md",
+            "exp-006",
+            "2612.17030",
+            "2612.01796",
+            "2611.00713",
+            "2612.39747",
+            "2612.12931",
+            "planted bugs",
+            "cargo-mutants",
+            "kani",
+            "verus",
+            "stateright",
+            "spar",
+            "sbom",
+            "slsa",
+            "pr #6",
+            "731aa89501c12a47d47ef13e0ef609efba5d46f4",
+            "no tolerance",
+            "copilot",
+        ):
+            self.assertIn(term, plan)
+        for artifact_id in (
+            "REQ-026", "REQ-027",
+            "DD-008", "DD-009", "DD-010", "DD-011",
+            "FEAT-028", "FEAT-029", "FEAT-030", "FEAT-031", "FEAT-032",
+            "VER-021", "VER-022", "VER-023", "VER-024", "VER-025", "VER-026",
+            "EXP-006",
+        ):
+            self.assertEqual("draft", get_artifact(artifact_id)["status"], artifact_id)
+        self.assertIn("REQ-026", link_targets(get_artifact("FEAT-028"), "satisfies"))
+        self.assertIn("REQ-026", link_targets(get_artifact("VER-022"), "verifies"))
+        self.assertIn("REQ-027", link_targets(get_artifact("FEAT-032"), "satisfies"))
+        self.assertIn("REQ-027", link_targets(get_artifact("VER-024"), "verifies"))
+        self.assertIn("REQ-010", link_targets(get_artifact("EXP-006"), "informs"))
+        self.assertEqual(
+            "test_integrated_runtime_research_plan_contract",
+            get_artifact("VER-021")["fields"]["test-name"],
+        )
+        filename = "integrated-runtime-research-plan.md"
+        self.assertIn(f"docs/{filename}", (ROOT / "README.md").read_text())
+        self.assertIn(filename, (ROOT / "docs" / "improvement-plan.md").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
