@@ -31,7 +31,7 @@ bash scripts/check.sh
 bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 ```
 
-`boot.sh` creates an isolated virtual environment. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
+`boot.sh` creates an isolated virtual environment, installs NumPy and PyTorch, and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
 
 `check.sh` validates the synthetic config and hardware, runs all unit/contract tests, verifies both committed evidence directories, and executes these Rivet oracles:
 
