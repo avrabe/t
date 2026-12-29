@@ -667,3 +667,34 @@ artifacts:
     links:
       - type: verifies
         target: REQ-020
+
+  - id: FEAT-023
+    type: feature
+    title: GitHub agent-handoff protocol and reusable template
+    status: draft
+    description: >
+      A documented issue/PR workflow lets local and remote agents exchange goals, exact base revisions, evidence, risks, and review responses without sharing credentials or writing the same branch concurrently.
+    tags: [agent-collaboration, handoff, safety]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given a new collaboration task, when an agent uses the template, then the goal, base SHA, scope, verification, evidence, risks, and receiving-agent questions are explicit.
+        - Given two agents, when work is handed off, then separate branches, one writer per branch, human-triggered messages, and existing approval gates are preserved.
+    links:
+      - type: satisfies
+        target: REQ-021
+
+  - id: VER-015
+    type: verification
+    title: Agent-handoff documentation contract test
+    status: draft
+    description: >
+      Checks the reusable handoff fields, branch and messaging rules, safety boundaries, README discoverability, and Rivet links.
+    tags: [verification, agent-collaboration, handoff]
+    fields:
+      method: automated-test
+      test-name: test_agent_handoff_contract
+      test-location: tests/test_project.py
+    links:
+      - type: verifies
+        target: REQ-021

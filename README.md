@@ -47,6 +47,7 @@ A positive result at one level is not evidence for the others.
 - `docs/idea-backlog.md`: prioritized follow-up ideas and their falsification tests.
 - `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
 - `docs/improvement-plan.md`: literature-informed next improvements, implementation status, and remaining approval gates.
+- `docs/agent-handoff.md`: reusable GitHub issue/PR template and safety rules for local/remote agent collaboration.
 - `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
 - `configs/`: deterministic synthetic, five-arm calibration comparison, and gated reference smoke configurations.
 - `references/cic-ids2017-smoke.json`: pinned source, hashes, subset selection, features, labels, and source holdouts; CSV data is not committed.
@@ -75,6 +76,10 @@ bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
 Read-only reference auditing is available through `scripts/audit-reference.sh`; it requires the pinned manifest, exact data hash, and explicit real-data approval. It never trains a model.
 
 The smoke command trains the two legacy arms, evaluates saved evidence, and writes a comparison. The comparison command trains all five local arms with calibration-aware threshold selection. It uses synthetic data by default and starts no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment.
+
+## Agent handoffs
+
+Local and remote agents collaborate through separate GitHub branches and issue/PR comments. Use the **[agent-handoff guide](docs/agent-handoff.md)** for the reusable template, exact-base-SHA recording, one-writer rule, and safety boundaries. A human triggers each handoff; neither agent is assumed to have a background listener.
 
 ## Rivet baseline
 

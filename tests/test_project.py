@@ -266,6 +266,42 @@ class ProjectContractTests(unittest.TestCase):
         for path in (ROOT / "tools" / "judge.py", Path(__file__)):
             compile(path.read_text(), str(path), "exec")
 
+    def test_agent_handoff_contract(self):
+        # rivet: verifies REQ-021
+        handoff = (ROOT / "docs" / "agent-handoff.md").read_text()
+        lowered = handoff.lower()
+        for term in (
+            "separate branch",
+            "one writer per branch",
+            "exact base commit sha",
+            "a human triggers each handoff",
+            "no background listener",
+            "public service",
+            "tunnel",
+            "autonomous/timed work loop",
+            "separate explicit approval",
+            "## goal",
+            "## scope and non-goals",
+            "## changes",
+            "## verification",
+            "## risks and approvals",
+            "## questions for the receiving agent",
+            "## receiving-agent response",
+        ):
+            self.assertIn(term, lowered)
+        self.assertIn(
+            "docs/agent-handoff.md",
+            (ROOT / "README.md").read_text(),
+        )
+        self.assertIn(
+            "REQ-021",
+            link_targets(get_artifact("FEAT-023"), "satisfies"),
+        )
+        self.assertIn(
+            "REQ-021",
+            link_targets(get_artifact("VER-015"), "verifies"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

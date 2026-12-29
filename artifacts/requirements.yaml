@@ -258,3 +258,16 @@ artifacts:
       category: functional
       verification-criteria: >
         all local arms train in the synthetic comparison, frozen arms report fewer trainable than total parameters, and every checkpoint reloads successfully.
+
+  - id: REQ-021
+    type: requirement
+    title: Use explicit and isolated agent handoffs
+    status: draft
+    description: >
+      Collaboration between local and remote agents shall use reviewable GitHub issues or pull requests containing the goal, exact base SHA, scope, changes, verification, evidence, risks, and receiving-agent questions. Each branch shall have one writer at a time and a human shall trigger each handoff. Secrets, public endpoints or tunnels, autonomous loops, live response, and unapproved data use or training shall be excluded.
+    tags: [agent-collaboration, handoff, safety, traceability]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        a project-contract test checks the reusable template, branch isolation, human-triggered handoffs, and safety boundaries; completed handoffs record the reviewed SHA and exact commands and results.
