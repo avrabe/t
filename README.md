@@ -79,7 +79,7 @@ bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
 
 Read-only reference auditing is available through `scripts/audit-reference.sh`; it requires the pinned manifest, exact data hash, and explicit real-data approval. It never trains a model.
 
-The smoke command trains the two legacy arms, evaluates saved evidence, and writes a comparison. The comparison command trains all five local arms with calibration-aware threshold selection. The P0 command runs the nine synthetic control arms, grouped fixtures, and validation-only representation diagnostics. All use synthetic data by default and start no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment.
+The smoke command trains the two legacy arms, evaluates saved evidence, and writes a comparison. The comparison command trains all five local arms with calibration-aware threshold selection. The P0 command runs the nine synthetic control arms, grouped fixtures, and validation-only representation diagnostics. All use synthetic data by default and start no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment. [Issue #2](https://github.com/avrabe/t/issues/2) now reports one Mac mini M4 MPS run at an older base SHA; the current P0 HEAD remains CPU-verified only.
 
 ## Agent handoffs
 

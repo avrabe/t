@@ -417,6 +417,28 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("REQ-022", link_targets(get_artifact("VER-017"), "verifies"))
         self.assertIn("REQ-023", link_targets(get_artifact("VER-018"), "verifies"))
 
+    def test_apple_silicon_handoff_status_contract(self):
+        # rivet: verifies REQ-013
+        # rivet: verifies REQ-021
+        plan = (ROOT / "docs" / "improvement-plan.md").read_text().lower()
+        for term in (
+            "bc5318322f42c709",
+            "0ea6b16e7b5e1b42",
+            "792478153c574504938a3ad38b1e4586967876e0",
+            "does not close",
+            "current p0 head",
+        ):
+            self.assertIn(term, plan)
+        runbook = (ROOT / "docs" / "prototype-runbook.md").read_text().lower()
+        for term in (
+            "byte identity",
+            "same platform",
+            "environment difference",
+            "discrete-metric parity",
+        ):
+            self.assertIn(term, runbook)
+        self.assertIn("current p0 head remains cpu-verified only", (ROOT / "README.md").read_text().lower())
+
 
 if __name__ == "__main__":
     unittest.main()

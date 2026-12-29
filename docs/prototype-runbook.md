@@ -65,7 +65,9 @@ bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
 
 The config writes `grouped-folds.json` with three rolling synthetic capture-group fixtures. Every fold checks train/validation/calibration/holdout group and row-ID overlap. The final fixture holdout repeats across development origins, so this file is a software fixture and **not** a sealed confirmatory holdout. Target/predictor effective rank, standard rank, pairwise and paired cosine, variance, and singular-value energy are computed on validation only. Plateau metadata records best epoch/loss, patience, min-delta, completed epochs, and early-stop status. None of these diagnostics alone establishes representation quality or JEPA superiority.
 
-MPS selection support is present, but MPS execution is **untested** in the original Linux CPU-only environment. `mps_tested` becomes true only in the hardware record of a run that actually completes on MPS; do not infer Apple Silicon correctness from CPU tests.
+MPS selection support is present, but MPS execution is **untested** in the original Linux CPU-only environment. `mps_tested` becomes true only in the hardware record of a run that actually completes on MPS; do not infer Apple Silicon correctness from CPU tests. [Issue #2](https://github.com/avrabe/t/issues/2) now reports a Mac mini M4 CPU run `0ea6b16e7b5e1b42` and MPS run `bc5318322f42c709` at older base `792478153c574504938a3ad38b1e4586967876e0`, with `mps_tested: true` and discrete-metric parity. It does not validate the current P0 HEAD or close the multi-machine/multi-seed gate.
+
+Prediction and checkpoint byte identity should be expected only within the same platform, Python, and PyTorch stack. The Mac report preserved different bytes across Linux, macOS CPU, and MPS while reporting identical discrete metrics; classify that as an environment difference, not a demonstrated software defect or a general cross-platform byte-determinism guarantee.
 
 ## Approved pinned-reference smoke
 
