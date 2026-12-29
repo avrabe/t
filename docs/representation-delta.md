@@ -26,7 +26,7 @@ python3 tools/representation_delta.py \
 
 Default stdout is compact: environment, summary, and records with audit errors or score/decision drift. The output file always contains the full report. Use `--full` to print the full report or `--quiet` to suppress stdout.
 
-The tool refuses to write inside the evidence run directory. It verifies the run manifest, regenerated data and split hashes, and the shift audit before inference. Tampered evidence or an operational failure exits 2. Numerical mismatches are reported in the document and do not independently change the existing gate.
+The tool refuses to write inside the evidence run directory. It verifies the run manifest, regenerated data and split hashes, and the shift audit before inference. Tampered evidence or an operational failure exits 2. Numerical mismatches are reported in the document and do not independently change the existing gate. The committed-report test checks structure, compact reporting, and read-only behavior against both host output and an injected nonzero-drift report; it does not require zero drift. Ordering checks keep the existing representation audit after the diagnostic in local and CI checks.
 
 ## Interpret the report
 

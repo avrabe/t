@@ -7,6 +7,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -37,10 +38,7 @@ class RepresentationDeltaTests(unittest.TestCase):
         self.assertAlmostEqual(1e-6, field["absolute_delta"])
         self.assertFalse(field["within_tolerance"])
 
-    def test_committed_report_is_read_only_and_compact(self):
-        # rivet: verifies REQ-013
-        # rivet: verifies REQ-027
-        # rivet: verifies REQ-008
+    def _run_committed_report(self):
         run_dir = ROOT / "evidence" / "representation-controls"
         before = {
             path.relative_to(run_dir): sha256_file(path)
@@ -56,23 +54,52 @@ class RepresentationDeltaTests(unittest.TestCase):
             ])
             self.assertEqual(0, result)
             report = json.loads(output.read_text())
-        self.assertEqual("jepa-ids-representation-delta-v1", report["format"])
-        self.assertTrue(report["diagnostic_only"])
-        self.assertFalse(report["gate_changed"])
-        self.assertEqual(24, report["summary"]["records_checked"])
-        self.assertEqual(216, report["summary"]["comparisons_checked"])
-        self.assertEqual(0, report["summary"]["saved_to_expected_error_count"])
-        self.assertEqual(0, report["summary"]["recomputed_to_expected_error_count"])
-        self.assertEqual(0, report["summary"]["recomputed_to_saved_error_count"])
-        self.assertEqual(0.0, report["summary"]["max_abs_score_delta"])
-        self.assertEqual([], delta.compact_report(report)["records"])
-        self.assertIn("torch_config", report["environment"])
-        self.assertIn("numpy_config", report["environment"])
         after = {
             path.relative_to(run_dir): sha256_file(path)
             for path in run_dir.rglob("*") if path.is_file()
         }
         self.assertEqual(before, after)
+        return report
+
+    def _assert_committed_report_contract(self, report):
+        self.assertEqual("jepa-ids-representation-delta-v1", report["format"])
+        self.assertTrue(report["diagnostic_only"])
+        self.assertFalse(report["gate_changed"])
+        self.assertEqual(24, report["summary"]["records_checked"])
+        self.assertEqual(216, report["summary"]["comparisons_checked"])
+        self.assertIn("torch_config", report["environment"])
+        self.assertIn("numpy_config", report["environment"])
+        compact = delta.compact_report(report)
+        self.assertEqual(report["summary"], compact["summary"])
+        self.assertEqual(report["environment"], compact["environment"])
+        self.assertLessEqual(len(compact["records"]), len(report["records"]))
+
+    def test_committed_report_is_read_only_and_compact(self):
+        # rivet: verifies REQ-013
+        # rivet: verifies REQ-027
+        # rivet: verifies REQ-008
+        report = self._run_committed_report()
+        self._assert_committed_report_contract(report)
+        drifted = copy.deepcopy(report)
+        for key in (
+            "saved_to_expected_error_count",
+            "recomputed_to_expected_error_count",
+            "recomputed_to_saved_error_count",
+            "changed_prediction_count",
+        ):
+            drifted["summary"][key] += 1
+        drifted["summary"]["max_abs_score_delta"] = max(
+            drifted["summary"]["max_abs_score_delta"], 1e-7
+        )
+        drifted["records"][0]["max_abs_score_delta"] = 1e-7
+        drifted["records"][0]["changed_prediction_count"] += 1
+        with mock.patch.object(delta, "build_delta_report", return_value=drifted):
+            drifted_report = self._run_committed_report()
+        self.assertEqual(drifted["summary"], drifted_report["summary"])
+        self._assert_committed_report_contract(drifted_report)
+        compact = delta.compact_report(drifted_report)
+        self.assertEqual(drifted["records"][0]["arm"], compact["records"][0]["arm"])
+        self.assertEqual(1e-7, compact["records"][0]["max_abs_score_delta"])
 
     def test_cli_rejects_evidence_output_and_tamper(self):
         # rivet: verifies REQ-008
@@ -107,9 +134,25 @@ class RepresentationDeltaTests(unittest.TestCase):
     def test_workflow_collects_delta_and_allows_manual_rerun(self):
         # rivet: verifies REQ-027
         workflow = (ROOT / ".github" / "workflows" / "verify.yml").read_text()
+        check = (ROOT / "scripts" / "check.sh").read_text()
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("tools/representation_delta.py", workflow)
         self.assertIn("representation-delta.json", workflow)
+        check_lines = check.splitlines()
+        diagnostic_index = next(
+            index for index, line in enumerate(check_lines)
+            if "tools/representation_delta.py" in line
+        )
+        audit_index = next(
+            index for index, line in enumerate(check_lines)
+            if "-m jepa_ids representation-audit" in line and "--check" in line
+        )
+        self.assertLess(diagnostic_index, audit_index)
+        diagnostic_step = workflow.index("name: Collect representation delta diagnostic")
+        check_step = workflow.index("name: Run config, tests, and Rivet oracles")
+        evidence_step = workflow.index("name: Verify committed measured evidence")
+        self.assertLess(diagnostic_step, check_step)
+        self.assertLess(check_step, evidence_step)
 
 
 if __name__ == "__main__":
