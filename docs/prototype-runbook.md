@@ -4,7 +4,7 @@
 
 This repository contains a research backlog plus an executable, local software-smoke prototype. The prototype trains a supervised flattened-sequence MLP and a simplified temporal latent-prediction arm, selects thresholds on validation data, evaluates saved test predictions, and writes hashed evidence.
 
-It is **not** a full I-JEPA or V-JEPA implementation, a capacity- or compute-matched ablation, a frozen experiment, an operational IDS, or a research verdict. All cards in `artifacts/experiments.yaml` remain draft. The draft judge must not be enabled or treated as evidence.
+It is **not** a full I-JEPA or V-JEPA implementation, a capacity- or compute-matched ablation, a frozen experiment, an operational IDS, or a research verdict. All cards in `artifacts/experiments.yaml` remain draft. The draft judge must not be enabled or treated as evidence. See `evidence/README.md` for the preserved measured smoke results.
 
 A next agent should read, in order:
 
@@ -33,7 +33,7 @@ bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 
 `boot.sh` creates an isolated virtual environment. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
 
-`check.sh` validates the synthetic config and hardware, runs all unit/contract tests, and executes these Rivet oracles:
+`check.sh` validates the synthetic config and hardware, runs all unit/contract tests, verifies both committed evidence directories, and executes these Rivet oracles:
 
 ```bash
 "$RIVET" validate
@@ -148,7 +148,7 @@ To compare separate synthetic and reference runs without treating them as scient
   --output "$WORK/cross-run-inventory.md"
 ```
 
-Committed measured runs, when present, can be verified without the source CSV:
+Committed measured runs (summarized in `evidence/README.md`) can be verified without the source CSV:
 
 ```bash
 "$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-smoke

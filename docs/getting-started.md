@@ -24,11 +24,11 @@ bash scripts/check.sh
 bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 ```
 
-The last command really trains both smoke arms on deterministic synthetic data, evaluates the hashed run, and writes a comparison. It does not download reference data or start a service. Output directories must be absent or empty. See the runbook for device selection, Apple Silicon MPS limitations, and the explicitly gated reference-data path.
+The last command really trains both smoke arms on deterministic synthetic data, evaluates the hashed run, and writes a comparison. It does not download reference data or start a service. Output directories must be absent or empty. See the runbook for device selection, Apple Silicon MPS limitations, and the explicitly gated reference-data path. Preserved outputs are summarized in `evidence/README.md`.
 
 ## Validate the artifact graph
 
-The check script runs the config/hardware check, all unit and project-contract tests, and:
+The check script runs the config/hardware check, all unit and project-contract tests, committed-evidence verification, and:
 
 ```bash
 "$RIVET" validate

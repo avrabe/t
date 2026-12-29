@@ -10,7 +10,7 @@ No operational detector has been validated, no research experiment has been froz
 
 The research snapshot is dated **2026-12-28**. The current evidence does not establish LeCun-style JEPA as state of the art for intrusion detection. The project exists to test that hypothesis rather than assume it.
 
-Start with **[the prototype runbook](docs/prototype-runbook.md)** for exact bootstrap, check, synthetic training, approved reference training, evaluation, and comparison commands. Measured run evidence is under `evidence/`; each directory can be verified without the source CSV.
+Start with **[the prototype runbook](docs/prototype-runbook.md)** for exact bootstrap, check, synthetic training, approved reference training, evaluation, and comparison commands. **[Measured run evidence](evidence/README.md)** is under `evidence/`; each run directory can be verified without the source CSV.
 
 ## Primary question
 
@@ -86,7 +86,7 @@ rivet stats
 
 ## Verification
 
-`scripts/check.sh` runs the effective config/hardware/data check, all unit and project-contract tests, and:
+`scripts/check.sh` runs the effective config/hardware/data check, all unit and project-contract tests, verification of both committed evidence directories, and:
 
 ```bash
 "$RIVET" validate

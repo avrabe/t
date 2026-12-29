@@ -1,0 +1,18 @@
+{
+  "data_sha256": "349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278",
+  "kind": "synthetic",
+  "limitations": [
+    "Synthetic data tests software execution only and is not IDS evidence.",
+    "Attack-family names are labels for audit output, not real attack observations."
+  ],
+  "nonfinite_values": 0,
+  "rows": {
+    "test": 32,
+    "train": 96,
+    "validation": 32
+  },
+  "seed": 42,
+  "split_manifest_sha256": "349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278",
+  "synthetic": true,
+  "window_construction": "independent synthetic sequences"
+}

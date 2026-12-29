@@ -1,0 +1,62 @@
+{
+  "approval": {
+    "note": "User requested a minimal public-reference local training batch",
+    "provided": true
+  },
+  "data_sha256": "0e5eed85f9568eebbd06eef3d7787332a1e21bc2f63bb5cda40487faf94a2b09",
+  "invalid_numeric_values": {
+    "test": 0,
+    "train": 0,
+    "validation": 0
+  },
+  "kind": "reference",
+  "limitations": [
+    "The pinned subset is label-stratified for software smoke coverage and is not representative benchmark sampling.",
+    "Source-file periods are a proxy holdout, not a validated timestamp-based temporal split.",
+    "No timestamps or observation window are available for false-alerts/day or detection-delay metrics.",
+    "Upstream CIC-IDS2017 rights and citation terms must be reviewed before redistribution or production use."
+  ],
+  "nonfinite_values": {
+    "test": 0,
+    "train": 0,
+    "validation": 0
+  },
+  "raw_rows": {
+    "test": 64,
+    "train": 96,
+    "validation": 96
+  },
+  "reference_file": "cic-smoke-cli.csv",
+  "reference_manifest": "references/cic-ids2017-smoke.json",
+  "reference_manifest_sha256": "9d57ce2e9318c4d8c882060acf7ef3608eec8a7ab62a9dd3db72451abd4d24bd",
+  "source_splits": {
+    "test": [
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv"
+    ],
+    "train": [
+      "Monday-WorkingHours.pcap_ISCX.csv",
+      "Tuesday-WorkingHours.pcap_ISCX.csv"
+    ],
+    "validation": [
+      "Wednesday-workingHours.pcap_ISCX.csv"
+    ]
+  },
+  "split_manifest_sha256": "c7827912c729c9cbe43e6c964ca3a83e2417a6b977aa10a439a5acdce7a0d3f5",
+  "subset_selection": "First 32 rows per (source_file, label) group in original CSV order; groups and rows retain their original relative order; CSV written with the original header and LF line endings.",
+  "synthetic": false,
+  "window_construction": {
+    "test": {
+      "sequences_after_cap": 48,
+      "source_windows_before_cap": 61
+    },
+    "train": {
+      "sequences_after_cap": 48,
+      "source_windows_before_cap": 90
+    },
+    "validation": {
+      "sequences_after_cap": 48,
+      "source_windows_before_cap": 93
+    }
+  },
+  "window_policy": "contiguous row-order windows within source_file; target is final row; not validated temporal data"
+}

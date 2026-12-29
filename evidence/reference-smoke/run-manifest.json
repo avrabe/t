@@ -1,0 +1,93 @@
+{
+  "approval": {
+    "note": "User requested a minimal public-reference local training batch",
+    "real_data": true
+  },
+  "artifacts": {
+    "checkpoints/supervised_mlp-seed42.json": {
+      "bytes": 103001,
+      "sha256": "49317ab4d0fb31fc230d1dd9b5f7be95e3a1837979b26d83ab5d0739073d6a6f"
+    },
+    "checkpoints/temporal_jepa-seed42.json": {
+      "bytes": 72989,
+      "sha256": "b26a9eee0be71250cfe2a4862c061e594ed029177014b7ec0faf090a5fa32ffa"
+    },
+    "comparison.md": {
+      "bytes": 795,
+      "sha256": "0f431b44e4906fa279a4fe87fc0239223ff10b72ab9fe44e16248ed8d0d326c4"
+    },
+    "config.json": {
+      "bytes": 841,
+      "sha256": "8ed8d03f0e3135662f4162eb9cbdf68ce4384214951368e8dc881e9207848dc5"
+    },
+    "data-audit.json": {
+      "bytes": 2172,
+      "sha256": "a0a9da3d265f7713949a065763495160c219488c6ccc6b5657222a56646081af"
+    },
+    "metrics.json": {
+      "bytes": 16138,
+      "sha256": "90ab9f9a3407be457dbf526e53fdc178244a091a4bf2bb3535e0b6ebec9be14c"
+    },
+    "predictions.csv": {
+      "bytes": 25038,
+      "sha256": "41dc9ed80d4ff9c7379b63f541e52b9e873fdef20a58267c9754d283d3572e43"
+    },
+    "preprocessing.json": {
+      "bytes": 3077,
+      "sha256": "02bedaea4b2e7b15777978058f5485e0e0ab897db426cb35090bbda00b9550ae"
+    },
+    "split-manifest.json": {
+      "bytes": 2419,
+      "sha256": "2bb339b44ca2a52542a45c0bb7b6aaa5836250366a35fac9c44a3fab3c70af71"
+    }
+  },
+  "claim_level": "software_smoke_only",
+  "code": {
+    "commit": "9d915cb1d10df06c989e15fcd08db927c8e2a35d",
+    "dirty": false
+  },
+  "completed_at": "2026-12-29T00:39:24.273899+00:00",
+  "config_sha256": "1e9b3399ad0f4fb61df51a1b000f590d51c97cc51cc484104e3428d555ba7720",
+  "data_sha256": "0e5eed85f9568eebbd06eef3d7787332a1e21bc2f63bb5cda40487faf94a2b09",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "format": "jepa-ids-run-manifest-v1",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "x86_64",
+    "mps_available": false,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "Linux-6.18.62-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "requested_device": "cpu",
+    "torch": "2.16.0+cpu"
+  },
+  "resource_usage": {
+    "cloud_cost": null,
+    "cloud_cost_reason": "Local batch only; no managed job, paid API call, or cloud spending was used.",
+    "parameter_counts": {
+      "supervised_mlp": 3233,
+      "temporal_jepa": 2193
+    },
+    "training_seconds_total": 0.8488785109993842
+  },
+  "root_relative_output": "final-reference-9d915cb",
+  "run_id": "6ea1c2c921f8718d",
+  "seeds": [
+    42
+  ],
+  "software": {
+    "numpy": "2.6.0",
+    "python": "3.12.16",
+    "torch": "2.16.0+cpu"
+  },
+  "split_counts": {
+    "test": 48,
+    "train": 48,
+    "validation": 48
+  },
+  "split_manifest_sha256": "c7827912c729c9cbe43e6c964ca3a83e2417a6b977aa10a439a5acdce7a0d3f5",
+  "started_at": "2026-12-29T00:39:23.395752+00:00"
+}

@@ -1,0 +1,37 @@
+{
+  "arms": [
+    "supervised_mlp",
+    "temporal_jepa"
+  ],
+  "data": {
+    "features": 50,
+    "kind": "reference",
+    "manifest_path": "references/cic-ids2017-smoke.json",
+    "max_rows_per_source_label": 32,
+    "max_sequences_per_split": 48,
+    "reference_path": "references/cic-smoke.csv",
+    "reference_sha256": "0e5eed85f9568eebbd06eef3d7787332a1e21bc2f63bb5cda40487faf94a2b09",
+    "sequence_length": 4,
+    "test_sequences": null,
+    "train_sequences": null,
+    "validation_sequences": null
+  },
+  "device": "cpu",
+  "evaluation": {
+    "target_fpr": 0.05,
+    "threshold_source": "validation"
+  },
+  "model": {
+    "baseline_epochs": 4,
+    "batch_size": 16,
+    "detector_epochs": 3,
+    "hidden_dim": 16,
+    "latent_dim": 8,
+    "learning_rate": 0.01,
+    "pretrain_epochs": 2
+  },
+  "seed": 42,
+  "seeds": [
+    42
+  ]
+}

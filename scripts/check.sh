@@ -15,6 +15,8 @@ export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONDONTWRITEBYTECODE=1
 "$PYTHON" -m jepa_ids check --config configs/smoke.json --device "${JEPA_IDS_DEVICE:-cpu}"
 "$PYTHON" -m unittest discover -s tests -p 'test_*.py' -v
+"$PYTHON" -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
+"$PYTHON" -m jepa_ids evaluate --run-dir evidence/reference-smoke
 if [[ -n "${RIVET:-}" ]]; then
   RIVET_BIN="$RIVET"
 elif command -v rivet >/dev/null 2>&1; then

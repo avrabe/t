@@ -1,0 +1,510 @@
+{
+  "aggregates": {
+    "supervised_mlp": {
+      "brier_score": {
+        "ci95_normal": [
+          0.0038300629366660906,
+          0.0038300629366660906
+        ],
+        "mean": 0.0038300629366660906,
+        "std": 0.0,
+        "values": [
+          0.0038300629366660906
+        ]
+      },
+      "confidence_interval_method": "normal approximation; exploratory with small seed counts",
+      "expected_calibration_error": {
+        "ci95_normal": [
+          0.02932869737560395,
+          0.02932869737560395
+        ],
+        "mean": 0.02932869737560395,
+        "std": 0.0,
+        "values": [
+          0.02932869737560395
+        ]
+      },
+      "f1": {
+        "ci95_normal": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "false_positive_rate": {
+        "ci95_normal": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "latency_ms_per_sequence": {
+        "ci95_normal": [
+          0.004047187502465022,
+          0.004047187502465022
+        ],
+        "mean": 0.004047187502465022,
+        "std": 0.0,
+        "values": [
+          0.004047187502465022
+        ]
+      },
+      "pr_auc_average_precision": {
+        "ci95_normal": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "precision": {
+        "ci95_normal": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "recall": {
+        "ci95_normal": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "roc_auc": {
+        "ci95_normal": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "seed_count": 1,
+      "throughput_sequences_per_second": {
+        "ci95_normal": [
+          247085.1670180662,
+          247085.1670180662
+        ],
+        "mean": 247085.1670180662,
+        "std": 0.0,
+        "values": [
+          247085.1670180662
+        ]
+      }
+    },
+    "temporal_jepa": {
+      "brier_score": {
+        "ci95_normal": [
+          0.22984116128515472,
+          0.22984116128515472
+        ],
+        "mean": 0.22984116128515472,
+        "std": 0.0,
+        "values": [
+          0.22984116128515472
+        ]
+      },
+      "confidence_interval_method": "normal approximation; exploratory with small seed counts",
+      "expected_calibration_error": {
+        "ci95_normal": [
+          0.46991671714931726,
+          0.46991671714931726
+        ],
+        "mean": 0.46991671714931726,
+        "std": 0.0,
+        "values": [
+          0.46991671714931726
+        ]
+      },
+      "f1": {
+        "ci95_normal": [
+          0.9333333333333333,
+          0.9333333333333333
+        ],
+        "mean": 0.9333333333333333,
+        "std": 0.0,
+        "values": [
+          0.9333333333333333
+        ]
+      },
+      "false_positive_rate": {
+        "ci95_normal": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "latency_ms_per_sequence": {
+        "ci95_normal": [
+          0.006981250010085205,
+          0.006981250010085205
+        ],
+        "mean": 0.006981250010085205,
+        "std": 0.0,
+        "values": [
+          0.006981250010085205
+        ]
+      },
+      "pr_auc_average_precision": {
+        "ci95_normal": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "precision": {
+        "ci95_normal": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "recall": {
+        "ci95_normal": [
+          0.875,
+          0.875
+        ],
+        "mean": 0.875,
+        "std": 0.0,
+        "values": [
+          0.875
+        ]
+      },
+      "roc_auc": {
+        "ci95_normal": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "seed_count": 1,
+      "throughput_sequences_per_second": {
+        "ci95_normal": [
+          143240.82342780833,
+          143240.82342780833
+        ],
+        "mean": 143240.82342780833,
+        "std": 0.0,
+        "values": [
+          143240.82342780833
+        ]
+      }
+    }
+  },
+  "claim_level": "software_smoke_only",
+  "completed_at": "2026-12-29T00:39:20.151873+00:00",
+  "config_sha256": "cef5fba03058190bbf8394faa3b72c557fe7e3cb7e2891c3b9b5070474a85fbb",
+  "data_sha256": "349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "x86_64",
+    "mps_available": false,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "Linux-6.18.62-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "requested_device": "cpu",
+    "torch": "2.16.0+cpu"
+  },
+  "limitations": [
+    "Synthetic data tests software execution only and is not IDS evidence.",
+    "Attack-family names are labels for audit output, not real attack observations.",
+    "The two arms are not capacity- or compute-matched scientific ablations.",
+    "One small local run does not establish detection effectiveness, drift robustness, or deployment readiness."
+  ],
+  "records": [
+    {
+      "arm": "supervised_mlp",
+      "checkpoint": {
+        "bytes": 19262,
+        "path": "checkpoints/supervised_mlp-seed42.json",
+        "sha256": "d6aa61433c8c39e4ec1d40154c5867bafed1d2bac07daef78948cd7ad807c873"
+      },
+      "losses": [
+        0.5449290871620178,
+        0.29306259254614514,
+        0.10889158149560292,
+        0.03531952388584614
+      ],
+      "parameter_count": 545,
+      "seed": 42,
+      "test": {
+        "accuracy": 1.0,
+        "brier_score": 0.0038300629366660906,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.02932869737560395,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "fpr_caution": "The target and observed validation FPR do not guarantee the test FPR under distribution shift.",
+        "latency_ms_per_sequence": 0.004047187502465022,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.971639096736908,
+        "throughput_sequences_per_second": 247085.1670180662,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "validation_observed_fpr": 0.0,
+        "validation_target_fpr": 0.05
+      },
+      "threshold_selection": {
+        "selection_split": "validation",
+        "target_fpr": 0.05,
+        "threshold": 0.971639096736908,
+        "validation_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.00034959447022039734,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.01135287601937307,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "latency_ms_per_sequence": 0.003946375016994352,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.971639096736908,
+          "throughput_sequences_per_second": 253397.10384686713,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          }
+        }
+      },
+      "training_seconds": 0.7532618029999867,
+      "validation": {
+        "accuracy": 1.0,
+        "brier_score": 0.00034959447022039734,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.01135287601937307,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "latency_ms_per_sequence": 0.003946375016994352,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.971639096736908,
+        "throughput_sequences_per_second": 253397.10384686713,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        }
+      }
+    },
+    {
+      "arm": "temporal_jepa",
+      "checkpoint": {
+        "bytes": 29550,
+        "path": "checkpoints/temporal_jepa-seed42.json",
+        "sha256": "a898817d7f7e66ba8b1b2e7615cb93f8d7b253c26011408241618f6fba1fe924"
+      },
+      "losses": {
+        "detector": [
+          0.7527135709921519,
+          0.7122697035471598,
+          0.6733339230219523
+        ],
+        "pretrain": [
+          0.11601856102546056,
+          0.06576465380688508
+        ]
+      },
+      "parameter_count": 849,
+      "seed": 42,
+      "test": {
+        "accuracy": 0.9375,
+        "brier_score": 0.22984116128515472,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 2,
+          "fp": 0,
+          "tn": 16,
+          "tp": 14
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.46991671714931726,
+        "f1": 0.9333333333333333,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "fpr_caution": "The target and observed validation FPR do not guarantee the test FPR under distribution shift.",
+        "latency_ms_per_sequence": 0.006981250010085205,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 0.875,
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.42397037148475647,
+        "throughput_sequences_per_second": 143240.82342780833,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "validation_observed_fpr": 0.0,
+        "validation_target_fpr": 0.05
+      },
+      "threshold_selection": {
+        "selection_split": "validation",
+        "target_fpr": 0.05,
+        "threshold": 0.42397037148475647,
+        "validation_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.22894394455214384,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.46895857341587543,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "latency_ms_per_sequence": 0.0037804375097039156,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.42397037148475647,
+          "throughput_sequences_per_second": 264519.6481711769,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          }
+        }
+      },
+      "training_seconds": 0.015580261000650353,
+      "validation": {
+        "accuracy": 1.0,
+        "brier_score": 0.22894394455214384,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.46895857341587543,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "latency_ms_per_sequence": 0.0037804375097039156,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.42397037148475647,
+        "throughput_sequences_per_second": 264519.6481711769,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        }
+      }
+    }
+  ],
+  "resource_usage": {
+    "cloud_cost": null,
+    "cloud_cost_reason": "Local batch only; no managed job, paid API call, or cloud spending was used.",
+    "parameter_counts": {
+      "supervised_mlp": 545,
+      "temporal_jepa": 849
+    },
+    "training_seconds_total": 0.768842064000637
+  },
+  "seeds": [
+    42
+  ],
+  "software": {
+    "numpy": "2.6.0",
+    "python": "3.12.16",
+    "torch": "2.16.0+cpu"
+  },
+  "split_manifest_sha256": "349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278",
+  "started_at": "2026-12-29T00:39:19.367177+00:00",
+  "unavailable_operational_metrics": {
+    "detection_delay_seconds": "No event timestamps or attack-start annotations are available.",
+    "false_alerts_per_day": "No timestamps or observation-window duration are available."
+  }
+}
