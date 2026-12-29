@@ -40,3 +40,15 @@ fi
 "$RIVET_BIN" check gaps-json
 "$RIVET_BIN" coverage --strict-empty
 "$RIVET_BIN" coverage --tests
+
+# Phase C (draft EXP-005) primary + matched-controls invocation — purely additive,
+# appended after every existing step so no existing invocation changes position,
+# order, or behavior. Placement rationale: on hosts where the known cross-host
+# representation-audit step above exits 2, this block does not run — exactly like
+# the existing compare/rivet steps that already follow that audit — so the exit-2
+# behavior is neither masked nor reordered. Fresh per-run output directories
+# (mktemp -d; the runner also fails closed on non-empty dirs) keep check.sh
+# re-runnable, and JEPA_IDS_PYTHON passes check.sh's resolved interpreter through.
+PHASE_C_PRIMARY_OUTPUT="$(mktemp -d "${TMPDIR:-/tmp}/jepa-ids-phasec-check-primary.XXXXXX")"
+PHASE_C_CONTROLS_OUTPUT="$(mktemp -d "${TMPDIR:-/tmp}/jepa-ids-phasec-check-controls.XXXXXX")"
+JEPA_IDS_PYTHON="$PYTHON" "$ROOT/scripts/phasec-controls.sh" "$PHASE_C_PRIMARY_OUTPUT" "$PHASE_C_CONTROLS_OUTPUT"

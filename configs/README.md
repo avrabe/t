@@ -1,6 +1,6 @@
 # Configuration files
 
-Six executable software-smoke configurations are committed:
+Eight executable software-smoke configurations are committed:
 
 - `smoke.json`: deterministic synthetic data and the original two arms, used for backward-compatible local and CI checks.
 - `comparison.json`: deterministic synthetic data, a separate calibration split, and five local linear/supervised/frozen/latent-prediction arms.
@@ -8,10 +8,14 @@ Six executable software-smoke configurations are committed:
 - `event-controls.json`: three seeds and six single-event-compatible controls with event/campaign metadata and separate campaign metrics.
 - `representation-controls.json`: CPU-only hybrid/target-layer objectives, shift/deduplication/granularity audits, and checkpoint-reloaded robustness/embedding-drift comparisons. Controlled temporal arms are optimizer-step-matched, not exact wall-clock/FLOP-matched; Phase C is excluded.
 - `reference-smoke.json`: the pinned 256-row CIC-IDS2017-derived subset, requiring explicit real-data approval and exact manifest/CSV hash validation. The CSV itself is not committed.
+- `exp-005/causal-dense-event-jepa.json`: Phase C (draft EXP-005) primary causal dense-event JEPA arm on synthetic `dense_event` windows — three seeds, calibration-selected thresholds at target FPR 0.05 under the default 0.05 minimum-validation-recall floor.
+- `exp-005/causal-dense-event-controls.json`: matched Phase C controls on byte-identical data (identical `data` section, hence the same data_sha256 as the primary config): the causal arm plus capacity-matched `supervised_linear`/`supervised_mlp` and the training-only `frequency_control`/`pca_control`/`dependency_control`. Runs under the zero-floor exception documented below.
 
 All are smoke configs, not approved or frozen research-experiment configs. The `planned:configs/...` values in `artifacts/experiments.yaml` remain deliberate draft pointers.
 
 New configs default to `data.quality_gate: "research"`, mixed windows with context audits, and `evaluation.min_validation_recall: 0.05`. The committed legacy smoke files explicitly use smoke quality mode and a zero recall floor so their previous weak-arm behavior remains reproducible. `configs/comparison.json` also uses the zero floor to keep the random frozen arm visible. These exceptions are not research approval.
+
+Phase C zero-floor exception (explicit smoke exception, not research approval): `configs/exp-005/causal-dense-event-controls.json` uses `evaluation.min_validation_recall: 0.0` — the repo's established explicit smoke-exception pattern — because `frequency_control` cannot reach the 0.05 validation-recall floor at target FPR 0.05 on the calibration split and fails closed there. `target_fpr: 0.05` and `threshold_source: "calibration"` are unchanged from the primary config `configs/exp-005/causal-dense-event-jepa.json`, which keeps the 0.05 floor, and the exception is proven not to move the frozen budget: all 288 causal-arm prediction rows, thresholds included, are byte-identical between the primary (floor 0.05) and controls (floor 0.0) configs, asserted in `tests/test_event_jepa_causal_controls.py` (`test_controls_run_end_to_end_and_causal_arm_invariance`). Both Phase C configs explicitly use smoke quality mode on the synthetic dense_event fixture; they are software smoke, not approved or frozen research-experiment configs.
 
 Reference manifests may add a `calibration` source split, and synthetic configs may set `data.calibration_sequences`. Set `evaluation.threshold_source: "calibration"` to select thresholds separately from model-selection validation. Missing calibration data fails closed. `evaluation.threshold_source_overrides` supports an explicit per-arm choice; the `supervised_linear_train_threshold` control requires a `training` override, and training overrides are rejected for other arms. `data.capture_groups` and `controls.grouped_folds` are synthetic-fixture controls, not verified real capture identities or confirmatory holdouts.
 
