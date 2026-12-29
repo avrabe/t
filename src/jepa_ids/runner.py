@@ -348,6 +348,11 @@ def _objective_for(arm):
         return "hybrid"
     if base_arm in {"temporal_jepa", "temporal_latent_zero", "temporal_target_intermediate", "temporal_target_multidepth"}:
         return "latent"
+    if base_arm == "causal_dense_event_jepa":
+        # Phase C causal dense-event JEPA: latent prediction only (DD-001). The model's
+        # pretext_loss fails closed on any other objective, so the previous fall-through
+        # to "supervised_bce" must not apply here.
+        return "latent"
     if base_arm == "random_temporal":
         return "random_frozen_encoder"
     return "supervised_bce"
@@ -375,9 +380,36 @@ def _checkpoint(model, arm, seed, config, dataset, threshold, losses, training_s
     }
 
 
+def _target_position_metadata(split):
+    """Row-level (1D) view of a split's event metadata for CSV rows and event metrics.
+
+    unit=event metadata is already 1D per row and is returned unchanged. dense_event
+    metadata is per-position with shape (count, W); row labels, families, sources, and
+    row_ids describe the target (last) window position, so the well-defined row-level
+    view is the target-position slice metadata[key][:, -1] — a raw 2D cell would write
+    a broken CSV value and cannot feed event_detection_metrics (1D only). Any metadata
+    without a well-defined per-row view fails closed with a clear GateError.
+    """
+    if split.metadata is None:
+        return None
+    metadata = {}
+    for key in sorted(EVENT_METADATA_FIELDS):
+        values = np.asarray(split.metadata[key])
+        if values.ndim == 2:
+            # dense_event per-position metadata (count, W): target-position view.
+            values = values[:, -1]
+        if values.ndim != 1 or len(values) != len(split.y):
+            raise GateError(
+                f"Event metadata {key} in split {split.name} has no well-defined per-row view"
+            )
+        metadata[key] = values
+    return metadata
+
+
 def _predictions_rows(arm, seed, split_name, split, scores, threshold):
     predicted = scores >= threshold
     rows = []
+    row_metadata = _target_position_metadata(split)
     for index, (row_id, source, family, label, score, prediction) in enumerate(zip(
         split.row_ids, split.sources, split.families, split.y, scores, predicted
     )):
@@ -393,9 +425,9 @@ def _predictions_rows(arm, seed, split_name, split, scores, threshold):
             "predicted": bool(prediction),
             "threshold": float(threshold),
         }
-        if split.metadata is not None:
+        if row_metadata is not None:
             for key in sorted(EVENT_METADATA_FIELDS):
-                value = np.asarray(split.metadata[key])[index]
+                value = row_metadata[key][index]
                 row[key] = value.item() if isinstance(value, np.generic) else value
         rows.append(row)
     return rows
@@ -547,6 +579,31 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                     objective_name,
                     skip_pretext=base_arm == "temporal_latent_zero",
                 )
+            elif base_arm == "causal_dense_event_jepa":
+                # Phase C runner dispatch (draft EXP-005). Reuses _train_temporal_jepa
+                # through the model's read-only aliases (encoder/target_encoder/
+                # predictor/detector/encode/pretext_loss/update_target_encoder); the
+                # objective is "latent", the only one the model accepts (DD-001).
+                # Conscious limitations, recorded in the run record below (not silent):
+                # (a) the reused detector stage trains score_detector on target-position
+                #     error vectors only — the same position forward() scores and
+                #     predictions.csv writes — while the pretext stage is already dense
+                #     over positions 1..W-1. The dense_event data contract exposes row
+                #     labels for the target position only, so per-position detector
+                #     labels do not exist yet; broadcasting the target label to context
+                #     positions would train on future-relative-to-position information
+                #     and is deliberately NOT done (data-slice follow-up).
+                # (b) null_context_logit (the position-0 prior) is not part of
+                #     model.detector.parameters() and no position-0 labels exist, so it
+                #     remains at its initialized prior in this slice.
+                losses = _train_temporal_jepa(model, dataset.splits["train"], config, seed, device, "latent")
+                losses["dense_event_training"] = {
+                    "pretext_scope": "dense latent prediction over window positions 1..W-1 (every position with in-window past context)",
+                    "detector_scope": "target (last) position error vectors only; the same position forward() scores and predictions.csv writes",
+                    "detector_limitation": "score_detector is not trained on non-target positions: the dense_event data contract exposes target-position row labels only, so per-position detector labels do not exist yet (data-slice follow-up); the target label is deliberately not broadcast to context positions",
+                    "null_context_logit": "remains at its initialized prior (0.0); position 0 is never scored by the runner and has no labels in the current data contract",
+                    "dense_outputs_status": "forward_dense positions 0..W-2 are outside this slice's scoring path; per-position scoring and metrics are metrics-slice work",
+                }
             else:
                 raise GateError(f"Unsupported training arm: {arm}")
             training_seconds = time.perf_counter() - train_started
@@ -603,10 +660,14 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                 for name in saved_splits:
                     prediction_name = "training" if name == "train" else name
                     split = dataset.splits[name]
+                    # event_detection_metrics requires 1D per-row metadata; dense_event
+                    # carries per-position (count, W) metadata, so pass the target-position
+                    # view (the same view predictions.csv writes). Richer per-position
+                    # handling belongs to the metrics slice.
                     event_metrics[prediction_name] = event_detection_metrics(
                         split.y,
                         prediction_cache[name] >= threshold,
-                        split.metadata,
+                        _target_position_metadata(split),
                     )
             representations = _representation_report(
                 model, dataset.splits["validation"], device,

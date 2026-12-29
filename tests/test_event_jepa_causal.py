@@ -1,3 +1,4 @@
+import csv
 import json
 import sys
 import tempfile
@@ -13,6 +14,7 @@ from jepa_ids.arms import DENSE_EVENT_UNIT_ARMS, EVENT_UNIT_ARMS, SUPPORTED_BASE
 from jepa_ids.config import load_config, validate_config
 from jepa_ids.data import load_dataset, split_manifest
 from jepa_ids.errors import GateError
+from jepa_ids.evidence import verify_run
 from jepa_ids.event import EVENT_METADATA_FIELDS
 from jepa_ids.models import (
     build_model,
@@ -25,30 +27,6 @@ from jepa_ids.runner import run_training
 
 PHASE_C_CONFIG = ROOT / "configs" / "exp-005" / "causal-dense-event-jepa.json"
 
-
-def focused_phase_c_config():
-    """Same focused-config pattern as the foundation tests (kept separate so the
-    foundation test class stays byte-unchanged)."""
-    config = load_config(PHASE_C_CONFIG)
-    config["seed"] = 7
-    config["seeds"] = [7]
-    config["data"].update({
-        "train_sequences": 48,
-        "validation_sequences": 16,
-        "calibration_sequences": 16,
-        "test_sequences": 16,
-    })
-    config["model"].update({
-        "hidden_dim": 8,
-        "latent_dim": 4,
-        "pretrain_epochs": 1,
-        "detector_epochs": 1,
-        "baseline_epochs": 1,
-        "batch_size": 8,
-    })
-    config["controls"]["grouped_folds"] = 0
-    validate_config(config)
-    return config
 
 
 class CausalDenseEventJepaFoundationTests(unittest.TestCase):
@@ -245,10 +223,12 @@ class CausalDenseEventJepaFoundationTests(unittest.TestCase):
 
 
 class CausalDenseEventJepaModelTests(unittest.TestCase):
-    """Phase C model slice: the causal_dense_event_jepa model contract.
+    """Phase C model + runner-dispatch slices: the causal_dense_event_jepa contract.
 
-    The runner dispatch slice is deliberately NOT implemented here: run_training must
-    keep failing closed with a clear "Unsupported training arm" error (pinned below).
+    The runner dispatch slice is implemented (runner.py): the arm trains end-to-end
+    through the model's read-only temporal-path aliases, and
+    test_causal_model_runner_training_end_to_end pins the operative contract on the
+    draft EXP-005 config (it consciously replaces the foundation-era fail-closed pin).
     """
 
     def build_causal(self, features=8, window=4, hidden=8, latent=4):
@@ -448,16 +428,137 @@ class CausalDenseEventJepaModelTests(unittest.TestCase):
         with self.assertRaisesRegex(GateError, "shape"):
             model(np.zeros((2, 4, 8), dtype=np.float32))
 
-    def test_causal_model_runner_training_still_fails_closed(self):
-        # rivet: verifies REQ-016
-        # Runner dispatch is the next slice: the arm builds, but training dense_event
-        # must keep failing with a clear error, not silent misbehavior. This test pins
-        # that contract and must be updated consciously by the dispatch slice.
-        config = focused_phase_c_config()
+    def test_causal_model_runner_training_end_to_end(self):
+        # rivet: verifies REQ-020
+        # rivet: verifies REQ-002
+        """Runner dispatch slice: the arm trains end-to-end on CPU.
+
+        Consciously replaces the foundation-era pin that asserted "Unsupported
+        training arm" (the dispatch branch now exists). Runs the draft EXP-005 config
+        itself — a shrunk 1-epoch variant cannot satisfy the config's
+        min_validation_recall 0.05 floor, so shrinking epochs would tune the test
+        rather than exercise the real training path. Asserts the operative contract:
+        latent objective, calibration-only threshold selection (REQ-002: the final
+        test split never tunes the threshold), target-position metadata views in
+        predictions.csv, event metrics recomputed from those views, a verify_run
+        PASS, and a checkpoint that reloads and reproduces the saved scores
+        (REQ-020). The conscious dense-training limitations are asserted as recorded
+        facts, not silent behavior.
+        """
+        import torch
+        config = load_config(PHASE_C_CONFIG)
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "run"
-            with self.assertRaisesRegex(GateError, "Unsupported training arm: causal_dense_event_jepa"):
-                run_training(config, ROOT, output, device_override="cpu")
+            manifest = run_training(config, ROOT, output, device_override="cpu")
+            self.assertEqual("jepa-ids-run-manifest-v1", manifest["format"])
+            self.assertTrue(manifest["run_id"])
+            self.assertEqual("cpu", manifest["hardware"]["device"])
+            self.assertFalse(manifest["hardware"]["mps_tested"])
+            dataset = load_dataset(config, ROOT)
+            self.assertEqual(dataset.data_sha256, manifest["data_sha256"])
+
+            verification = verify_run(output)
+            self.assertEqual("PASS", verification["result"])
+            self.assertEqual(manifest["run_id"], verification["run_id"])
+            self.assertEqual(len(config["seeds"]), verification["records_checked"])
+
+            metrics = json.loads((output / "metrics.json").read_text())
+            self.assertEqual(len(config["seeds"]), len(metrics["records"]))
+            for record in metrics["records"]:
+                self.assertEqual("causal_dense_event_jepa", record["arm"])
+                self.assertEqual("causal_dense_event_jepa", record["base_arm"])
+                self.assertEqual("latent", record["objective"])
+                self.assertEqual("latent", record["losses"]["pretrain"]["objective"])
+                # The reused detector stage, recorded consciously.
+                self.assertEqual(
+                    "supervised_bce_on_frozen_latent", record["losses"]["detector"]["objective"]
+                )
+                # REQ-002: the threshold is selected on the calibration split only.
+                self.assertEqual("calibration", record["threshold_selection"]["selection_split"])
+                self.assertEqual({"validation", "calibration", "test"}, set(record["event_metrics"]))
+                # Conscious dense-training limitations, recorded in the run record by
+                # the dispatch slice (runner.py) — asserted here so they cannot go silent.
+                note = record["losses"]["dense_event_training"]
+                self.assertIn("target (last) position", note["detector_scope"])
+                self.assertIn("null_context_logit", note)
+                # Frozen target encoder plus frozen encoder/predictor after training:
+                # trainable < total (REQ-020 parameter semantics).
+                self.assertLess(record["trainable_parameter_count"], record["parameter_count"])
+
+            with (output / "predictions.csv").open(newline="") as handle:
+                reader = csv.DictReader(handle)
+                self.assertTrue(EVENT_METADATA_FIELDS.issubset(set(reader.fieldnames)))
+                rows = list(reader)
+            per_seed = sum(
+                len(dataset.splits[name].y) for name in ("validation", "calibration", "test")
+            )
+            self.assertEqual(per_seed * len(config["seeds"]), len(rows))
+            float_fields = {"arrival_timestamp", "attack_start_timestamp"}
+            for row in rows:
+                self.assertIn(row["split"], {"validation", "calibration", "test"})
+                for key in EVENT_METADATA_FIELDS:
+                    # Scalar cells only: a raw 2D per-position cell would not parse.
+                    float(row[key]) if key in float_fields else int(row[key])
+                # Target-position view: each CSV metadata cell equals the target
+                # (last) position of the row's window, consistent with the row label.
+                split = dataset.splits[row["split"]]
+                index = int(np.flatnonzero(split.row_ids == int(row["row_id"]))[0])
+                self.assertEqual(int(row["label"]), int(split.y[index]))
+                for key in EVENT_METADATA_FIELDS:
+                    expected = float(np.asarray(split.metadata[key])[index, -1])
+                    actual = float(row[key]) if key in float_fields else int(row[key])
+                    if key in float_fields:
+                        self.assertAlmostEqual(expected, float(actual), places=9, msg=key)
+                    else:
+                        self.assertEqual(int(expected), int(actual), key)
+
+            # Checkpoint reload (REQ-020): the saved state reproduces the saved scores.
+            record = metrics["records"][0]
+            checkpoint = json.loads((output / record["checkpoint"]["path"]).read_text())
+            self.assertEqual("latent", checkpoint["objective"])
+            self.assertIn("null_context_logit", checkpoint["state_dict"])
+            model = build_model(
+                record["arm"],
+                len(checkpoint["feature_names"]),
+                checkpoint["data_config"]["sequence_length"],
+                checkpoint["model_config"],
+                checkpoint["data_config"]["event"],
+            )
+            load_state_dict_json(model, checkpoint["state_dict"])
+            test = dataset.splits["test"]
+            model.eval()
+            scores = []
+            with torch.no_grad():
+                for start in range(0, len(test.y), config["model"]["batch_size"]):
+                    batch = torch.from_numpy(test.x[start:start + config["model"]["batch_size"]])
+                    scores.extend(torch.sigmoid(model(batch)).numpy().tolist())
+            csv_scores = [
+                float(row["score"])
+                for row in rows
+                if row["seed"] == str(record["seed"]) and row["split"] == "test"
+            ]
+            np.testing.assert_allclose(np.asarray(scores), np.asarray(csv_scores), rtol=0, atol=1e-6)
+            # Conscious caveat (b), pinned: null_context_logit is not part of
+            # model.detector.parameters(), so the reused detector stage never optimizes
+            # it and it stays at its initialized prior. A future dense-aware slice must
+            # update this assertion consciously.
+            self.assertEqual(
+                0.0, float(checkpoint["state_dict"]["null_context_logit"]["values"][0])
+            )
+            # Conscious caveat (a) counter-check: the detector stage DID train
+            # score_detector on target-position errors — the weights moved from init.
+            torch.manual_seed(record["seed"])
+            fresh = build_model(
+                record["arm"],
+                len(checkpoint["feature_names"]),
+                checkpoint["data_config"]["sequence_length"],
+                checkpoint["model_config"],
+                checkpoint["data_config"]["event"],
+            )
+            saved = checkpoint["state_dict"]["score_detector.weight"]
+            trained_weight = np.asarray(saved["values"]).reshape(saved["shape"])
+            fresh_weight = fresh.state_dict()["score_detector.weight"].detach().numpy()
+            self.assertFalse(np.allclose(trained_weight, fresh_weight))
 
 
 if __name__ == "__main__":
