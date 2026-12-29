@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "representation-audit.json": {
+      "bytes": 491487,
+      "sha256": "8efdf9e7b35b479a70ebd51a6e385c34e93887d519fb515017af4447f5dd60f4"
+    },
+    "representation-embeddings.json": {
+      "bytes": 771296,
+      "sha256": "5d69ae9d15d02b76f8ff30f494f949ecba26cc0ab712641ef63bf9b4e82d7c22"
+    },
+    "representation-predictions.csv": {
+      "bytes": 338946,
+      "sha256": "2e5aec58420b9c36e35d5824573a670e7b67efd244130b2397f1ffa9a8728274"
+    }
+  },
+  "config_sha256": "a832453b3771f8d8a85fb93c0216bdaa0c0161c5dfd83b54a108cb380dc74fd7",
+  "data_sha256": "14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa",
+  "format": "jepa-ids-representation-manifest-v1",
+  "source_run_id": "1f1da98312d7b74f",
+  "source_run_manifest_sha256": "f65087f54c380ad4a8d330140e64aae880917ddb2e758d0b3f32c6d5f9c62d5d"
+}

@@ -58,5 +58,29 @@ Descriptive smoke-run comparison only; no judge, acceptance decision, or researc
 | ea8fd40857427859 | 083a0d671711… | frequency_control | 44 | 0.187500 | 0.000000 | 0.000000 |
 | ea8fd40857427859 | 083a0d671711… | pca_control | 44 | 0.645751 | 0.333333 | 0.000000 |
 | ea8fd40857427859 | 083a0d671711… | dependency_control | 44 | 0.601984 | 0.166667 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | supervised_temporal | 42 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | random_temporal | 42 | 0.938341 | 0.687500 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_latent_zero | 42 | 0.996324 | 0.812500 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_value_only | 42 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_jepa | 42 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_hybrid | 42 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_target_intermediate | 42 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_target_multidepth | 42 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | supervised_temporal | 43 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | random_temporal | 43 | 0.993056 | 1.000000 | 0.125000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_latent_zero | 43 | 0.647092 | 0.312500 | 0.187500 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_value_only | 43 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_jepa | 43 | 0.788478 | 0.125000 | 0.125000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_hybrid | 43 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_target_intermediate | 43 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_target_multidepth | 43 | 0.515704 | 0.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | supervised_temporal | 44 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | random_temporal | 44 | 0.727412 | 0.062500 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_latent_zero | 44 | 1.000000 | 1.000000 | 0.062500 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_value_only | 44 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_jepa | 44 | 1.000000 | 0.875000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_hybrid | 44 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_target_intermediate | 44 | 1.000000 | 1.000000 | 0.000000 |
+| 1f1da98312d7b74f | 14e779a7de3b… | temporal_target_multidepth | 44 | 1.000000 | 1.000000 | 0.000000 |
 
 Different data hashes are not scientifically comparable; the table is an inventory, not a controlled cross-dataset benchmark.
