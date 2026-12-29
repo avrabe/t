@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .audit import audit_feature_vectors, audit_window_context, validate_source_splits
 from .config import canonical_json, sha256_bytes, sha256_file
 from .errors import GateError
 
@@ -95,10 +96,16 @@ def _transform_preprocessor(values, preprocessing):
     return np.clip(transformed, -10.0, 10.0).astype(np.float32)
 
 
+def _cap_positions(length, maximum):
+    if maximum is None or length <= maximum:
+        return np.arange(length, dtype=np.int64)
+    return np.linspace(0, length - 1, maximum, dtype=np.int64)
+
+
 def _cap_split(split, maximum):
-    if maximum is None or len(split.y) <= maximum:
+    positions = _cap_positions(len(split.y), maximum)
+    if len(positions) == len(split.y):
         return split
-    positions = np.linspace(0, len(split.y) - 1, maximum, dtype=np.int64)
     return SplitData(
         split.name,
         split.x[positions],
@@ -130,11 +137,11 @@ def _synthetic_dataset(config):
     feature_names = [f"synthetic_{index}" for index in range(features)]
     splits = {}
     raw_splits = {}
-    for split_name, count_key in (
-        ("train", "train_sequences"),
-        ("validation", "validation_sequences"),
-        ("test", "test_sequences"),
-    ):
+    split_specs = [("train", "train_sequences"), ("validation", "validation_sequences")]
+    if data_config.get("calibration_sequences") is not None:
+        split_specs.append(("calibration", "calibration_sequences"))
+    split_specs.append(("test", "test_sequences"))
+    for split_name, count_key in split_specs:
         count = data_config[count_key]
         labels = np.arange(count, dtype=np.int64) % 2
         rng.shuffle(labels)
@@ -142,7 +149,7 @@ def _synthetic_dataset(config):
         time = np.linspace(0, 1, sequence_length, dtype=np.float32)
         x[:, :, 0] += time[None, :] * 0.35
         attack = labels == 1
-        family_offset = {"train": 0.0, "validation": 0.15, "test": 0.3}[split_name]
+        family_offset = {"train": 0.0, "validation": 0.15, "calibration": 0.2, "test": 0.3}[split_name]
         x[attack, :, 1] += 1.1 + family_offset
         x[attack, :, 2 % features] += time[None, :] * (0.8 + family_offset)
         x[attack, :, -1] += 0.35
@@ -202,6 +209,14 @@ def _read_manifest(config, root):
     return manifest, path
 
 
+def _window_allowed(values, selected, policy):
+    if policy == "mixed":
+        return True
+    if policy == "binary_homogeneous":
+        return len(set(int(value) for value in values["y"][selected])) == 1
+    return len(set(str(value) for value in values["families"][selected])) == 1
+
+
 def _reference_dataset(config, root, data_path, approve_real_data, approval_note):
     if not approve_real_data:
         raise GateError("Reference-data training requires explicit --approve-real-data approval")
@@ -229,23 +244,16 @@ def _reference_dataset(config, root, data_path, approve_real_data, approval_note
         raise GateError("Reference manifest must map benign to binary label 0")
     if set(label_mapping.values()) != {0, 1}:
         raise GateError("Reference label_mapping must contain binary labels 0 and 1")
-    source_splits = manifest.get("source_splits")
-    if not isinstance(source_splits, dict) or set(source_splits) != {"train", "validation", "test"}:
-        raise GateError("Reference manifest source_splits must define train, validation, and test")
-    source_to_split = {}
-    for split_name, sources in source_splits.items():
-        if not isinstance(sources, list) or not sources:
-            raise GateError(f"Source split {split_name} must be a non-empty list")
-        for source in sources:
-            if source in source_to_split:
-                raise GateError(f"Source appears in more than one split: {source}")
-            source_to_split[source] = split_name
+    source_to_split, split_names = validate_source_splits(manifest.get("source_splits"))
+    source_splits = manifest["source_splits"]
     rows = []
-    nonfinite = {name: 0 for name in ("train", "validation", "test")}
-    invalid_numeric = {name: 0 for name in ("train", "validation", "test")}
+    audit_records = []
+    nonfinite = {name: 0 for name in split_names}
+    invalid_numeric = {name: 0 for name in split_names}
     with path.open(newline="") as handle:
         reader = csv.DictReader(handle)
-        missing = [name for name in feature_names + ["label", "source_file"] if name not in (reader.fieldnames or [])]
+        fieldnames = reader.fieldnames or []
+        missing = [name for name in feature_names + ["label", "source_file"] if name not in fieldnames]
         if missing:
             raise GateError("Reference CSV is missing required columns: " + ", ".join(missing))
         for row_id, row in enumerate(reader):
@@ -267,10 +275,31 @@ def _reference_dataset(config, root, data_path, approve_real_data, approval_note
                     nonfinite[split_name] += 1
                 values.append(value)
             rows.append((split_name, row_id, values, int(label_mapping[label]), label, source))
+            audit_records.append({
+                "split": split_name,
+                "label": label,
+                "vector": tuple(row[name] for name in feature_names),
+            })
     if not rows:
         raise GateError("Reference CSV contains no rows")
+    data_quality = audit_feature_vectors(audit_records)
+    gate = data_quality["research_gate"]
+    timestamp_columns = [
+        name for name in fieldnames
+        if any(token in name.lower() for token in ("timestamp", "datetime", "date"))
+    ]
+    if not timestamp_columns:
+        gate["review_reasons"].append("No timestamp columns detected; temporal ordering and detection delay are not validated")
+        if config["data"]["quality_gate"] == "research":
+            gate["blocking_reasons"].append("Research window loading requires verified timestamp ordering")
+            gate["status"] = "blocked"
+    gate["review_reasons"].append("Subset selection and evaluation priors require review before research use")
+    if gate["review_reasons"] and gate["status"] == "pass":
+        gate["status"] = "review_required"
+    if config["data"]["quality_gate"] == "research" and gate["status"] == "blocked":
+        raise GateError("Reference data quality gate blocked loading: " + "; ".join(gate["blocking_reasons"]))
     raw = {}
-    for split_name in ("train", "validation", "test"):
+    for split_name in split_names:
         selected = [row for row in rows if row[0] == split_name]
         if not selected:
             raise GateError(f"Reference split {split_name} has no rows")
@@ -284,20 +313,30 @@ def _reference_dataset(config, root, data_path, approve_real_data, approval_note
     preprocessing = _fit_preprocessor(raw["train"]["x"])
     sequence_length = config["data"]["sequence_length"]
     max_sequences = config["data"].get("max_sequences_per_split")
+    label_policy = config["data"]["window_label_policy"]
     splits = {}
     construction = {}
     for split_name, values in raw.items():
         transformed = _transform_preprocessor(values["x"], preprocessing)
         windows = []
         targets = []
+        window_records = []
+        candidate_count = 0
         for source in source_splits[split_name]:
             indices = np.flatnonzero(values["sources"] == source)
             for start in range(0, max(0, len(indices) - sequence_length + 1)):
                 selected = indices[start:start + sequence_length]
+                candidate_count += 1
+                if not _window_allowed(values, selected, label_policy):
+                    continue
                 windows.append(transformed[selected])
                 targets.append(int(selected[-1]))
+                window_records.append([
+                    {"binary": int(values["y"][index]), "label": str(values["families"][index])}
+                    for index in selected
+                ])
         if not windows:
-            raise GateError(f"Reference split {split_name} cannot construct sequence windows")
+            raise GateError(f"Reference split {split_name} cannot construct sequence windows with policy {label_policy}")
         x = np.asarray(windows, dtype=np.float32)
         target_indices = np.asarray(targets, dtype=np.int64)
         y = values["y"][target_indices]
@@ -306,9 +345,16 @@ def _reference_dataset(config, root, data_path, approve_real_data, approval_note
         row_ids = values["row_ids"][target_indices]
         split = SplitData(split_name, x, y, families, sources, row_ids)
         splits[split_name] = _cap_split(split, max_sequences)
+        positions = _cap_positions(len(windows), max_sequences)
         construction[split_name] = {
             "source_windows_before_cap": len(windows),
             "sequences_after_cap": int(len(splits[split_name].y)),
+            "candidate_windows_before_filter": candidate_count,
+            "excluded_by_label_policy": candidate_count - len(windows),
+            "window_label_policy": label_policy,
+            "policy_caution": "Homogeneous windows remove transitions and can make context labels perfectly predictive; do not use them for onset evaluation" if label_policy != "mixed" else "Mixed windows preserve transitions but require verified temporal ordering and transition audits",
+            "context_before_cap": audit_window_context(window_records),
+            "context_after_cap": audit_window_context([window_records[index] for index in positions]),
         }
     _validate_splits(splits)
     manifest_digest = sha256_file(manifest_path)
@@ -326,14 +372,18 @@ def _reference_dataset(config, root, data_path, approve_real_data, approval_note
             "nonfinite_values": nonfinite,
             "invalid_numeric_values": invalid_numeric,
             "source_splits": source_splits,
+            "data_quality": data_quality,
+            "quality_gate": config["data"]["quality_gate"],
+            "loading_gate": "smoke_allowed_not_research_evidence" if config["data"]["quality_gate"] == "smoke" else "research_checks_passed",
             "window_construction": construction,
-            "window_policy": "contiguous row-order windows within source_file; target is final row; not validated temporal data",
+            "window_policy": f"contiguous row-order windows within source_file; label policy {label_policy}; target is final row; not validated temporal data",
             "subset_selection": manifest.get("subset", {}).get("selection"),
             "approval": {"provided": True, "note": approval_note or "explicit CLI flag"},
             "limitations": [
                 "The pinned subset is label-stratified for software smoke coverage and is not representative benchmark sampling.",
                 "Source-file periods are a proxy holdout, not a validated timestamp-based temporal split.",
                 "No timestamps or observation window are available for false-alerts/day or detection-delay metrics.",
+                "Data-quality and window-context audits do not make smoke data representative or leakage-free.",
                 "Upstream CIC-IDS2017 rights and citation terms must be reviewed before redistribution or production use.",
             ],
         },
@@ -348,8 +398,12 @@ def _reference_dataset(config, root, data_path, approve_real_data, approval_note
 def load_dataset(config, root, data_path=None, approve_real_data=False, approval_note=""):
     root = Path(root).resolve()
     if config["data"]["kind"] == "synthetic":
-        return _synthetic_dataset(config)
-    return _reference_dataset(config, root, data_path, approve_real_data, approval_note)
+        dataset = _synthetic_dataset(config)
+    else:
+        dataset = _reference_dataset(config, root, data_path, approve_real_data, approval_note)
+    if config["evaluation"]["threshold_source"] == "calibration" and "calibration" not in dataset.splits:
+        raise GateError("calibration threshold selection requires a calibration split")
+    return dataset
 
 
 def preprocessing_json(preprocessing):

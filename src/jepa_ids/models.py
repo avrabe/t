@@ -31,6 +31,34 @@ def build_model(arm, feature_count, sequence_length, model_config):
                 return self.network(values).squeeze(-1)
 
         return SupervisedMLP()
+    if arm == "supervised_linear":
+        class SupervisedLinear(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.network = nn.Sequential(nn.Flatten(), nn.Linear(feature_count * sequence_length, 1))
+
+            def forward(self, values):
+                return self.network(values).squeeze(-1)
+
+        return SupervisedLinear()
+    if arm in {"supervised_temporal", "random_temporal"}:
+        class TemporalProbe(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.encoder = nn.Sequential(
+                    nn.Linear(feature_count, hidden),
+                    nn.ReLU(),
+                    nn.Linear(hidden, latent),
+                )
+                self.detector = nn.Linear(latent, 1)
+
+            def encode(self, values):
+                return self.encoder(values).mean(dim=1)
+
+            def forward(self, values):
+                return self.detector(self.encode(values)).squeeze(-1)
+
+        return TemporalProbe()
     if arm == "temporal_jepa":
         class TemporalJEPA(nn.Module):
             def __init__(self):
@@ -78,6 +106,10 @@ def build_model(arm, feature_count, sequence_length, model_config):
 
 def parameter_count(model):
     return sum(parameter.numel() for parameter in model.parameters())
+
+
+def trainable_parameter_count(model):
+    return sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
 
 
 def state_dict_json(model):

@@ -1,0 +1,106 @@
+# Validation improvement plan and implementation status
+
+Snapshot: **2026-12-29**. This plan converts the AlphaXiv and local-data review into gated engineering work. It does not freeze a research experiment or approve a new dataset.
+
+## Implemented in phase 2
+
+### 1. Reproducible data-quality audits
+
+`src/jepa_ids/audit.py` and the `audit-reference` CLI now measure:
+
+- exact raw-feature vector duplicates and per-label distinct counts;
+- class counts and evaluation priors;
+- conflicting-label vectors;
+- same-label and different-label cross-split overlap;
+- timestamp and host-identity columns;
+- an explicit research-gate status and blocking reasons.
+
+The reference loader writes the same audit into `data-audit.json`. `data.quality_gate: "research"` blocks duplicate vectors, cross-split overlap, conflicting labels, and unverified timestamp ordering before fitting. `data.quality_gate: "smoke"` is an explicit exception that preserves legacy software tests but labels the result as non-research evidence.
+
+Run a read-only audit after reviewing data rights:
+
+```bash
+export JEPA_IDS_APPROVE_REAL_DATA=1
+export JEPA_IDS_APPROVAL_NOTE='Explicit local read-only reference audit approval'
+bash scripts/audit-reference.sh /path/to/cic.csv /tmp/cic-audit.json
+```
+
+The command performs no training and starts no service. The full-source and subset CSVs remain outside the repository.
+
+### 2. Window-context audits and honest policy choices
+
+Every reference split now records, before and after capping:
+
+- target class and family counts;
+- cross-binary and cross-family context counts;
+- attack targets with any, all, mixed, or no attack context;
+- benign targets with attack context;
+- an oracle context-label rule with an explicit non-deployable warning.
+
+`data.window_label_policy` supports `mixed`, `binary_homogeneous`, and `family_homogeneous`. Mixed windows remain the default. Homogeneous policies remove transitions and can make the oracle context rule perfect, so their audit output carries an ongoing-classification/onset warning. They are not presented as a universal leakage fix.
+
+Research loading also requires verified timestamp ordering. The current CIC CSV has no timestamp columns, so it cannot support a confirmatory temporal or detection-delay claim without a new data protocol.
+
+### 3. Calibration and degenerate-threshold gates
+
+Synthetic data supports `data.calibration_sequences`; reference manifests support an optional `calibration` source split. `evaluation.threshold_source` selects `validation` or `calibration`, and checkpoints record the actual choice.
+
+`evaluation.min_validation_recall` rejects thresholds that do not meet the configured recall floor before test evaluation. The default for new configs is `0.05`. Legacy files `configs/smoke.json`, `configs/reference-smoke.json`, and `configs/comparison.json` explicitly set `0.0` so weak smoke arms remain visible; these exceptions are not research approval.
+
+### 4. Family metrics and honest uncertainty
+
+New evidence includes:
+
+- overall and per-family confusion matrices and classification metrics;
+- false positives per 10,000 benign flows at the saved evaluation prior;
+- row-wise Wilson 95% intervals for recall and FPR;
+- explicit warnings that overlapping windows and grouped captures need group-aware intervals;
+- null one-seed normal confidence intervals with a reason;
+- null false-alerts/day and detection delay when timestamps or observation windows are unavailable.
+
+`evaluate` recomputes these fields from saved predictions and remains backward-compatible with the original committed runs.
+
+### 5. Local comparison arms
+
+`configs/comparison.json` exercises five dependency-free arms with a separate synthetic calibration split:
+
+- `supervised_linear`;
+- `supervised_mlp`;
+- `supervised_temporal`;
+- `random_temporal`;
+- `temporal_jepa`.
+
+Runs record total and trainable parameter counts and reload every checkpoint. This is a broader software comparison, not a capacity- or compute-matched scientific ablation.
+
+## Measured problems that motivated the gates
+
+The read-only audit of the pinned source found:
+
+- 28,099 duplicate rows beyond first occurrence across the full source;
+- 99 train→validation, 17 train→test, and 35 validation→test rows with exact cross-split feature overlap;
+- 3 feature vectors with conflicting labels;
+- 21,677 Friday test rows but only 2,155 distinct vectors, including 20,000 `port_scan` rows with only 494 distinct vectors.
+
+The 256-row smoke subset had no exact cross-split overlap, but still had 11 duplicate rows. After window capping, 24/25 test attack targets had attack context and no benign target had attack context. An oracle using true context labels therefore achieved 96% test recall and 0% FPR. Both legacy validation operating points produced zero positive predictions.
+
+These are data-protocol findings, not evidence for or against JEPA.
+
+## Deferred behind explicit gates
+
+The following are **not** silently implemented or claimed complete:
+
+1. **Full-source or expanded-data retraining.** Requires a new explicit data/training approval after de-duplication, label review, and split repair.
+2. **A confirmatory final holdout.** The current CIC test split has been inspected during development and is not untouched. A new holdout and frozen card are required.
+3. **External datasets and cross-network evaluation.** Requires dataset rights, a common exporter/feature audit, and separate approval.
+4. **Official T-JEPA, LeJEPA/SIGReg, dense V-JEPA-style objectives, XGBoost, Random Forest, TabICL, and other external baselines.** These need implementation review and, where applicable, new dependencies and license/compute review. The current local arms do not impersonate those methods.
+5. **Grouped repeated-split confidence intervals and operational alert budgets.** Require group identifiers, timestamps or observation windows, and a pre-registered operations budget.
+6. **Apple Silicon MPS validation.** Requires an actual completed run on Apple hardware; CPU tests do not establish MPS correctness.
+7. **Action-conditioned world models or defensive response.** Requires a separate simulator and safety review. No live infrastructure may be used.
+
+## Literature basis
+
+The phase-2 gates were informed by [Prior Shift in Disguise](https://www.alphaxiv.org/abs/2612.00810?utm_source=alphaxiv-mcp&utm_medium=mcp), [Unmasking Shortcut Learning](https://www.alphaxiv.org/abs/2609.28725?utm_source=alphaxiv-mcp&utm_medium=mcp), [Mitigating Feature Suppression in JEPA](https://www.alphaxiv.org/abs/2612.16728?utm_source=alphaxiv-mcp&utm_medium=mcp), [T-JEPA](https://www.alphaxiv.org/abs/2410.05016?utm_source=alphaxiv-mcp&utm_medium=mcp), [LeJEPA](https://www.alphaxiv.org/abs/2511.08544?utm_source=alphaxiv-mcp&utm_medium=mcp), and [V-JEPA 2.1](https://www.alphaxiv.org/abs/2603.14482?utm_source=alphaxiv-mcp&utm_medium=mcp). These are focused sources, not a systematic review or proof of NIDS state of the art.
+
+## Next review point
+
+Review the generated `evidence/reference-data-audit.json` and `evidence/synthetic-comparison/` before approving any further training. The next acceptable research step is a repaired data/split proposal and frozen `EXP-001` audit, not an enlarged model run on the current test set.

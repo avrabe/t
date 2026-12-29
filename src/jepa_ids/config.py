@@ -16,7 +16,10 @@ DEFAULT_CONFIG = {
         "sequence_length": 4,
         "train_sequences": None,
         "validation_sequences": None,
+        "calibration_sequences": None,
         "test_sequences": None,
+        "window_label_policy": "mixed",
+        "quality_gate": "research",
         "reference_path": None,
         "reference_sha256": None,
         "max_rows_per_source_label": 32,
@@ -33,6 +36,7 @@ DEFAULT_CONFIG = {
     },
     "evaluation": {
         "target_fpr": 0.05,
+        "min_validation_recall": 0.05,
         "threshold_source": "validation",
     },
     "arms": ["supervised_mlp", "temporal_jepa"],
@@ -77,9 +81,9 @@ def validate_config(config):
         raise GateError("seeds must be a non-empty list of unique non-negative integers")
     arms = config.get("arms")
     if not isinstance(arms, list) or not arms or any(
-        arm not in {"supervised_mlp", "temporal_jepa"} for arm in arms
+        arm not in {"supervised_mlp", "supervised_linear", "supervised_temporal", "random_temporal", "temporal_jepa"} for arm in arms
     ):
-        raise GateError("arms must contain supervised_mlp and/or temporal_jepa")
+        raise GateError("arms contain an unsupported model")
     if len(set(arms)) != len(arms):
         raise GateError("arms must not contain duplicates")
     data = config.get("data", {})
@@ -94,6 +98,15 @@ def validate_config(config):
             value = data.get(key)
             if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
                 raise GateError(f"data.{key} must be a positive integer for synthetic data")
+        calibration_sequences = data.get("calibration_sequences")
+        if calibration_sequences is not None and (
+            not isinstance(calibration_sequences, int) or isinstance(calibration_sequences, bool) or calibration_sequences <= 0
+        ):
+            raise GateError("data.calibration_sequences must be null or a positive integer for synthetic data")
+    if data.get("window_label_policy") not in {"mixed", "binary_homogeneous", "family_homogeneous"}:
+        raise GateError("data.window_label_policy must be mixed, binary_homogeneous, or family_homogeneous")
+    if data.get("quality_gate") not in {"smoke", "research"}:
+        raise GateError("data.quality_gate must be smoke or research")
     if data["features"] < 3:
         raise GateError("data.features must be at least 3 for the synthetic smoke signal")
     if data["sequence_length"] < 2:
@@ -118,8 +131,13 @@ def validate_config(config):
     target_fpr = evaluation.get("target_fpr")
     if not isinstance(target_fpr, (int, float)) or isinstance(target_fpr, bool) or not math.isfinite(target_fpr) or not 0 <= target_fpr <= 1:
         raise GateError("evaluation.target_fpr must be finite and between 0 and 1")
-    if evaluation.get("threshold_source") != "validation":
-        raise GateError("evaluation.threshold_source must be validation")
+    if evaluation.get("threshold_source") not in {"validation", "calibration"}:
+        raise GateError("evaluation.threshold_source must be validation or calibration")
+    min_recall = evaluation.get("min_validation_recall")
+    if not isinstance(min_recall, (int, float)) or isinstance(min_recall, bool) or not math.isfinite(min_recall) or not 0 <= min_recall <= 1:
+        raise GateError("evaluation.min_validation_recall must be finite and between 0 and 1")
+    if evaluation["threshold_source"] == "calibration" and data["kind"] == "synthetic" and data.get("calibration_sequences") is None:
+        raise GateError("calibration threshold selection requires data.calibration_sequences for synthetic data")
 
 
 def canonical_json(value):

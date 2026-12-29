@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .audit import audit_reference_file
 from .config import config_digest, load_config, validate_config
 from .errors import GateError
 from .evidence import compare_runs, verify_run
@@ -30,6 +31,13 @@ def _parser():
     check.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"])
     check.add_argument("--approve-real-data", action="store_true")
     check.add_argument("--approval-note", default="")
+
+    audit = subparsers.add_parser("audit-reference", help="Audit reference vectors, labels, priors, and split overlap without training")
+    audit.add_argument("--manifest", required=True)
+    audit.add_argument("--data", required=True)
+    audit.add_argument("--output")
+    audit.add_argument("--approve-real-data", action="store_true")
+    audit.add_argument("--approval-note", default="")
 
     download = subparsers.add_parser("download-reference", help="Download and verify the pinned full reference CSV")
     download.add_argument("--manifest", required=True)
@@ -62,6 +70,14 @@ def main(argv=None):
     try:
         if args.command == "hardware":
             _print_json(hardware_report(args.device))
+            return 0
+        if args.command == "audit-reference":
+            result = audit_reference_file(args.manifest, args.data, args.approve_real_data, args.approval_note)
+            if args.output:
+                output = Path(args.output)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n")
+            _print_json(result)
             return 0
         if args.command == "download-reference":
             _print_json(download_reference(args.manifest, args.output))

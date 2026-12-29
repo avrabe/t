@@ -6,6 +6,8 @@
     "kind": "reference",
     "features": 50,
     "sequence_length": 4,
+    "window_label_policy": "mixed",
+    "quality_gate": "smoke",
     "max_rows_per_source_label": 32,
     "max_sequences_per_split": 48,
     "manifest_path": "references/cic-ids2017-smoke.json",
@@ -23,6 +25,7 @@
   },
   "evaluation": {
     "target_fpr": 0.05,
+    "min_validation_recall": 0.0,
     "threshold_source": "validation"
   },
   "arms": ["supervised_mlp", "temporal_jepa"]

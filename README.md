@@ -4,11 +4,11 @@ A research prototype backlog for testing whether **Joint-Embedding Predictive Ar
 
 ## Status
 
-This repository contains both a planning/evidence baseline and an executable **local software-smoke prototype**. The prototype really trains a supervised MLP and a simplified temporal latent-prediction arm on deterministic synthetic data and on an explicitly approved, pinned reference subset. These runs test software execution and evidence handling; they do not establish detection effectiveness.
+This repository contains both a planning/evidence baseline and an executable **local software-smoke prototype**. It trains five local arms—linear, MLP, supervised temporal, frozen random temporal, and simplified temporal latent prediction—with separate validation/calibration threshold selection on deterministic synthetic data. An explicitly approved, pinned reference subset remains available for smoke training.
 
-No operational detector has been validated, no research experiment has been frozen, and no state-of-the-art, drift-robustness, deployment, or autonomous-response claim is made. The temporal arm is not a full I-JEPA/V-JEPA implementation, and the two arms are not capacity- or compute-matched scientific ablations.
+No operational detector has been validated, no research experiment has been frozen, and no state-of-the-art, drift-robustness, deployment, or autonomous-response claim is made. The temporal arm is not a full I-JEPA/V-JEPA implementation, and the arms are not capacity- or compute-matched scientific ablations.
 
-The research snapshot is dated **2026-12-28**. The current evidence does not establish LeCun-style JEPA as state of the art for intrusion detection. The project exists to test that hypothesis rather than assume it.
+The research snapshot is dated **2026-12-29**. The current evidence does not establish LeCun-style JEPA as state of the art for intrusion detection. The project exists to test that hypothesis rather than assume it.
 
 Start with **[the prototype runbook](docs/prototype-runbook.md)** for exact bootstrap, check, synthetic training, approved reference training, evaluation, and comparison commands. **[Measured run evidence](evidence/README.md)** is under `evidence/`; each run directory can be verified without the source CSV.
 
@@ -46,8 +46,9 @@ A positive result at one level is not evidence for the others.
 - `docs/experiment-plan.md`: proposed splits, baselines, metrics, evidence package, and decision rules.
 - `docs/idea-backlog.md`: prioritized follow-up ideas and their falsification tests.
 - `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
+- `docs/improvement-plan.md`: literature-informed next improvements, implementation status, and remaining approval gates.
 - `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
-- `configs/`: deterministic synthetic and gated reference smoke configurations.
+- `configs/`: deterministic synthetic, five-arm calibration comparison, and gated reference smoke configurations.
 - `references/cic-ids2017-smoke.json`: pinned source, hashes, subset selection, features, labels, and source holdouts; CSV data is not committed.
 - `scripts/`: isolated bootstrap, Rivet installation, checks, and synthetic/reference smoke helpers.
 - `evidence/`: complete measured smoke-run directories and descriptive comparisons, when present.
@@ -68,9 +69,12 @@ bash scripts/install-rivet.sh
 export RIVET="$JEPA_IDS_TOOLS/rivet"
 bash scripts/check.sh
 bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
 ```
 
-The smoke command trains both arms, evaluates saved evidence, and writes a comparison. It uses synthetic data by default and starts no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment.
+Read-only reference auditing is available through `scripts/audit-reference.sh`; it requires the pinned manifest, exact data hash, and explicit real-data approval. It never trains a model.
+
+The smoke command trains the two legacy arms, evaluates saved evidence, and writes a comparison. The comparison command trains all five local arms with calibration-aware threshold selection. It uses synthetic data by default and starts no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment.
 
 ## Rivet baseline
 
@@ -86,7 +90,7 @@ rivet stats
 
 ## Verification
 
-`scripts/check.sh` runs the effective config/hardware/data check, all unit and project-contract tests, verification of both committed evidence directories, and:
+`scripts/check.sh` runs the effective config/hardware/data check, all unit and project-contract tests, verification of all three committed evidence directories, and:
 
 ```bash
 "$RIVET" validate
@@ -96,7 +100,7 @@ rivet stats
 "$RIVET" coverage --tests
 ```
 
-Set `RIVET=/absolute/path/to/rivet` if the binary is not on `PATH`, and `JEPA_IDS_PYTHON=/path/to/python` if not using the boot environment. The suite checks artifact graph integrity, draft experiment-card contracts, temporal holdout plans, baseline and metric coverage, evidence cautions, safety gates, security traceability, fail-closed draft-judge behavior, real two-arm training, deterministic data, validation-only thresholds, checkpoint/evidence tamper detection, and real-data/device gates.
+Set `RIVET=/absolute/path/to/rivet` if the binary is not on `PATH`, and `JEPA_IDS_PYTHON=/path/to/python` if not using the boot environment. The suite checks artifact graph integrity, draft experiment-card contracts, temporal holdout plans, baseline and metric coverage, evidence cautions, safety gates, security traceability, fail-closed draft-judge behavior, real multi-arm training, deterministic data, validation/calibration-only thresholds, duplicate/overlap/window audits, per-family and false-alert metrics, checkpoint/evidence tamper detection, and real-data/device gates.
 
 Rivet checks artifact shape, required fields, links, and graph integrity. It does **not** check whether a requirement is valuable, whether a dataset label is correct, whether an experiment is safe, or whether a linked test actually exists. Human review and real evidence remain necessary. CI runs the same gates plus a synthetic training/evidence smoke; it does not use reference data.
 

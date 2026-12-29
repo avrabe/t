@@ -6,9 +6,10 @@ This repository contains a Rivet-native JEPA-IDS research backlog and a local ex
 
 1. `README.md` for the research question, current status, and non-goals.
 2. `docs/prototype-runbook.md` for exact next-agent bootstrap, training, reference-data, evidence, and comparison commands.
-3. `docs/research-landscape.md` for the dated research snapshot and source limitations.
-4. `docs/experiment-plan.md` for the proposed split, baseline, metric, and evidence protocol.
-5. `docs/idea-backlog.md` for prioritized follow-up hypotheses.
+3. `docs/improvement-plan.md` for implemented data-quality safeguards and deferred approval gates.
+4. `docs/research-landscape.md` for the dated research snapshot and source limitations.
+5. `docs/experiment-plan.md` for the proposed split, baseline, metric, and evidence protocol.
+6. `docs/idea-backlog.md` for prioritized follow-up hypotheses.
 
 ## Fastest local check
 
@@ -48,7 +49,7 @@ Additional useful inspections are:
 
 The schemas are vendored under `schemas/`; do not replace them casually because validation rules are part of the baseline. Rivet checks artifact shape, links, and graph integrity. It does not establish data quality, research value, safety, or model effectiveness.
 
-CI installs NumPy and CPU PyTorch, verifies the pinned Rivet 0.44.1 binary, runs the same checks, and executes a synthetic train/evaluate/compare smoke. CI does not download or train on reference data.
+CI installs NumPy and CPU PyTorch, verifies the pinned Rivet 0.44.1 binary, runs the same checks, and executes both the legacy synthetic smoke and the five-arm calibration comparison. CI does not download, audit, or train on reference data.
 
 ## Work on an idea
 
@@ -60,6 +61,6 @@ CI installs NumPy and CPU PyTorch, verifies the pinned Rivet 0.44.1 binary, runs
 
 ## Experiment safety and evidence gate
 
-All experiment cards remain drafts. The smoke configs and `tools/judge.py` do not approve or complete those experiments. Before freezing a card, commit and review its configurations, representative approved data, data and split hashes, judge logic, safety constraints, and evidence plan. Never connect a response experiment to live infrastructure.
+All experiment cards remain drafts. The smoke configs and `tools/judge.py` do not approve or complete those experiments. Before freezing a card, commit and review its configurations, representative approved data, duplicate/overlap audits, verified temporal windows, data and split hashes, judge logic, safety constraints, and evidence plan. Never connect a response experiment to live infrastructure.
 
 No dashboard, Git hook, public service, autonomous work loop, or managed training job is required or enabled by this prototype.

@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from jepa_ids.audit import audit_reference_file
 from jepa_ids.config import config_digest, load_config, validate_config
 from jepa_ids.data import load_dataset, split_manifest
 from jepa_ids.errors import GateError
@@ -45,6 +46,54 @@ class TrainingPrototypeTests(unittest.TestCase):
         })
         validate_config(config)
         return config
+
+    def reference_fixture(self, temporary, grouped=False, calibration=False):
+        sources = ["train-source", "validation-source"]
+        if calibration:
+            sources.append("calibration-source")
+        sources.append("test-source")
+        rows = ["a,b,c,label,source_file"]
+        for source in sources:
+            for index in range(8):
+                first = "inf" if source == "train-source" and index == 1 else str(index + 1)
+                second = "bad" if source == "train-source" and index == 2 else str(index % 3 + 1)
+                if grouped:
+                    label = "benign" if index < 4 else "attack"
+                else:
+                    label = "benign" if index % 2 == 0 else "attack"
+                rows.append(f"{first},{second},{index * 0.5},{label},{source}")
+        reference = temporary / "fixture.csv"
+        reference.write_text("\n".join(rows) + "\n")
+        digest = hashlib.sha256(reference.read_bytes()).hexdigest()
+        source_splits = {
+            "train": ["train-source"],
+            "validation": ["validation-source"],
+        }
+        if calibration:
+            source_splits["calibration"] = ["calibration-source"]
+        source_splits["test"] = ["test-source"]
+        manifest = {
+            "approval_required": True,
+            "features": ["a", "b", "c"],
+            "label_mapping": {"benign": 0, "attack": 1},
+            "source_splits": source_splits,
+            "subset": {"sha256": digest, "selection": "self-contained test fixture"},
+        }
+        manifest_path = temporary / "manifest.json"
+        manifest_path.write_text(json.dumps(manifest))
+        config = load_config(ROOT / "configs" / "reference-smoke.json")
+        config["data"].update({
+            "features": 3,
+            "sequence_length": 3,
+            "max_sequences_per_split": 4,
+            "manifest_path": str(manifest_path),
+            "reference_path": str(reference),
+            "reference_sha256": digest,
+        })
+        if calibration:
+            config["evaluation"]["threshold_source"] = "calibration"
+        validate_config(config)
+        return config, reference, manifest_path
 
     def test_hardware_report_and_device_gate(self):
         # rivet: verifies REQ-013
@@ -157,56 +206,159 @@ class TrainingPrototypeTests(unittest.TestCase):
         # rivet: verifies REQ-014
         # rivet: verifies REQ-015
         # rivet: verifies REQ-016
+        # rivet: verifies REQ-017
         with tempfile.TemporaryDirectory() as temporary:
             temporary = Path(temporary)
-            rows = ["a,b,c,label,source_file"]
-            for source in ("train-source", "validation-source", "test-source"):
-                for index in range(8):
-                    first = "inf" if source == "train-source" and index == 1 else str(index + 1)
-                    second = "bad" if source == "train-source" and index == 2 else str(index % 3 + 1)
-                    label = "benign" if index % 2 == 0 else "attack"
-                    rows.append(f"{first},{second},{index * 0.5},{label},{source}")
-            reference = temporary / "fixture.csv"
-            reference.write_text("\n".join(rows) + "\n")
-            digest = hashlib.sha256(reference.read_bytes()).hexdigest()
-            manifest = {
-                "approval_required": True,
-                "features": ["a", "b", "c"],
-                "label_mapping": {"benign": 0, "attack": 1},
-                "source_splits": {
-                    "train": ["train-source"],
-                    "validation": ["validation-source"],
-                    "test": ["test-source"],
-                },
-                "subset": {"sha256": digest, "selection": "self-contained test fixture"},
-            }
-            manifest_path = temporary / "manifest.json"
-            manifest_path.write_text(json.dumps(manifest))
-            config = load_config(ROOT / "configs" / "reference-smoke.json")
-            config["data"].update({
-                "features": 3,
-                "sequence_length": 3,
-                "max_sequences_per_split": 4,
-                "manifest_path": str(manifest_path),
-                "reference_path": str(reference),
-                "reference_sha256": digest,
-            })
-            validate_config(config)
+            config, reference, _ = self.reference_fixture(temporary)
             dataset = load_dataset(config, temporary, reference, approve_real_data=True)
             splits = split_manifest(dataset)
             for name in ("train", "validation", "test"):
+                construction = dataset.audit["window_construction"][name]
                 self.assertEqual(4, len(dataset.splits[name].y))
                 self.assertEqual(4, splits[name]["sequences"])
-                self.assertEqual(
-                    {"source_windows_before_cap": 6, "sequences_after_cap": 4},
-                    dataset.audit["window_construction"][name],
-                )
+                self.assertEqual(6, construction["candidate_windows_before_filter"])
+                self.assertEqual(6, construction["source_windows_before_cap"])
+                self.assertEqual(4, construction["sequences_after_cap"])
+                self.assertEqual(0, construction["excluded_by_label_policy"])
+                self.assertEqual(4, construction["context_after_cap"]["sequences"])
+                self.assertIn("oracle_context_rule", construction["context_after_cap"])
             self.assertEqual(2, dataset.audit["nonfinite_values"]["train"])
             self.assertEqual(1, dataset.audit["invalid_numeric_values"]["train"])
+            self.assertEqual(24, dataset.audit["data_quality"]["rows"])
+            self.assertEqual("smoke", dataset.audit["quality_gate"])
+
+    def test_window_policy_and_research_quality_gate(self):
+        # rivet: verifies REQ-017
+        with tempfile.TemporaryDirectory() as temporary:
+            temporary = Path(temporary)
+            config, reference, _ = self.reference_fixture(temporary, grouped=True)
+            config["data"]["max_sequences_per_split"] = None
+            config["data"]["window_label_policy"] = "family_homogeneous"
+            validate_config(config)
+            dataset = load_dataset(config, temporary, reference, approve_real_data=True)
+            for name in ("train", "validation", "test"):
+                construction = dataset.audit["window_construction"][name]
+                self.assertEqual(6, construction["candidate_windows_before_filter"])
+                self.assertEqual(4, construction["source_windows_before_cap"])
+                self.assertEqual(4, construction["sequences_after_cap"])
+                self.assertEqual(2, construction["excluded_by_label_policy"])
+                self.assertEqual(0, construction["context_after_cap"]["cross_binary_context"])
+                self.assertEqual(1.0, construction["context_after_cap"]["oracle_context_rule"]["recall"])
+                self.assertEqual(0.0, construction["context_after_cap"]["oracle_context_rule"]["false_positive_rate"])
+                self.assertIn("onset", construction["policy_caution"])
+            config["data"]["quality_gate"] = "research"
+            with self.assertRaises(GateError) as caught:
+                load_dataset(config, temporary, reference, approve_real_data=True)
+            self.assertIn("quality gate blocked", str(caught.exception))
+            self.assertIn("Research window loading requires verified timestamp ordering", str(caught.exception))
+
+    def test_audit_reference_command(self):
+        # rivet: verifies REQ-017
+        with tempfile.TemporaryDirectory() as temporary:
+            temporary = Path(temporary)
+            _, reference, manifest_path = self.reference_fixture(temporary)
+            with self.assertRaisesRegex(GateError, "approve-real-data"):
+                audit_reference_file(manifest_path, reference, approve_real_data=False)
+            result = audit_reference_file(manifest_path, reference, True, "unit audit")
+            self.assertEqual("jepa-ids-reference-audit-v1", result["format"])
+            self.assertEqual(24, result["audit"]["rows"])
+            self.assertEqual("subset", result["source_kind"])
+            self.assertEqual([], result["timestamp_columns"])
+            environment = dict(os.environ)
+            environment["PYTHONPATH"] = str(ROOT / "src")
+            output = temporary / "audit.json"
+            completed = subprocess.run(
+                [
+                    sys.executable, "-m", "jepa_ids", "audit-reference",
+                    "--manifest", str(manifest_path), "--data", str(reference),
+                    "--output", str(output), "--approve-real-data", "--approval-note", "unit audit",
+                ],
+                cwd=ROOT, env=environment, text=True, capture_output=True,
+            )
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            self.assertEqual(result, json.loads(output.read_text()))
+
+    def test_calibration_and_local_baseline_arms(self):
+        # rivet: verifies REQ-018
+        # rivet: verifies REQ-019
+        # rivet: verifies REQ-020
+        config = load_config(ROOT / "configs" / "comparison.json")
+        config["seed"] = 7
+        config["seeds"] = [7]
+        config["data"].update({
+            "features": 6,
+            "sequence_length": 3,
+            "train_sequences": 24,
+            "validation_sequences": 12,
+            "calibration_sequences": 12,
+            "test_sequences": 12,
+            "max_sequences_per_split": 24,
+        })
+        config["model"].update({
+            "hidden_dim": 8,
+            "latent_dim": 4,
+            "pretrain_epochs": 1,
+            "detector_epochs": 1,
+            "baseline_epochs": 1,
+            "batch_size": 8,
+        })
+        validate_config(config)
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "run"
+            manifest = run_training(config, ROOT, output, device_override="cpu")
+            metrics = json.loads((output / "metrics.json").read_text())
+            self.assertEqual(12, manifest["split_counts"]["calibration"])
+            self.assertEqual(5, len(metrics["records"]))
+            self.assertEqual(set(config["arms"]), {record["arm"] for record in metrics["records"]})
+            for record in metrics["records"]:
+                self.assertEqual("calibration", record["threshold_selection"]["selection_split"])
+                self.assertIn("calibration", record)
+                self.assertIn("calibration_by_family", record)
+                self.assertEqual(record["calibration"], record["threshold_selection"]["selection_metrics"])
+                self.assertEqual(record["validation"], record["threshold_selection"]["validation_metrics"])
+                self.assertIn("validation_by_family", record)
+                self.assertIn("test_by_family", record)
+                self.assertAlmostEqual(
+                    record["test"]["false_positive_rate"] * 10000,
+                    record["test"]["false_positives_per_10k_benign"],
+                )
+                self.assertEqual(2, len(record["test"]["recall_wilson95"]))
+                self.assertEqual(2, len(record["test"]["false_positive_rate_wilson95"]))
+                checkpoint = json.loads((output / record["checkpoint"]["path"]).read_text())
+                model = build_model(record["arm"], 6, 3, config["model"])
+                load_state_dict_json(model, checkpoint["state_dict"])
+                self.assertEqual("calibration", checkpoint["threshold_selection"])
+            by_arm = {record["arm"]: record for record in metrics["records"]}
+            self.assertLess(by_arm["random_temporal"]["trainable_parameter_count"], by_arm["random_temporal"]["parameter_count"])
+            self.assertLess(by_arm["temporal_jepa"]["trainable_parameter_count"], by_arm["temporal_jepa"]["parameter_count"])
+            self.assertEqual(by_arm["supervised_linear"]["trainable_parameter_count"], by_arm["supervised_linear"]["parameter_count"])
+            self.assertIsNone(metrics["aggregates"]["supervised_mlp"]["recall"]["ci95_normal"])
+            verification = verify_run(output)
+            self.assertEqual(5, verification["records_checked"])
+            self.assertEqual(180, verification["predictions_checked"])
+
+    def test_degenerate_threshold_and_invalid_config_fail_closed(self):
+        # rivet: verifies REQ-018
+        with self.assertRaisesRegex(GateError, "minimum recall"):
+            select_validation_threshold([0, 0, 1, 1], [0.9, 0.8, 0.1, 0.2], 0.0, 0.5, "calibration")
+        config = self.small_config()
+        config["evaluation"]["threshold_source"] = "calibration"
+        config["data"]["calibration_sequences"] = None
+        with self.assertRaisesRegex(GateError, "calibration_sequences"):
+            validate_config(config)
+        config = self.small_config()
+        config["data"]["window_label_policy"] = "invalid"
+        with self.assertRaisesRegex(GateError, "window_label_policy"):
+            validate_config(config)
+        config = self.small_config()
+        config["data"]["quality_gate"] = "invalid"
+        with self.assertRaisesRegex(GateError, "quality_gate"):
+            validate_config(config)
 
     def test_deterministic_data_and_validation_threshold(self):
         # rivet: verifies REQ-014
         # rivet: verifies REQ-015
+        # rivet: verifies REQ-019
         config = self.small_config()
         first = load_dataset(config, ROOT)
         second = load_dataset(config, ROOT)
@@ -224,6 +376,11 @@ class TrainingPrototypeTests(unittest.TestCase):
         self.assertLessEqual(selection["validation_metrics"]["false_positive_rate"], 0.25)
         test_metrics = classification_metrics([0, 0, 1, 1], [0.01, 0.9, 0.8, 0.7], selection["threshold"])
         self.assertEqual(4, test_metrics["support"])
+        self.assertEqual(2, len(test_metrics["recall_wilson95"]))
+        self.assertEqual(
+            test_metrics["false_positive_rate"] * 10000,
+            test_metrics["false_positives_per_10k_benign"],
+        )
 
     def test_config_rejects_nonfinite_and_duplicate_seeds(self):
         # rivet: verifies REQ-013
@@ -246,6 +403,7 @@ class TrainingPrototypeTests(unittest.TestCase):
         )
         self.assertEqual(0, help_result.returncode)
         self.assertIn("train", help_result.stdout)
+        self.assertIn("audit-reference", help_result.stdout)
         unknown = subprocess.run(
             [sys.executable, "-m", "jepa_ids", "--not-a-flag"],
             cwd=ROOT, env=environment, text=True, capture_output=True,

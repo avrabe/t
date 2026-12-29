@@ -543,3 +543,127 @@ artifacts:
     links:
       - type: verifies
         target: REQ-016
+
+  - id: FEAT-019
+    type: feature
+    title: Reference data-quality and window-context audits
+    status: draft
+    description: >
+      A read-only reference audit command and loader-integrated measurements for exact vector duplicates, per-label distinct counts, priors, conflicting labels, cross-split overlap, and oracle context rules. Research mode blocks objective quality failures and unverified temporal ordering before fitting.
+    tags: [data-quality, leakage-audit, window-context]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given duplicate, conflicting, or overlapping vectors, when their audit runs, then counts and research-gate reasons are reproduced exactly.
+        - Given mixed or homogeneous windows, when context is audited, then transition counts and oracle context metrics expose ordering leakage.
+    links:
+      - type: satisfies
+        target: REQ-017
+
+  - id: FEAT-020
+    type: feature
+    title: Calibration split and degenerate-threshold gate
+    status: draft
+    description: >
+      Optional calibration sequences and reference sources support threshold selection separate from validation. Minimum-recall validation rejects degenerate operating points before test evaluation, with explicit legacy smoke exceptions.
+    tags: [calibration, threshold, fail-closed]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given a calibration split, when threshold selection runs, then calibration predictions and checkpoint metadata identify that split.
+        - Given zero-recall or missing calibration data, when strict selection is requested, then the run fails before test evaluation.
+    links:
+      - type: satisfies
+        target: REQ-018
+
+  - id: FEAT-021
+    type: feature
+    title: Family metrics and dependence-aware uncertainty labels
+    status: draft
+    description: >
+      Overall and per-family metrics include false positives per 10,000 benign flows and Wilson intervals with explicit dependence and prior cautions. One-seed normal intervals are null rather than zero-width.
+    tags: [metrics, per-family, uncertainty]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given saved predictions, when evidence is verified, then overall and per-family metrics and operational rates are recomputed.
+        - Given one seed, when aggregates are written, then normal confidence intervals are null with a reason.
+    links:
+      - type: satisfies
+        target: REQ-019
+
+  - id: FEAT-022
+    type: feature
+    title: Local supervised and frozen-encoder comparison arms
+    status: draft
+    description: >
+      Dependency-free linear, flattened MLP, supervised temporal, random frozen temporal, and temporal latent-prediction arms support a broader synthetic software comparison with total and trainable parameter counts.
+    tags: [baselines, frozen-encoder, supervised]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given the comparison config, when all arms train, then predictions, family metrics, and calibration evidence are emitted for each arm.
+        - Given frozen encoders, when checkpoints are inspected, then trainable counts are lower and every state dict reloads.
+    links:
+      - type: satisfies
+        target: REQ-020
+
+  - id: VER-011
+    type: verification
+    title: Reference audit and window-context regression tests
+    status: draft
+    description: >
+      Exercises the read-only audit command, loader-integrated quality gates, homogeneous-window cautions, and research refusal on unverified temporal ordering.
+    tags: [verification, data-quality, leakage-audit]
+    fields:
+      method: automated-test
+      test-name: test_audit_reference_command and test_window_policy_and_research_quality_gate
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-017
+
+  - id: VER-012
+    type: verification
+    title: Calibration and degenerate-threshold regression tests
+    status: draft
+    description: >
+      Checks calibration metadata and predictions, missing-split refusal, invalid policies, and zero-recall threshold rejection.
+    tags: [verification, calibration, threshold]
+    fields:
+      method: automated-test
+      test-name: test_calibration_and_local_baseline_arms and test_degenerate_threshold_and_invalid_config_fail_closed
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-018
+
+  - id: VER-013
+    type: verification
+    title: Family metric and uncertainty regression tests
+    status: draft
+    description: >
+      Recomputes family metrics and operational rates from predictions and checks Wilson fields and null one-seed intervals.
+    tags: [verification, metrics, uncertainty]
+    fields:
+      method: automated-test
+      test-name: test_calibration_and_local_baseline_arms and test_deterministic_data_and_validation_threshold
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-019
+
+  - id: VER-014
+    type: verification
+    title: Local baseline and checkpoint regression tests
+    status: draft
+    description: >
+      Trains every local arm and verifies frozen parameter counts, calibration records, and checkpoint state loading.
+    tags: [verification, baselines, checkpoints]
+    fields:
+      method: automated-test
+      test-name: test_calibration_and_local_baseline_arms
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-020

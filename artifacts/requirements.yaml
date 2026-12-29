@@ -206,3 +206,55 @@ artifacts:
       category: constraint
       verification-criteria: >
         negative tests prove that unapproved or malformed real-data runs exit nonzero before model fitting, and the CLI exposes no live-response or public-server mode.
+
+  - id: REQ-017
+    type: requirement
+    title: Audit reference data quality and window context
+    status: draft
+    description: >
+      The prototype shall measure exact feature-vector duplicates, per-label distinct counts, class priors, conflicting labels, and cross-split overlap before fitting. It shall audit context-label leakage and oracle context baselines for every sequence split and block research loading on objective data-quality failures or unverified temporal ordering.
+    tags: [data-quality, leakage-audit, window-context, fail-closed]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        fixture and pinned-data audits reproduce duplicate, overlap, prior, and context counts; research mode stops before fitting on blocked data; smoke mode remains explicitly labeled as non-research evidence.
+
+  - id: REQ-018
+    type: requirement
+    title: Separate calibration and reject degenerate operating points
+    status: draft
+    description: >
+      The runner shall support an optional calibration split distinct from model-selection validation and shall make the threshold-selection split explicit. A configurable minimum recall shall reject zero-positive or otherwise degenerate operating points before test evaluation, while explicitly labeled legacy smoke configs may retain their previous behavior.
+    tags: [calibration, threshold, degenerate-gate, evaluation]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        calibration predictions and checkpoints use the calibration split, missing calibration data fails closed, and zero-recall threshold cases are rejected unless an explicit smoke exception is configured.
+
+  - id: REQ-019
+    type: requirement
+    title: Report family-aware operational metrics and honest uncertainty
+    status: draft
+    description: >
+      Each evaluated arm shall report per-family metrics, false positives per 10,000 benign flows at the saved evaluation prior, and row-wise Wilson intervals with dependence cautions. One-seed normal confidence intervals shall be null, and unavailable operational metrics shall remain null with reasons.
+    tags: [metrics, per-family, uncertainty, operational-caution]
+    fields:
+      priority: must
+      category: non-functional
+      verification-criteria: >
+        saved predictions recompute overall and per-family metrics, operational rates match their confusion matrices, and one-seed aggregates do not present zero-width intervals as evidence.
+
+  - id: REQ-020
+    type: requirement
+    title: Compare local supervised and frozen representation baselines
+    status: draft
+    description: >
+      Without adding dependencies, the prototype shall provide linear, flattened MLP, supervised temporal, random frozen temporal, and temporal latent-prediction arms. Evidence shall distinguish total from trainable parameters and preserve loadable checkpoints without claiming a capacity-matched scientific ablation.
+    tags: [baselines, frozen-encoder, supervised, local-comparison]
+    fields:
+      priority: should
+      category: functional
+      verification-criteria: >
+        all local arms train in the synthetic comparison, frozen arms report fewer trainable than total parameters, and every checkpoint reloads successfully.

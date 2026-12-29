@@ -15,6 +15,16 @@ def _finite(value):
     return float(value) if value is not None and math.isfinite(float(value)) else None
 
 
+def wilson_interval(successes, total, z=1.96):
+    if not total:
+        return None
+    proportion = successes / total
+    denominator = 1 + z * z / total
+    center = (proportion + z * z / (2 * total)) / denominator
+    margin = z * math.sqrt(proportion * (1 - proportion) / total + z * z / (4 * total * total)) / denominator
+    return [center - margin, center + margin]
+
+
 def binary_confusion(y, scores, threshold):
     y = np.asarray(y, dtype=np.int64)
     scores = np.asarray(scores, dtype=np.float64)
@@ -101,6 +111,9 @@ def classification_metrics(y, scores, threshold):
         "precision": _finite(precision),
         "recall": _finite(recall),
         "false_positive_rate": _finite(fpr),
+        "false_positives_per_10k_benign": _finite(fpr * 10000 if fpr is not None else None),
+        "recall_wilson95": wilson_interval(tp, tp + fn),
+        "false_positive_rate_wilson95": wilson_interval(fp, fp + tn),
         "f1": _finite(f1),
         "pr_auc_average_precision": _finite(average_precision(y, scores)),
         "roc_auc": _finite(roc_auc(y, scores)),
@@ -108,15 +121,34 @@ def classification_metrics(y, scores, threshold):
         "false_alerts_per_day": None,
         "detection_delay_seconds": None,
         "unavailable_metrics": dict(UNAVAILABLE_OPERATIONAL_METRICS),
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
     }
     return result
 
 
-def select_validation_threshold(y, scores, target_fpr):
+def family_classification_metrics(y, families, scores, threshold):
+    y = np.asarray(y, dtype=np.int64)
+    families = np.asarray(families).astype(str)
+    scores = np.asarray(scores, dtype=np.float64)
+    if len(y) == 0 or len(y) != len(scores) or len(y) != len(families):
+        raise GateError("Family metrics require equally sized, non-empty labels, families, and scores")
+    result = {}
+    for family in sorted(set(families.tolist())):
+        mask = families == family
+        result[family] = classification_metrics(y[mask], scores[mask], threshold)
+    return result
+
+
+def select_validation_threshold(y, scores, target_fpr, min_recall=0.0, selection_split="validation"):
     y = np.asarray(y, dtype=np.int64)
     scores = np.asarray(scores, dtype=np.float64)
     if len(y) == 0 or set(y.tolist()) != {0, 1}:
-        raise GateError("Validation threshold selection requires both binary classes")
+        raise GateError("Threshold selection requires both binary classes")
+    if not math.isfinite(min_recall) or not 0 <= min_recall <= 1:
+        raise GateError("min_recall must be finite and between 0 and 1")
+    if selection_split not in {"validation", "calibration"}:
+        raise GateError("selection_split must be validation or calibration")
     candidates = np.unique(scores)
     candidates = np.r_[candidates, np.nextafter(float(np.max(scores)), float("inf"))]
     best = None
@@ -124,17 +156,21 @@ def select_validation_threshold(y, scores, target_fpr):
         metrics = classification_metrics(y, scores, float(threshold))
         fpr = metrics["false_positive_rate"]
         recall = metrics["recall"]
-        if fpr is None or recall is None or fpr > target_fpr + 1e-12:
+        if fpr is None or recall is None or fpr > target_fpr + 1e-12 or recall + 1e-12 < min_recall:
             continue
         key = (recall, -fpr, float(threshold))
         if best is None or key > best[0]:
             best = (key, float(threshold), metrics)
     if best is None:
-        raise GateError("No validation threshold satisfies the requested false-positive rate")
+        raise GateError(
+            f"No {selection_split} threshold satisfies target FPR {target_fpr} and minimum recall {min_recall}"
+        )
     return {
         "threshold": best[1],
         "target_fpr": float(target_fpr),
-        "selection_split": "validation",
+        "min_recall": float(min_recall),
+        "selection_split": selection_split,
+        "selection_metrics": best[2],
         "validation_metrics": best[2],
     }
 
@@ -147,6 +183,7 @@ def aggregate_seed_metrics(records):
         "roc_auc",
         "recall",
         "false_positive_rate",
+        "false_positives_per_10k_benign",
         "precision",
         "f1",
         "brier_score",
@@ -154,7 +191,10 @@ def aggregate_seed_metrics(records):
         "latency_ms_per_sequence",
         "throughput_sequences_per_second",
     )
-    aggregate = {"seed_count": len(records), "confidence_interval_method": "normal approximation; exploratory with small seed counts"}
+    aggregate = {
+        "seed_count": len(records),
+        "confidence_interval_method": "normal approximation across seeds only; grouped split intervals are still required",
+    }
     for key in keys:
         values = [float(record["test"][key]) for record in records if record["test"].get(key) is not None]
         if not values:
@@ -162,11 +202,12 @@ def aggregate_seed_metrics(records):
             continue
         mean = float(np.mean(values))
         std = float(np.std(values, ddof=1)) if len(values) > 1 else 0.0
-        margin = 1.96 * std / math.sqrt(len(values)) if len(values) > 1 else 0.0
+        margin = 1.96 * std / math.sqrt(len(values)) if len(values) > 1 else None
         aggregate[key] = {
             "mean": mean,
             "std": std,
-            "ci95_normal": [mean - margin, mean + margin],
+            "ci95_normal": [mean - margin, mean + margin] if margin is not None else None,
+            "ci95_reason": None if margin is not None else "At least two independent seeds are required; this is not grouped split uncertainty",
             "values": values,
         }
     return aggregate

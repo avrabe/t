@@ -13,8 +13,8 @@ from .config import canonical_json, config_digest, sha256_bytes, sha256_file, va
 from .data import load_dataset, preprocessing_json, split_manifest
 from .errors import GateError
 from .hardware import resolve_device
-from .metrics import aggregate_seed_metrics, classification_metrics, select_validation_threshold
-from .models import build_model, parameter_count, state_dict_json
+from .metrics import aggregate_seed_metrics, classification_metrics, family_classification_metrics, select_validation_threshold
+from .models import build_model, parameter_count, state_dict_json, trainable_parameter_count
 
 
 def _torch():
@@ -61,7 +61,7 @@ def _train_baseline(model, train, config, seed, device):
     torch = _torch()
     model.to(device)
     model.train()
-    optimizer = torch.optim.Adam(model.parameters(), lr=config["model"]["learning_rate"])
+    optimizer = torch.optim.Adam((parameter for parameter in model.parameters() if parameter.requires_grad), lr=config["model"]["learning_rate"])
     loss_function = torch.nn.BCEWithLogitsLoss()
     values = torch.from_numpy(train.x).to(device)
     labels = torch.from_numpy(train.y.astype(np.float32)).to(device)
@@ -76,6 +76,35 @@ def _train_baseline(model, train, config, seed, device):
             epoch_losses.append(float(loss.detach().cpu()))
         losses.append(float(np.mean(epoch_losses)))
     return losses
+
+
+def _train_detector(model, train, config, seed, device):
+    torch = _torch()
+    model.to(device)
+    values = torch.from_numpy(train.x).to(device)
+    labels = torch.from_numpy(train.y.astype(np.float32)).to(device)
+    detector_optimizer = torch.optim.Adam(model.detector.parameters(), lr=config["model"]["learning_rate"])
+    loss_function = torch.nn.BCEWithLogitsLoss()
+    detector_losses = []
+    model.train()
+    for epoch in range(config["model"]["detector_epochs"]):
+        epoch_losses = []
+        for batch_values, batch_labels in _batches(torch, values, labels, config["model"]["batch_size"], seed + 1000 + epoch, device):
+            detector_optimizer.zero_grad()
+            with torch.no_grad():
+                latent = model.encode(batch_values)
+            loss = loss_function(model.detector(latent).squeeze(-1), batch_labels)
+            loss.backward()
+            detector_optimizer.step()
+            epoch_losses.append(float(loss.detach().cpu()))
+        detector_losses.append(float(np.mean(epoch_losses)))
+    return detector_losses
+
+
+def _train_frozen_probe(model, train, config, seed, device):
+    for parameter in model.encoder.parameters():
+        parameter.requires_grad_(False)
+    return _train_detector(model, train, config, seed, device)
 
 
 def _train_temporal_jepa(model, train, config, seed, device):
@@ -103,21 +132,7 @@ def _train_temporal_jepa(model, train, config, seed, device):
         parameter.requires_grad_(False)
     for parameter in model.predictor.parameters():
         parameter.requires_grad_(False)
-    detector_optimizer = torch.optim.Adam(model.detector.parameters(), lr=config["model"]["learning_rate"])
-    loss_function = torch.nn.BCEWithLogitsLoss()
-    detector_losses = []
-    model.train()
-    for epoch in range(config["model"]["detector_epochs"]):
-        epoch_losses = []
-        for batch_values, batch_labels in _batches(torch, values, labels, config["model"]["batch_size"], seed + 1000 + epoch, device):
-            detector_optimizer.zero_grad()
-            with torch.no_grad():
-                latent = model.encode(batch_values)
-            loss = loss_function(model.detector(latent).squeeze(-1), batch_labels)
-            loss.backward()
-            detector_optimizer.step()
-            epoch_losses.append(float(loss.detach().cpu()))
-        detector_losses.append(float(np.mean(epoch_losses)))
+    detector_losses = _train_detector(model, train, config, seed, device)
     return {"pretrain": pretrain_losses, "detector": detector_losses}
 
 
@@ -145,7 +160,7 @@ def _predict(model, split, device, batch_size=256):
     }
 
 
-def _checkpoint(model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, split_hashes):
+def _checkpoint(model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, split_hashes, threshold_source):
     return {
         "format": "jepa-ids-json-checkpoint-v1",
         "arm": arm,
@@ -155,7 +170,7 @@ def _checkpoint(model, arm, seed, config, dataset, threshold, losses, training_s
         "feature_names": dataset.feature_names,
         "preprocessing": preprocessing_json(dataset.preprocessing),
         "threshold": threshold,
-        "threshold_selection": "validation",
+        "threshold_selection": threshold_source,
         "state_dict": state_dict_json(model),
         "losses": losses,
         "training_seconds": training_seconds,
@@ -214,7 +229,7 @@ def _comparison_markdown(metrics):
         )
     lines.extend([
         "",
-        "Thresholds were selected on validation only. False-alerts/day and detection delay are null because the input lacks the required timestamps and observation window.",
+        "Thresholds were selected only on the configured validation or calibration split. False-alerts/day and detection delay are null because the input lacks the required timestamps and observation window.",
         "The temporal arm is a simplified stop-gradient latent-prediction prototype; parameter counts and training budgets are recorded but not controlled as a scientific ablation.",
         "",
     ])
@@ -249,31 +264,52 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             _seed_everything(seed)
             model = build_model(arm, len(dataset.feature_names), config["data"]["sequence_length"], config["model"])
             train_started = time.perf_counter()
-            if arm == "supervised_mlp":
+            if arm in {"supervised_mlp", "supervised_linear", "supervised_temporal"}:
                 losses = _train_baseline(model, dataset.splits["train"], config, seed, device)
+            elif arm == "random_temporal":
+                losses = _train_frozen_probe(model, dataset.splits["train"], config, seed, device)
             else:
                 losses = _train_temporal_jepa(model, dataset.splits["train"], config, seed, device)
             training_seconds = time.perf_counter() - train_started
             validation_scores, validation_timing = _predict(model, dataset.splits["validation"], device, config["model"]["batch_size"])
-            selection = select_validation_threshold(
-                dataset.splits["validation"].y,
-                validation_scores,
-                config["evaluation"]["target_fpr"],
-            )
+            selection_split = config["evaluation"]["threshold_source"]
+            if selection_split == "calibration":
+                selection_scores, selection_timing = _predict(model, dataset.splits["calibration"], device, config["model"]["batch_size"])
+                selection_data = dataset.splits["calibration"]
+            else:
+                selection_scores = validation_scores
+                selection_timing = validation_timing
+                selection_data = dataset.splits["validation"]
+            try:
+                selection = select_validation_threshold(
+                    selection_data.y,
+                    selection_scores,
+                    config["evaluation"]["target_fpr"],
+                    config["evaluation"]["min_validation_recall"],
+                    selection_split,
+                )
+            except GateError as error:
+                raise GateError(f"Threshold selection failed for {arm} seed {seed}: {error}") from error
             threshold = selection["threshold"]
+            selection["selection_metrics"].update(selection_timing)
+            validation_metrics = classification_metrics(dataset.splits["validation"].y, validation_scores, threshold)
+            validation_metrics.update(validation_timing)
+            selection["validation_metrics"] = validation_metrics
             test_scores, test_timing = _predict(model, dataset.splits["test"], device, config["model"]["batch_size"])
             test_metrics = classification_metrics(dataset.splits["test"].y, test_scores, threshold)
             test_metrics.update(test_timing)
-            validation_metrics = selection["validation_metrics"]
-            validation_metrics.update(validation_timing)
-            selection["validation_metrics"] = validation_metrics
             test_metrics["validation_target_fpr"] = config["evaluation"]["target_fpr"]
+            test_metrics["threshold_selection_split"] = selection_split
+            test_metrics["threshold_min_recall"] = config["evaluation"]["min_validation_recall"]
             test_metrics["validation_observed_fpr"] = validation_metrics["false_positive_rate"]
-            test_metrics["fpr_caution"] = "The target and observed validation FPR do not guarantee the test FPR under distribution shift."
+            test_metrics["selection_observed_fpr"] = selection["selection_metrics"]["false_positive_rate"]
+            test_metrics["fpr_caution"] = "The target and observed selection-split FPR do not guarantee the test FPR under distribution shift."
             prediction_rows.extend(_predictions_rows(arm, seed, "validation", dataset.splits["validation"], validation_scores, threshold))
+            if selection_split == "calibration":
+                prediction_rows.extend(_predictions_rows(arm, seed, "calibration", selection_data, selection_scores, threshold))
             prediction_rows.extend(_predictions_rows(arm, seed, "test", dataset.splits["test"], test_scores, threshold))
             checkpoint = _checkpoint(
-                model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, hashes
+                model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, hashes, selection_split
             )
             checkpoint_path = output / "checkpoints" / f"{arm}-seed{seed}.json"
             _write_json(checkpoint_path, checkpoint)
@@ -281,17 +317,29 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                 "arm": arm,
                 "seed": seed,
                 "parameter_count": parameter_count(model),
+                "trainable_parameter_count": trainable_parameter_count(model),
                 "training_seconds": training_seconds,
                 "losses": losses,
                 "threshold_selection": selection,
                 "validation": validation_metrics,
+                "validation_by_family": family_classification_metrics(
+                    dataset.splits["validation"].y, dataset.splits["validation"].families, validation_scores, threshold
+                ),
                 "test": test_metrics,
+                "test_by_family": family_classification_metrics(
+                    dataset.splits["test"].y, dataset.splits["test"].families, test_scores, threshold
+                ),
                 "checkpoint": {
                     "path": str(checkpoint_path.relative_to(output)),
                     "sha256": sha256_file(checkpoint_path),
                     "bytes": checkpoint_path.stat().st_size,
                 },
             }
+            if selection_split == "calibration":
+                record["calibration"] = selection["selection_metrics"]
+                record["calibration_by_family"] = family_classification_metrics(
+                    selection_data.y, selection_data.families, selection_scores, threshold
+                )
             records.append(record)
     _write_predictions(output / "predictions.csv", prediction_rows)
     aggregates = {
@@ -316,7 +364,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             "detection_delay_seconds": "No event timestamps or attack-start annotations are available.",
         },
         "limitations": dataset.audit["limitations"] + [
-            "The two arms are not capacity- or compute-matched scientific ablations.",
+            "The configured arms are not capacity- or compute-matched scientific ablations.",
             "One small local run does not establish detection effectiveness, drift robustness, or deployment readiness.",
         ],
     }
@@ -325,6 +373,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
     metrics["resource_usage"] = {
         "training_seconds_total": float(sum(record["training_seconds"] for record in records)),
         "parameter_counts": {record["arm"]: record["parameter_count"] for record in records},
+        "trainable_parameter_counts": {record["arm"]: record["trainable_parameter_count"] for record in records},
         "cloud_cost": None,
         "cloud_cost_reason": "Local batch only; no managed job, paid API call, or cloud spending was used.",
     }
