@@ -14,13 +14,15 @@ cd "$ROOT"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONDONTWRITEBYTECODE=1
 "$PYTHON" -m jepa_ids check --config configs/smoke.json --device "${JEPA_IDS_DEVICE:-cpu}"
+"$PYTHON" -m jepa_ids check --config configs/event-controls.json --device "${JEPA_IDS_DEVICE:-cpu}"
 "$PYTHON" -m unittest discover -s tests -p 'test_*.py' -v
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/reference-smoke
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/p0-controls
+"$PYTHON" -m jepa_ids evaluate --run-dir evidence/event-controls
 "$PYTHON" -m jepa_ids compare \
-  --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls \
+  --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls \
   --output "${TMPDIR:-/tmp}/jepa-ids-committed-evidence-comparison.md"
 if [[ -n "${RIVET:-}" ]]; then
   RIVET_BIN="$RIVET"

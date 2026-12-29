@@ -784,3 +784,463 @@ artifacts:
         target: REQ-005
       - type: traces-to
         target: REQ-009
+
+  - id: REF-023
+    type: academic-reference
+    title: "Evaluating ML-based Intrusion Detection Systems: The Illusion of Model Efficacy"
+    status: draft
+    description: Primary evaluation-illusion preprint for unseen-attack and benchmark-claim caution.
+    tags: [nids, evaluation, unseen-attacks, preprint]
+    fields:
+      authors: "Achilleas Spanos; Ioanna Kantzavelou"
+      year: 2026
+      venue: "arXiv:2609.02469v1 preprint"
+      url: https://arxiv.org/abs/2609.02469
+      key-finding: >
+        The authors report structural weaknesses in closed-world IDS evaluation and poor generalization to unseen attacks, then propose seven evaluation criteria.
+      relevance: Requires unseen-family and pragmatic evaluation rather than random-split accuracy; it is not evidence for JEPA.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-024
+    type: academic-reference
+    title: "A First-Principles Evaluation of Graph-Based Network Intrusion Detection Systems"
+    status: draft
+    description: GIDS-Eval preprint separating buffering, windowing, preprocessing, and encoder-free controls.
+    tags: [gids, evaluation, streaming, pca, preprint]
+    fields:
+      authors: "Rui Zhao; Wajih Ul Hassan"
+      year: 2026
+      venue: "arXiv:2609.12263v2 preprint"
+      url: https://arxiv.org/abs/2609.12263
+      key-finding: >
+        None of 18 replays could alert as events arrived; median buffering delay was 40 minutes, snapshot windows caused mean 38.3% relative AP swings, preprocessing alignment moved AP by up to 61.8 points, and PCA ranked first on 2/4 datasets with up to 575× lower runtime.
+      relevance: Requires arrival-unit, buffering, preprocessing, and PCA controls before architectural claims; reported numbers are not reproduced here.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-025
+    type: academic-reference
+    title: "Deep Learning for Contextualized NetFlow-based Network Intrusion Detection"
+    status: draft
+    description: Contextual NetFlow methods, data, evaluation, and deployment preprint.
+    tags: [netflow, context, temporal, graph, preprint]
+    fields:
+      authors: "Abdelkader El Mahdaouy; Issam Ait Yahia; Soufiane Oualil; Ismail Berrada"
+      year: 2026
+      venue: "arXiv:2602.05594v3 preprint"
+      url: https://arxiv.org/abs/2602.05594
+      key-finding: >
+        The survey organizes temporal, graph/relational, multimodal, and multi-resolution context for attacks whose evidence spans flows, hosts, and time.
+      relevance: Context changes the prediction label and evaluation unit; it cannot be treated as a free single-event improvement.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-026
+    type: academic-reference
+    title: "One-Class Intrusion Detection with Dynamic Graphs"
+    status: draft
+    description: TGN-SVDD dynamic-graph one-class IDS preprint with precision and identity-shortcut evidence.
+    tags: [tgn-svdd, dynamic-graph, one-class, shortcut, preprint]
+    fields:
+      authors: "Aleksei Liuliakov; Alexander Schulz; Luca Hermes; Barbara Hammer"
+      year: 2025
+      venue: "arXiv:2508.12885v1 preprint"
+      url: https://arxiv.org/abs/2508.12885
+      key-finding: >
+        Thursday precision was 0.035, recall 0.997, and ROC-AUC 0.994; the evaluation also exposed a source-node identity shortcut.
+      relevance: Requires entity-disjoint and source-identity ablations plus operational precision, not ROC-AUC alone.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-027
+    type: academic-reference
+    title: "PIDSBench: Towards Solid Ground for Evaluating Provenance-based Intrusion Detection"
+    status: draft
+    description: Provenance benchmark preprint showing single-event lookup separability and ground-truth sensitivity.
+    tags: [pids, provenance, ground-truth, shortcut, preprint]
+    fields:
+      authors: "Lingzhi Wang"
+      year: 2026
+      venue: "arXiv:2612.12181v1 preprint"
+      url: https://arxiv.org/abs/2612.12181
+      key-finding: >
+        DARPA E3 was separable by a context-free single-event lookup; layered ground truth changed ADP by up to 63 percentage points and benign scenario changed detector rankings.
+      relevance: Mandates a frequency-lookup control and layered event/entity/campaign labels before claiming contextual detection.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-028
+    type: academic-reference
+    title: "Deep Learning-based Intrusion Detection Systems: A Survey"
+    status: draft
+    description: Broad deep-learning IDS survey used for baseline inventory rather than effectiveness proof.
+    tags: [nids, deep-learning, survey, baselines]
+    fields:
+      authors: "Zhiwei Xu; Juan Wu; Shiheng Wang; Jiabao Gao; Tian Qiu; Ziqi Wang; Hai Wan; Xibin Zhao"
+      year: 2025
+      venue: "arXiv:2504.07839v3 preprint"
+      url: https://arxiv.org/abs/2504.07839
+      key-finding: >
+        The survey catalogs deep-learning IDS architectures, datasets, and evaluation challenges across network and host settings.
+      relevance: Use it to identify adjacent baselines and gaps, not to infer that any architecture is state of the art on our data.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-029
+    type: academic-reference
+    title: "Adversarial Challenges in Network Intrusion Detection Systems: Research Insights and Future Prospects"
+    status: draft
+    description: Adversarial NIDS challenges and future-direction preprint.
+    tags: [nids, adversarial, evasion, threat-model, preprint]
+    fields:
+      authors: "Sabrine Ennaji; Fabio De Gaspari; Dorjan Hitaj; Alicia K Bidi; Luigi Vincenzo Mancini"
+      year: 2024
+      venue: "arXiv:2409.18736v3 preprint"
+      url: https://arxiv.org/abs/2409.18736
+      key-finding: >
+        The paper reviews adversarial attacks, evasion, poisoning, and evaluation challenges for network intrusion detection.
+      relevance: Requires an explicit attacker capability and adaptive-evasion tests before robustness claims.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-030
+    type: academic-reference
+    title: "Assessing Generalisation Capability of Machine Learning Models for Intrusion Detection"
+    status: draft
+    description: Generalisation preprint with an abstract/table discrepancy that must remain visible.
+    tags: [nids, generalisation, cross-dataset, inconsistency, preprint]
+    fields:
+      authors: "Md Zakir Hossain; Md Ayshik Rahman Khan; Md Rafiqul Islam"
+      year: 2026
+      venue: "arXiv:2605.04407v1 preprint"
+      url: https://arxiv.org/abs/2605.04407
+      key-finding: >
+        The abstract reports cross-dataset accuracy below 40%, while the table reports 77.79% for logistic regression in one direction.
+      relevance: Use table-level evidence and report the inconsistency; do not cite the headline as a settled cross-dataset result.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-031
+    type: academic-reference
+    title: "XION: Interpreting Network Traffic Anomalies via Dependency Violations"
+    status: draft
+    description: Benign-only feature-dependency anomaly detection and post-alert interpretation preprint.
+    tags: [xion, dependency, anomaly, interpretable, preprint]
+    fields:
+      authors: "Federica Uccello; Simin Nadjm-Tehrani"
+      year: 2026
+      venue: "arXiv:2608.26831v3 preprint"
+      url: https://arxiv.org/abs/2608.26831
+      key-finding: >
+        XION matches or exceeds its Isolation Forest comparison in reported scenarios with up to 7× lower inference time, approximately 0.008–0.02 ms per flow; threshold sensitivity remains.
+      relevance: Justifies a real dependency-violation control and cost measurement, not a causal or JEPA-superiority claim.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-032
+    type: academic-reference
+    title: "HIDBench: Benchmarking Large Language Models for Host-Based Intrusion Detection"
+    status: draft
+    description: Host-log LLM benchmark preprint covering noisy data and attack-chain context.
+    tags: [hids, llm, host-logs, provenance, preprint]
+    fields:
+      authors: "Danyu Sun; Jinghuai Zhang; Yuan Tian; Zhou Li"
+      year: 2026
+      venue: "arXiv:2605.21773v1 preprint"
+      url: https://arxiv.org/abs/2605.21773
+      key-finding: >
+        LLM performance degrades on noisy logs, sometimes with MCC below 0.5 and sharply increased FPR; attack-chain reconstruction needs k-hop provenance context and adds cost.
+      relevance: Requires noise, context-cost, and alert-budget tests rather than assuming larger models improve detection.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-033
+    type: academic-reference
+    title: "Candidate Comparability Before Promotion: Conditional Validation in Adaptive Network Intrusion Detection"
+    status: draft
+    description: Adaptive-ID candidate promotion and update-policy preprint.
+    tags: [adaptive-ids, drift, promotion, candidate-comparability, preprint]
+    fields:
+      authors: "Roberto Fernández-Barrios; Iker Pastor-López; Amaia Pikatza-Huerga; Pablo García Bringas"
+      year: 2026
+      venue: "arXiv:2609.04388v1 manuscript preprint"
+      url: https://arxiv.org/abs/2609.04388
+      key-finding: >
+        Increasing candidate evidence from 512 to 2,000/class changed promotion by +0.53, +1.67, and +0.38 balanced-accuracy points; no update policy globally dominated.
+      relevance: Treat adaptation and promotion as separate controlled experiments with candidate-size and comparability evidence.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-034
+    type: academic-reference
+    title: "Pitfalls of Unlabeled Disagreement-based Drift Detection in Streaming Tree Ensembles"
+    status: draft
+    description: CAO Workshop at ICLR 2026 paper on unlabeled drift-detection failure modes.
+    tags: [drift, streaming, tree-ensembles, unlabeled, workshop]
+    fields:
+      authors: "Lara Sá Neves; Afonso Lourenço; Goreti Marreiros; Lizy K. John"
+      year: 2026
+      venue: "CAO Workshop at ICLR 2026; arXiv:2605.12803v1"
+      url: https://arxiv.org/abs/2605.12803
+      key-finding: >
+        The paper examines pitfalls when unlabeled disagreement signals are used for drift detection in streaming tree ensembles.
+      relevance: A drift signal alone does not establish detection improvement or safe model promotion.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-035
+    type: academic-reference
+    title: "Residual Observability and Attack Detectability in Encrypted OPC UA Traffic"
+    status: draft
+    description: Encrypted industrial-traffic preprint relating structural observability to family-specific detectability.
+    tags: [opc-ua, encrypted, observability, per-family, preprint]
+    fields:
+      authors: "Song Son Ha; Florian Foerster; Henry Beuster; Eduard Zeller; Dominik Merli; Gerd Scholl"
+      year: 2026
+      venue: "arXiv:2607.17809v1 preprint"
+      url: https://arxiv.org/abs/2607.17809
+      key-finding: >
+        PSC Exhaustion had SLS 0.101 and median recall 0.693; PubFlood had SLS 0.077 and median recall 0.923.
+      relevance: Structural signal magnitude does not rank cross-family detectability; preserve per-family results.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-036
+    type: academic-reference
+    title: "Impact of Benign Connectivity Variations on Intrusion Detection for Encrypted OPC UA Traffic in Industrial Private 5G Networks"
+    status: draft
+    description: Benign-shift preprint showing false-positive growth without attacks.
+    tags: [opc-ua, benign-shift, false-positive, encrypted, preprint]
+    fields:
+      authors: "Song Son Ha; Florian Foerster; Henry Beuster; Eduard Zeller; Tim Kittel; Dominik Merli; Gerd Scholl"
+      year: 2026
+      venue: "arXiv:2607.09659v1 preprint"
+      url: https://arxiv.org/abs/2607.09659
+      key-finding: >
+        FPR increased from 3.53–4.88% to 8.02–9.15% without attacks as benign connectivity varied.
+      relevance: Requires benign-shift evaluation at a fixed alert budget before claiming robustness.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-037
+    type: academic-reference
+    title: "FIRCE: A Framework for Intrusion Response and Conformal Evaluation"
+    status: draft
+    description: Conformal evaluation, drift detection, and adaptive-chunking preprint.
+    tags: [firce, conformal, drift, adaptation, preprint]
+    fields:
+      authors: "Seth Barrett; Lin Li; Gokila Dorai; Swarnamugi Rajaganapathy"
+      year: 2026
+      venue: "arXiv:2605.01962v1 preprint"
+      url: https://arxiv.org/abs/2605.01962
+      key-finding: >
+        FIRCE combines conformal evaluation strategies, drift detection, and adaptive chunking, reporting efficient responses in its testbed and benchmark experiments.
+      relevance: Calibration and drift response are adjacent mechanisms; they do not prove detector or JEPA superiority.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-038
+    type: academic-reference
+    title: "NOS-Gate: Queue-Aware Streaming IDS for Consumer Gateways under Timing-Controlled Evasion"
+    status: draft
+    description: Peer-reviewed streaming metadata IDS paper with window and persistence details.
+    tags: [nos-gate, streaming, persistence, encrypted, peer-reviewed]
+    fields:
+      authors: "Muhammad Bilal; Omer Tariq Hasan Ahmed"
+      year: 2026
+      venue: "IEEE Transactions on Consumer Electronics; DOI:10.1109/TCE.2026.3682516; arXiv:2601.00389v2"
+      url: https://arxiv.org/abs/2601.00389
+      key-finding: >
+        NOS-Gate uses 250 ms flow windows and K-of-M persistence, reporting incident recall 0.952 versus 0.857 at achieved 0.1% FPR; multi-flow evasion remains unevaluated.
+      relevance: Test windowing, persistence, and alert budgets separately; its queue mitigation is outside this detector-only project.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-039
+    type: academic-reference
+    title: "Dos and Don'ts of Machine Learning in Computer Security"
+    status: draft
+    description: Security-ML evaluation pitfalls preprint.
+    tags: [security-ml, evaluation, pitfalls, preprint]
+    fields:
+      authors: "Daniel Arp; Erwin Quiring; Feargus Pendlebury; et al."
+      year: 2020
+      venue: "arXiv:2010.09470v2 preprint"
+      url: https://arxiv.org/abs/2010.09470
+      key-finding: >
+        The paper catalogs recurring machine-learning security evaluation pitfalls, including unrealistic data, inappropriate metrics, and insufficient attacker models.
+      relevance: Keeps deployment priors, benign data, and adaptive attackers in the experimental protocol.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-040
+    type: academic-reference
+    title: "LogBERT: Log Anomaly Detection via BERT"
+    status: draft
+    description: Log-sequence anomaly-detection preprint and adjacent baseline.
+    tags: [logbert, logs, sequence, anomaly, preprint]
+    fields:
+      authors: "Haixuan Guo; Shuhan Yuan; Xintao Wu"
+      year: 2021
+      venue: "arXiv:2103.04475v1 preprint"
+      url: https://arxiv.org/abs/2103.04475
+      key-finding: >
+        LogBERT applies BERT-style representation learning to log sequences for anomaly detection.
+      relevance: Include log-template and sequence-context baselines where approved; do not conflate log anomaly loss with event-level IDS evidence.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-041
+    type: academic-reference
+    title: "SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection"
+    status: draft
+    description: Systematization of pragmatic NIDS evaluation preprint.
+    tags: [nids, sok, evaluation, pragmatic, preprint]
+    fields:
+      authors: "Giovanni Apruzzese; Pavel Laskov; Johannes Schneider"
+      year: 2023
+      venue: "arXiv:2305.00550v1 preprint"
+      url: https://arxiv.org/abs/2305.00550
+      key-finding: >
+        The SoK assesses whether NIDS machine-learning results survive pragmatic deployment and evaluation considerations.
+      relevance: Supports explicit operational constraints and skepticism toward benchmark-only winner claims.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-042
+    type: academic-reference
+    title: "DeepLog: Anomaly Detection and Diagnosis from System Logs through Deep Learning"
+    status: draft
+    description: Peer-reviewed DeepLog paper used as an adjacent log-sequence baseline.
+    tags: [deeplog, logs, sequence, anomaly, peer-reviewed]
+    fields:
+      authors: "Min Du; Feifei Li; Guineng Zheng; Vivek Srikumar"
+      year: 2017
+      venue: "ACM CCS 2017; DOI:10.1145/3133956.3134015"
+      url: https://doi.org/10.1145/3133956.3134015
+      key-finding: >
+        DeepLog learns log-key sequences and predicts subsequent entries for anomaly detection and diagnosis; the LogAnomaly comparison reports 3.15× as many false alarms for DeepLog online.
+      relevance: Requires template, sequence-context, and false-alarm measurements rather than anomaly loss alone.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-043
+    type: academic-reference
+    title: "LogAnomaly: Unsupervised Detection of Sequential and Quantitative Anomalies in Unstructured Logs"
+    status: draft
+    description: Peer-reviewed LogAnomaly paper and online false-alarm comparison source.
+    tags: [loganomaly, logs, sequential, quantitative, peer-reviewed]
+    fields:
+      authors: "Weibin Meng; Ying Liu; Yichen Zhu; Shenglin Zhang; Dan Pei; Yuqing Liu; Yihao Chen; Ruizhi Zhang; Shimin Tao; Pei Sun; Rong Zhou"
+      year: 2019
+      venue: "IJCAI 2019; DOI:10.24963/ijcai.2019/658"
+      url: https://doi.org/10.24963/ijcai.2019/658
+      key-finding: >
+        LogAnomaly models sequential and quantitative log behavior; its online comparison reports DeepLog generating 3.15× as many false alarms.
+      relevance: Keep sequential/quantitative context and operational false-alarm counts visible in adjacent baselines.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-044
+    type: academic-reference
+    title: "Outside the Closed World: On Using Machine Learning For Network Intrusion Detection"
+    status: draft
+    description: Peer-reviewed classic on closed-world NIDS evaluation assumptions.
+    tags: [nids, closed-world, evaluation, peer-reviewed]
+    fields:
+      authors: "Robin Sommer; Vern Paxson"
+      year: 2010
+      venue: "IEEE Symposium on Security and Privacy 2010; DOI:10.1109/SP.2010.25"
+      url: https://doi.org/10.1109/SP.2010.25
+      key-finding: >
+        The paper argues that closed-world training and evaluation assumptions can make NIDS machine-learning results misleading outside the laboratory.
+      relevance: Requires open-world, benign-prior, and deployment-shift tests rather than closed-world accuracy alone.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024
+
+  - id: REF-045
+    type: academic-reference
+    title: "Emperor/TRUSTEE: Provenance-based Advanced Persistent Threat Detection"
+    status: draft
+    description: Peer-reviewed provenance reference for contextual host detection.
+    tags: [provenance, apt, graph, trustee, peer-reviewed]
+    fields:
+      authors: "Arpit Gupta; et al."
+      year: 2022
+      venue: "ACM CCS 2022; DOI:10.1145/3548606.3560609"
+      url: https://doi.org/10.1145/3548606.3560609
+      key-finding: >
+        The provenance line of work uses graph context for advanced-persistent-threat detection and highlights the importance of host telemetry and attack semantics.
+      relevance: Context and label assumptions must be audited before transferring provenance results to flow-level events.
+    links:
+      - type: traces-to
+        target: REQ-009
+      - type: traces-to
+        target: REQ-024

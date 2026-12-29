@@ -213,3 +213,62 @@ artifacts:
         target: REQ-006
       - type: informs
         target: REQ-011
+
+  - id: EXP-005
+    type: experiment-card
+    title: Causal dense-event JEPA versus event and campaign controls
+    status: draft
+    description: >
+      Proposed Phase C experiment after Event-P1 controls and the repaired data protocol. This card is not frozen and does not authorize real data, new dependencies, external checkpoints, or live response.
+    release: v0.2.0-event-p1
+    tags: [jepa, event-detection, campaign, causal, draft]
+    fields:
+      question: >
+        Does causal dense-event JEPA improve first-event and campaign detection at a fixed alert budget over frequency, quantile, PCA, supervised, and temporal baselines under unseen attacks, entities, and benign shift?
+      prediction: >
+        Causal dense-event latent prediction will improve first-event and campaign detection over the pre-registered controls at the same alert budget, or the experiment will preserve a tie, negative, or inconclusive result.
+      arms:
+        - id: frequency-shortcut
+          description: Training-only event-triple frequency lookup used as a shortcut audit, not an inductive candidate.
+          config: "implemented:configs/event-controls.json#frequency_control"
+        - id: quantile-control
+          description: Training-only robust quantile control on the same event features.
+          config: "implemented:configs/event-controls.json#quantile_control"
+        - id: pca-control
+          description: Training-only PCA reconstruction-error comparator.
+          config: "implemented:configs/event-controls.json#pca_control"
+        - id: dependency-control
+          description: Training-only pairwise dependency-violation comparator.
+          config: "implemented:configs/event-controls.json#dependency_control"
+        - id: supervised-linear
+          description: Flattened supervised linear event comparator.
+          config: "implemented:configs/event-controls.json#supervised_linear"
+        - id: supervised-mlp
+          description: Flattened supervised MLP event comparator.
+          config: "implemented:configs/event-controls.json#supervised_mlp"
+        - id: temporal-baselines
+          description: Separately configured window temporal, value-only, and random/frozen comparators where compatible.
+          config: "planned:configs/exp-005/temporal-baselines.yaml"
+        - id: causal-dense-event-jepa
+          description: Phase C causal dense-event latent-prediction arm with matched capacity and compute controls.
+          config: "planned:configs/exp-005/causal-dense-event-jepa.yaml"
+      seeds: [42, 43, 44]
+      metric: >
+        Primary: first-event recall and campaign detection rate at the frozen alert budget. Secondary: per-family recall, PR-AUC, false positives per 10k benign events, synthetic versus operational detection-delay separation, calibration, grouped repeated-split uncertainty, inference cost, and explicit null streaming-latency fields for offline runs.
+      acceptance-rule: >
+        Keep the JEPA hypothesis only if the causal dense-event arm improves the pre-registered primary metrics over every applicable control at the same frozen budget on untouched unseen attacks, entities, and benign shift, with complete predictions, grouped uncertainty, and no test-set tuning; otherwise retain the tie, negative, or inconclusive evidence.
+      kill-rule: >
+        Stop and mark invalid for ambiguous event/campaign labels, entity or future leakage, test-set threshold tuning, missing per-seed predictions, unapproved data/dependencies/checkpoints, or any claim that offline batch scoring measures streaming latency.
+      judge:
+        path: tools/judge.py
+    links:
+      - type: informs
+        target: REQ-001
+      - type: informs
+        target: REQ-002
+      - type: informs
+        target: REQ-005
+      - type: informs
+        target: REQ-006
+      - type: informs
+        target: REQ-024

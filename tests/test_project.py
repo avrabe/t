@@ -439,6 +439,71 @@ class ProjectContractTests(unittest.TestCase):
             self.assertIn(term, runbook)
         self.assertIn("current p0 head remains cpu-verified only", (ROOT / "README.md").read_text().lower())
 
+    def test_event_level_research_and_release_contract(self):
+        # rivet: verifies REQ-024
+        # rivet: verifies REQ-009
+        memo = (ROOT / "docs" / "research-event-level-2026-12-29.md").read_text()
+        lowered = memo.lower()
+        for term in (
+            "event anomaly",
+            "single-event attack classification",
+            "contextual event/entity risk",
+            "campaign detection",
+            "2612.12181",
+            "63 percentage points",
+            "2609.12263",
+            "40 minutes",
+            "38.3%",
+            "61.8 percentage points",
+            "575×",
+            "2508.12885",
+            "0.035",
+            "2608.26831",
+            "7× lower inference time",
+            "2607.09659",
+            "8.02–9.15%",
+            "2607.17809",
+            "0.101",
+            "2609.04388",
+            "+0.53",
+            "2601.00389",
+            "250 ms",
+            "2605.21773",
+            "77.79%",
+            "event_to_alert_latency_seconds",
+            "exp-005",
+        ):
+            self.assertIn(term, lowered)
+        config = json.loads((ROOT / "configs" / "event-controls.json").read_text())
+        self.assertEqual("event", config["data"]["unit"])
+        self.assertEqual(1, config["data"]["sequence_length"])
+        self.assertEqual([42, 43, 44], config["seeds"])
+        self.assertEqual(6, len(config["arms"]))
+        self.assertNotIn("temporal_jepa", config["arms"])
+        self.assertTrue((ROOT / "scripts" / "event-controls.sh").is_file())
+        self.assertIn("configs/event-controls.json", (ROOT / ".github" / "workflows" / "verify.yml").read_text())
+        self.assertEqual("draft", get_artifact("EXP-005")["status"])
+        self.assertEqual("verified", get_artifact("REQ-024")["status"])
+        self.assertEqual("implemented", get_artifact("FEAT-026")["status"])
+        self.assertEqual("implemented", get_artifact("VER-019")["status"])
+        self.assertIn("REQ-024", link_targets(get_artifact("FEAT-026"), "satisfies"))
+        self.assertIn("REQ-024", link_targets(get_artifact("VER-019"), "verifies"))
+        self.assertIn("REQ-024", link_targets(get_artifact("DD-006"), "satisfies"))
+        self.assertIn("REQ-024", link_targets(get_artifact("EXP-005"), "informs"))
+        for number in range(23, 46):
+            reference = get_artifact(f"REF-{number:03d}")
+            self.assertTrue(reference["fields"]["url"].startswith("https://"))
+            self.assertTrue(reference["fields"]["key-finding"].strip())
+            self.assertTrue(reference["fields"]["relevance"].strip())
+        status = json.loads((ROOT / "evidence" / "rivet-release-status-v0.2.0-event-p1.json").read_text())
+        self.assertFalse(status["cuttable"])
+        self.assertEqual(12, status["total"])
+        self.assertEqual({"draft": 1, "implemented": 8, "verified": 3}, status["by_status"])
+        notes = (ROOT / "evidence" / "rivet-release-notes-v0.2.0-event-p1.md").read_text()
+        self.assertIn("12 artifact(s) in scope: 3 delivered, 9 withheld.", notes)
+        self.assertIn("docs/research-event-level-2026-12-29.md", (ROOT / "README.md").read_text())
+        self.assertIn("docs/release-plan-event-p1.md", (ROOT / "README.md").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

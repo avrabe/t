@@ -13,6 +13,8 @@ The [focused 2026-12-29 research memo](research-2026-12-29.md) adds new tabular 
 
 The synthetic-only P0 evaluation package is now implemented with existing NumPy/PyTorch dependencies in `configs/p0-controls.json` and `scripts/p0-controls.sh`. It adds the trivial/resampling controls, grouped fixtures, collapse diagnostics, matched objectives, plateau records, requirement-linked tests, and legacy-checkpoint reload coverage. Its results remain software smoke evidence, not research approval or an IDS verdict. Issue #2 now contains a Mac mini M4 report at the older assigned base `792478153c574504938a3ad38b1e4586967876e0`: CPU run `0ea6b16e7b5e1b42` and MPS run `bc5318322f42c709` completed with `mps_tested: true` and reported discrete-metric parity, while prediction/checkpoint bytes differed. That single-seed synthetic report does not close the broader MPS gate or establish that the current P0 HEAD ran on MPS.
 
+The [event-level research memo](research-event-level-2026-12-29.md) changes the next model question: current windows are not proven single-event detection. Event-P1 is implemented in `configs/event-controls.json` and `scripts/event-controls.sh` with six compatible arms, hashed event/campaign metadata, training-only frequency/PCA/dependency controls, and event-versus-campaign metrics. Frequency is a shortcut audit, not an inductive candidate; offline event-to-alert latency remains null. Draft EXP-005 records the later causal dense-event JEPA question, but Phase C is deliberately deferred to the exact-SHA Mac mini handoff. Synthetic fixtures remain software evidence, not real-world IDS results or sealed holdouts.
+
 ## Implemented in phase 2
 
 ### 1. Reproducible data-quality audits
@@ -89,6 +91,12 @@ Runs record total and trainable parameter counts and reload every checkpoint. Th
 
 The focused tests verify nine records and 336 predictions for the one-seed small fixture, paired linear validation scores, matched temporal parameter counts, and evidence recomputation. These are software contracts, not evidence that any arm detects real attacks.
 
+### 7. Event-P1 controls and campaign-aware evidence
+
+`src/jepa_ids/event.py`, the event-unit data path, and `tests/test_event_controls.py` add explicit arrival/event/entity/campaign metadata, metadata-preserving subsetting and oversampling, and saved-prediction verification. The frequency control learns only a smoothed training triple lookup; PCA learns training-only SVD reconstruction; dependency control learns training-only robust scaling and pairwise correlation residuals. All three have zero trainable parameters and reload through JSON state dictionaries. Event predictions retain the legacy CSV schema for window runs and add metadata columns only for event runs.
+
+The focused tests cover shortcut separation, training-only fitting, invalid event configs, known-answer campaign metrics, null offline latency, checkpoint reloads, tamper detection, and the unchanged legacy synthetic hash `349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278`. These tests verify software semantics only. They do not establish single-event attack-family classification, contextual risk, streaming detection, or operational detection delay.
+
 ## Measured problems that motivated the gates
 
 The read-only audit of the pinned source found:
@@ -113,6 +121,8 @@ The following are **not** silently implemented or claimed complete:
 5. **Grouped repeated-split confidence intervals and operational alert budgets on real data.** Synthetic grouped fixtures are implemented, but research intervals still require verified group identifiers, timestamps or observation windows, and a pre-registered operations budget.
 6. **Apple Silicon MPS validation across the intended protocol.** Issue #2 now reports one completed Mac mini M4 MPS run at the older base SHA, with discrete-metric parity and cross-platform byte differences. This is useful single-machine/single-seed synthetic evidence, not general MPS correctness, current-P0 validation, or gate closure. Multi-seed, multi-machine, and PyTorch-version coverage plus an MPS-gated test remain separate work.
 7. **Action-conditioned world models or defensive response.** Requires a separate simulator and safety review. No live infrastructure may be used.
+8. **Causal dense-event JEPA (EXP-005/Phase C).** Remains draft and unimplemented in the cloud Event-P1 package. The Mac mini agent must first validate Event-P1 on CPU/MPS at the exact handed-off SHA, then use a separate one-writer branch with matched controls. No real data, new dependencies, external checkpoints, or live response is approved.
+9. **Release publication.** `v0.2.0-event-p1` is only a Rivet planning scope. Open experiment and handoff gates keep it non-cuttable; no Git tag or release is published.
 
 ## Literature basis
 

@@ -10,6 +10,7 @@ import numpy as np
 from .audit import audit_feature_vectors, audit_window_context, validate_source_splits
 from .config import canonical_json, sha256_bytes, sha256_file
 from .errors import GateError
+from .event import build_event_metadata, synthetic_event_labels, validate_event_metadata
 
 
 @dataclass
@@ -20,6 +21,13 @@ class SplitData:
     families: np.ndarray
     sources: np.ndarray
     row_ids: np.ndarray
+    metadata: dict[str, np.ndarray] | None = None
+
+
+def metadata_subset(metadata, indices):
+    if metadata is None:
+        return None
+    return {key: np.asarray(value)[indices] for key, value in metadata.items()}
 
 
 @dataclass
@@ -61,6 +69,10 @@ def split_manifest(dataset):
             "features": _array_hash(split.x),
             "labels": _array_hash(split.y),
         }
+        if split.metadata is not None:
+            result[name]["event_metadata"] = {
+                key: _array_hash(value) for key, value in sorted(split.metadata.items())
+            }
     return result
 
 
@@ -113,6 +125,7 @@ def _cap_split(split, maximum):
         split.families[positions],
         split.sources[positions],
         split.row_ids[positions],
+        metadata_subset(split.metadata, positions),
     )
 
 
@@ -131,6 +144,7 @@ def _validate_splits(splits):
 
 def _synthetic_dataset(config):
     data_config = config["data"]
+    unit = data_config.get("unit", "window")
     rng = np.random.default_rng(config["seed"])
     features = data_config["features"]
     sequence_length = data_config["sequence_length"]
@@ -143,6 +157,7 @@ def _synthetic_dataset(config):
     split_specs.append(("test", "test_sequences"))
     capture_groups = data_config.get("capture_groups", 1)
     row_offset = 0
+    campaign_offset = 0
     for split_name, count_key in split_specs:
         count = data_config[count_key]
         labels = np.arange(count, dtype=np.int64) % 2
@@ -158,6 +173,9 @@ def _synthetic_dataset(config):
                 rng.shuffle(group_labels)
                 labels[indices] = group_labels
             row_ids = row_offset + np.arange(count, dtype=np.int64)
+        source_indices = np.arange(count, dtype=np.int64) % capture_groups
+        if unit == "event":
+            labels = synthetic_event_labels(count, source_indices, data_config["event"])
         x = rng.normal(0, 0.25, size=(count, sequence_length, features)).astype(np.float32)
         time = np.linspace(0, 1, sequence_length, dtype=np.float32)
         x[:, :, 0] += time[None, :] * 0.35
@@ -170,13 +188,28 @@ def _synthetic_dataset(config):
             "benign" if label == 0 else f"synthetic_attack_{split_name}"
             for label in labels
         ])
-        raw_splits[split_name] = (x, labels, families, sources, row_ids)
+        metadata = None
+        if unit == "event":
+            metadata = build_event_metadata(
+                config,
+                count,
+                labels,
+                row_offset,
+                campaign_offset,
+                sources=source_indices,
+            )
+            campaign_offset += len(np.unique(metadata["campaign_id"]))
+        raw_splits[split_name] = (x, labels, families, sources, row_ids, metadata)
         row_offset += count
     preprocessing = _fit_preprocessor(raw_splits["train"][0].reshape(-1, features))
-    for split_name, (x, labels, families, sources, row_ids) in raw_splits.items():
+    event_splits = {}
+    for split_name, (x, labels, families, sources, row_ids, metadata) in raw_splits.items():
         transformed = _transform_preprocessor(x, preprocessing)
-        split = SplitData(split_name, transformed, labels, families, sources, row_ids)
-        splits[split_name] = _cap_split(split, data_config.get("max_sequences_per_split"))
+        split = SplitData(split_name, transformed, labels, families, sources, row_ids, metadata)
+        split = _cap_split(split, data_config.get("max_sequences_per_split"))
+        if split.metadata is not None:
+            event_splits[split_name] = validate_event_metadata(split)
+        splits[split_name] = split
     _validate_splits(splits)
     dataset = Dataset(
         feature_names=feature_names,
@@ -189,6 +222,7 @@ def _synthetic_dataset(config):
             "nonfinite_values": 0,
             "window_construction": "independent synthetic sequences",
             "capture_groups": capture_groups,
+            **({"event_splits": event_splits} if event_splits else {}),
             "limitations": [
                 "Synthetic data tests software execution only and is not IDS evidence.",
                 "Attack-family names are labels for audit output, not real attack observations.",

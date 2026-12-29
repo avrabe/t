@@ -15,7 +15,7 @@ def _torch():
     return torch, nn
 
 
-def build_model(arm, feature_count, sequence_length, model_config):
+def build_model(arm, feature_count, sequence_length, model_config, event_config=None):
     torch, nn = _torch()
     hidden = model_config["hidden_dim"]
     latent = model_config["latent_dim"]
@@ -42,6 +42,146 @@ def build_model(arm, feature_count, sequence_length, model_config):
                 return robust_z.abs().amax(dim=(1, 2)) - 3.0
 
         return QuantileControl()
+    if arm == "frequency_control":
+        event_config = event_config or model_config.get("event") or {}
+        event_types = int(event_config.get("event_types", 4))
+        source_groups = int(event_config.get("source_groups", 6))
+        destination_groups = int(event_config.get("destination_groups", 4))
+        smoothing = float(model_config.get("frequency_smoothing", 1.0))
+
+        class FrequencyControl(nn.Module):
+            requires_event_metadata = True
+
+            def __init__(self):
+                super().__init__()
+                self.register_buffer("counts", torch.zeros(event_types, source_groups, destination_groups))
+                self.register_buffer("total", torch.zeros(()))
+                self.register_buffer("smoothing", torch.tensor(smoothing))
+
+            def fit(self, values, metadata=None):
+                if metadata is None and isinstance(values, dict):
+                    metadata = values
+                elif metadata is None and hasattr(values, "metadata"):
+                    metadata = values.metadata
+                if metadata is None:
+                    raise GateError("Frequency control requires training event metadata")
+                try:
+                    event = np.asarray(metadata["event_type"], dtype=np.int64)
+                    source = np.asarray(metadata["source_group"], dtype=np.int64)
+                    destination = np.asarray(metadata["destination_group"], dtype=np.int64)
+                except KeyError as error:
+                    raise GateError(f"Frequency control is missing metadata: {error.args[0]}") from error
+                if not len(event) or not (len(event) == len(source) == len(destination)):
+                    raise GateError("Frequency control requires equally sized, non-empty event metadata")
+                if (
+                    np.any(event < 0) or np.any(event >= event_types)
+                    or np.any(source < 0) or np.any(source >= source_groups)
+                    or np.any(destination < 0) or np.any(destination >= destination_groups)
+                ):
+                    raise GateError("Frequency control metadata exceeds the configured event cardinalities")
+                counts = np.zeros((event_types, source_groups, destination_groups), dtype=np.float64)
+                np.add.at(counts, (event, source, destination), 1.0)
+                self.counts.copy_(torch.from_numpy(counts).to(self.counts.dtype))
+                self.total.copy_(torch.tensor(float(len(event)), dtype=self.total.dtype))
+                return self
+
+            def _metadata_tensor(self, metadata, key, dtype, device):
+                if key not in metadata:
+                    raise GateError(f"Frequency control is missing metadata: {key}")
+                value = metadata[key]
+                if not torch.is_tensor(value):
+                    value = torch.from_numpy(np.asarray(value))
+                return value.to(device=device, dtype=dtype)
+
+            def forward(self, values, metadata=None):
+                if metadata is None:
+                    raise GateError("Frequency control requires event metadata at inference")
+                device = values.device
+                event = self._metadata_tensor(metadata, "event_type", torch.int64, device)
+                source = self._metadata_tensor(metadata, "source_group", torch.int64, device)
+                destination = self._metadata_tensor(metadata, "destination_group", torch.int64, device)
+                if event.numel() != values.shape[0] or source.numel() != values.shape[0] or destination.numel() != values.shape[0]:
+                    raise GateError("Frequency metadata batch size does not match the event batch")
+                counts = self.counts[event, source, destination]
+                probability = (counts + self.smoothing) / (self.total + self.smoothing * self.counts.numel())
+                return -torch.log(probability)
+
+        return FrequencyControl()
+    if arm == "pca_control":
+        feature_size = feature_count * sequence_length
+        components = int(model_config.get("pca_components", 4))
+        if components > feature_size:
+            raise GateError("pca_components cannot exceed the flattened feature count")
+
+        class PCAControl(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.register_buffer("mean", torch.zeros(feature_size))
+                self.register_buffer("components", torch.zeros(components, feature_size))
+
+            def fit(self, values):
+                array = np.asarray(values, dtype=np.float64).reshape(-1, feature_size)
+                if not len(array):
+                    raise GateError("PCA control requires non-empty training values")
+                mean = array.mean(axis=0)
+                _, _, vectors = np.linalg.svd(array - mean, full_matrices=False)
+                if len(vectors) < components:
+                    raise GateError("PCA control requires at least pca_components training rows")
+                self.mean.copy_(torch.from_numpy(mean).to(self.mean.dtype))
+                self.components.copy_(torch.from_numpy(vectors[:components]).to(self.components.dtype))
+                return self
+
+            def forward(self, values):
+                flat = values.reshape(values.shape[0], feature_size)
+                centered = flat - self.mean
+                reconstructed = (centered @ self.components.transpose(0, 1)) @ self.components + self.mean
+                return (flat - reconstructed).square().mean(dim=1)
+
+        return PCAControl()
+    if arm == "dependency_control":
+        feature_size = feature_count * sequence_length
+        threshold = float(model_config.get("dependency_threshold", 0.5))
+
+        class DependencyControl(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.register_buffer("median", torch.zeros(feature_size))
+                self.register_buffer("iqr", torch.ones(feature_size))
+                self.register_buffer("correlation", torch.eye(feature_size))
+                self.register_buffer("threshold", torch.tensor(threshold))
+
+            def fit(self, values):
+                array = np.asarray(values, dtype=np.float64).reshape(-1, feature_size)
+                if not len(array):
+                    raise GateError("Dependency control requires non-empty training values")
+                median = np.median(array, axis=0)
+                q1 = np.percentile(array, 25, axis=0)
+                q3 = np.percentile(array, 75, axis=0)
+                iqr = np.maximum(q3 - q1, 1e-6)
+                scaled = (array - median) / iqr
+                correlation = np.corrcoef(scaled, rowvar=False)
+                correlation = np.nan_to_num(correlation, nan=0.0, posinf=0.0, neginf=0.0)
+                np.fill_diagonal(correlation, 1.0)
+                self.median.copy_(torch.from_numpy(median).to(self.median.dtype))
+                self.iqr.copy_(torch.from_numpy(iqr).to(self.iqr.dtype))
+                self.correlation.copy_(torch.from_numpy(correlation).to(self.correlation.dtype))
+                return self
+
+            def forward(self, values):
+                flat = values.reshape(values.shape[0], feature_size)
+                scaled = (flat - self.median) / self.iqr
+                pair_mask = torch.triu(torch.ones_like(self.correlation, dtype=torch.bool), diagonal=1)
+                pair_mask = pair_mask & (self.correlation.abs() >= self.threshold)
+                pairs = torch.nonzero(pair_mask, as_tuple=False).detach().cpu().tolist()
+                if not pairs:
+                    return torch.zeros(values.shape[0], dtype=values.dtype, device=values.device)
+                residuals = []
+                for left, right in pairs:
+                    residual = scaled[:, right] - self.correlation[left, right] * scaled[:, left]
+                    residuals.append(residual.square())
+                return torch.stack(residuals, dim=1).mean(dim=1)
+
+        return DependencyControl()
     if base_arm == "supervised_mlp":
         class SupervisedMLP(nn.Module):
             def __init__(self):

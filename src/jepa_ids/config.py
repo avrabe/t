@@ -3,7 +3,7 @@ import json
 import math
 from pathlib import Path
 
-from .arms import SUPPORTED_BASE_ARMS, base_arm_name, control_kind
+from .arms import EVENT_UNIT_ARMS, SUPPORTED_BASE_ARMS, base_arm_name, control_kind
 from .errors import GateError
 
 
@@ -13,6 +13,7 @@ DEFAULT_CONFIG = {
     "device": "auto",
     "data": {
         "kind": "synthetic",
+        "unit": "window",
         "features": 8,
         "sequence_length": 4,
         "train_sequences": None,
@@ -26,6 +27,12 @@ DEFAULT_CONFIG = {
         "max_rows_per_source_label": 32,
         "max_sequences_per_split": None,
         "capture_groups": 1,
+        "event": {
+            "event_types": 4,
+            "source_groups": 6,
+            "destination_groups": 4,
+            "campaign_size": 8,
+        },
     },
     "model": {
         "hidden_dim": 16,
@@ -37,6 +44,9 @@ DEFAULT_CONFIG = {
         "batch_size": 16,
         "plateau_patience": None,
         "plateau_min_delta": 0.0,
+        "pca_components": 4,
+        "dependency_threshold": 0.5,
+        "frequency_smoothing": 1.0,
     },
     "evaluation": {
         "target_fpr": 0.05,
@@ -101,6 +111,16 @@ def validate_config(config):
     data = config.get("data", {})
     if data.get("kind") not in {"synthetic", "reference"}:
         raise GateError("data.kind must be synthetic or reference")
+    unit = data.get("unit", "window")
+    if unit not in {"window", "event"}:
+        raise GateError("data.unit must be window or event")
+    if unit == "event":
+        if data["kind"] != "synthetic":
+            raise GateError("event-unit loading currently requires an approved synthetic event fixture")
+        if any(base_arm_name(arm) not in EVENT_UNIT_ARMS for arm in arms):
+            raise GateError("event-unit configs support only event-compatible control arms")
+    if any(base_arm_name(arm) in {"frequency_control", "pca_control", "dependency_control"} for arm in arms) and unit != "event":
+        raise GateError("frequency, PCA, and dependency controls require data.unit: event")
     for key in ("features", "sequence_length", "max_rows_per_source_label"):
         value = data.get(key)
         if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
@@ -121,14 +141,25 @@ def validate_config(config):
         raise GateError("data.quality_gate must be smoke or research")
     if data["features"] < 3:
         raise GateError("data.features must be at least 3 for the synthetic smoke signal")
-    if data["sequence_length"] < 2:
-        raise GateError("data.sequence_length must be at least 2")
+    if unit == "window" and data["sequence_length"] < 2:
+        raise GateError("data.sequence_length must be at least 2 for window data")
+    if unit == "event" and data["sequence_length"] != 1:
+        raise GateError("data.sequence_length must be 1 for single-event data")
+    event_config = data.get("event", {})
+    for key in ("event_types", "source_groups", "destination_groups", "campaign_size"):
+        value = event_config.get(key)
+        if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+            raise GateError(f"data.event.{key} must be a positive integer")
+    if event_config["campaign_size"] < 2:
+        raise GateError("data.event.campaign_size must be at least 2")
     max_sequences = data.get("max_sequences_per_split")
     if max_sequences is not None and (not isinstance(max_sequences, int) or isinstance(max_sequences, bool) or max_sequences <= 0):
         raise GateError("data.max_sequences_per_split must be null or a positive integer")
     capture_groups = data.get("capture_groups", 1)
     if not isinstance(capture_groups, int) or isinstance(capture_groups, bool) or capture_groups <= 0:
         raise GateError("data.capture_groups must be a positive integer")
+    if unit == "event" and capture_groups > event_config["source_groups"]:
+        raise GateError("data.capture_groups cannot exceed data.event.source_groups for event data")
     if capture_groups > 1:
         if data["kind"] != "synthetic":
             raise GateError("data.capture_groups greater than 1 is supported only for synthetic fixtures")
@@ -165,6 +196,17 @@ def validate_config(config):
     plateau_min_delta = model.get("plateau_min_delta", 0.0)
     if not isinstance(plateau_min_delta, (int, float)) or isinstance(plateau_min_delta, bool) or not math.isfinite(plateau_min_delta) or plateau_min_delta < 0:
         raise GateError("model.plateau_min_delta must be finite and non-negative")
+    pca_components = model.get("pca_components", 4)
+    if not isinstance(pca_components, int) or isinstance(pca_components, bool) or pca_components <= 0:
+        raise GateError("model.pca_components must be a positive integer")
+    if pca_components > data["features"] * data["sequence_length"]:
+        raise GateError("model.pca_components cannot exceed the flattened feature count")
+    dependency_threshold = model.get("dependency_threshold", 0.5)
+    if not isinstance(dependency_threshold, (int, float)) or isinstance(dependency_threshold, bool) or not math.isfinite(dependency_threshold) or not 0 <= dependency_threshold <= 1:
+        raise GateError("model.dependency_threshold must be finite and between 0 and 1")
+    frequency_smoothing = model.get("frequency_smoothing", 1.0)
+    if not isinstance(frequency_smoothing, (int, float)) or isinstance(frequency_smoothing, bool) or not math.isfinite(frequency_smoothing) or frequency_smoothing <= 0:
+        raise GateError("model.frequency_smoothing must be finite and positive")
     if "temporal_value_only" in arms and model["latent_dim"] > data["features"]:
         raise GateError("temporal_value_only requires model.latent_dim <= data.features")
     evaluation = config.get("evaluation", {})

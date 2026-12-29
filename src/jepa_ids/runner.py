@@ -14,6 +14,7 @@ from .config import canonical_json, config_digest, sha256_bytes, sha256_file, va
 from .controls import class_weight_report, oversample_minority, representation_diagnostics, rolling_capture_folds
 from .data import SplitData, load_dataset, preprocessing_json, split_manifest
 from .errors import GateError
+from .event import EVENT_METADATA_FIELDS, event_detection_metrics
 from .hardware import resolve_device
 from .metrics import aggregate_seed_metrics, classification_metrics, family_classification_metrics, select_validation_threshold
 from .models import build_model, parameter_count, state_dict_json, trainable_parameter_count
@@ -234,11 +235,22 @@ def _predict(model, split, device, batch_size=256):
     model.to(device)
     model.eval()
     values = torch.from_numpy(split.x).to(device)
+    requires_metadata = bool(getattr(model, "requires_event_metadata", False))
+    if requires_metadata and split.metadata is None:
+        raise GateError("This control requires event metadata for every prediction split")
     scores = []
     started = time.perf_counter()
     with torch.no_grad():
         for start in range(0, len(values), batch_size):
-            logits = model(values[start:start + batch_size])
+            batch_values = values[start:start + batch_size]
+            if requires_metadata:
+                batch_metadata = {
+                    key: torch.from_numpy(np.asarray(split.metadata[key])[start:start + batch_size]).to(device)
+                    for key in sorted(EVENT_METADATA_FIELDS)
+                }
+                logits = model(batch_values, batch_metadata)
+            else:
+                logits = model(batch_values)
             scores.extend(torch.sigmoid(logits).detach().cpu().numpy().tolist())
     if device.type == "cuda":
         torch.cuda.synchronize()
@@ -246,11 +258,19 @@ def _predict(model, split, device, batch_size=256):
         torch.mps.synchronize()
     elapsed = time.perf_counter() - started
     scores_array = np.asarray(scores, dtype=np.float64)
-    return scores_array, {
+    timing = {
         "latency_ms_per_sequence": float(elapsed * 1000 / max(1, len(scores))),
         "throughput_sequences_per_second": float(len(scores) / max(elapsed, 1e-12)),
         "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
     }
+    if split.metadata is not None:
+        timing.update({
+            "scoring_unit": "event",
+            "latency_ms_per_event": timing["latency_ms_per_sequence"],
+            "throughput_events_per_second": timing["throughput_sequences_per_second"],
+            "measurement": "single local offline event-scoring pass; includes device transfer and synchronization; not streaming or alert-delivery latency",
+        })
+    return scores_array, timing
 
 
 def _representation_report(model, split, device, objective, batch_size=256):
@@ -297,6 +317,12 @@ def _objective_for(arm):
     base_arm = base_arm_name(arm)
     if arm == "quantile_control":
         return "training-only median/IQR robust-z quantile control"
+    if arm == "frequency_control":
+        return "training-only smoothed negative-log event-triple frequency shortcut audit"
+    if arm == "pca_control":
+        return "training-only PCA reconstruction error"
+    if arm == "dependency_control":
+        return "training-only pairwise dependency-residual error"
     if base_arm == "temporal_value_only":
         return "value"
     if base_arm in {"temporal_jepa", "temporal_latent_zero"}:
@@ -330,8 +356,11 @@ def _checkpoint(model, arm, seed, config, dataset, threshold, losses, training_s
 
 def _predictions_rows(arm, seed, split_name, split, scores, threshold):
     predicted = scores >= threshold
-    return [
-        {
+    rows = []
+    for index, (row_id, source, family, label, score, prediction) in enumerate(zip(
+        split.row_ids, split.sources, split.families, split.y, scores, predicted
+    )):
+        row = {
             "arm": arm,
             "seed": seed,
             "split": split_name,
@@ -343,15 +372,20 @@ def _predictions_rows(arm, seed, split_name, split, scores, threshold):
             "predicted": bool(prediction),
             "threshold": float(threshold),
         }
-        for row_id, source, family, label, score, prediction in zip(
-            split.row_ids, split.sources, split.families, split.y, scores, predicted
-        )
-    ]
+        if split.metadata is not None:
+            for key in sorted(EVENT_METADATA_FIELDS):
+                value = np.asarray(split.metadata[key])[index]
+                row[key] = value.item() if isinstance(value, np.generic) else value
+        rows.append(row)
+    return rows
 
 
 def _write_predictions(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = ["arm", "seed", "split", "row_id", "source", "family", "label", "score", "predicted", "threshold"]
+    event_fields = sorted(EVENT_METADATA_FIELDS)
+    if any(any(key in row for key in event_fields) for row in rows):
+        fieldnames.extend(event_fields)
     with path.open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
@@ -359,12 +393,14 @@ def _write_predictions(path, rows):
 
 
 def _comparison_markdown(metrics):
+    event_run = "event_evaluation" in metrics
+    unit = "event" if event_run else "sequence"
     lines = [
         "# Smoke comparison",
         "",
         "Software smoke evidence only. This is not a frozen experiment, a state-of-the-art claim, or an operational IDS verdict.",
         "",
-        "| Arm | Seed | Test PR-AUC | Test recall | Test FPR | Latency ms/sequence | Throughput sequences/s |",
+        f"| Arm | Seed | Test PR-AUC | Test recall | Test FPR | Latency ms/{unit} | Throughput {unit}s/s |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for record in metrics["records"]:
@@ -374,9 +410,13 @@ def _comparison_markdown(metrics):
             f"{test['recall']:.6f} | {test['false_positive_rate']:.6f} | "
             f"{test['latency_ms_per_sequence']:.6f} | {test['throughput_sequences_per_second']:.6f} |"
         )
+    lines.append("")
+    lines.append("Thresholds were selected only on each record's configured training, validation, or calibration split.")
+    if event_run:
+        lines.append("Offline event-to-alert latency and operational false-alerts/day are null. Campaign delays are synthetic timestamp differences, not streaming measurements; grouped fixtures are not campaign-disjoint holdouts.")
+    else:
+        lines.append("False-alerts/day and detection delay are null because the input lacks the required timestamps and observation window.")
     lines.extend([
-        "",
-        "Thresholds were selected only on each record's configured training, validation, or calibration split. False-alerts/day and detection delay are null because the input lacks the required timestamps and observation window.",
         "The temporal arm is a simplified stop-gradient latent-prediction prototype. Named paired controls are matched only as documented; other arms are not capacity- or compute-matched scientific ablations.",
         "",
     ])
@@ -385,6 +425,14 @@ def _comparison_markdown(metrics):
 
 def _combined_splits(dataset):
     splits = list(dataset.splits.values())
+    metadata = None
+    if any(split.metadata is not None for split in splits):
+        if not all(split.metadata is not None for split in splits):
+            raise GateError("Cannot combine splits with inconsistent event metadata")
+        metadata = {
+            key: np.concatenate([np.asarray(split.metadata[key]) for split in splits])
+            for key in sorted(EVENT_METADATA_FIELDS)
+        }
     return SplitData(
         "all",
         np.concatenate([split.x for split in splits]),
@@ -392,6 +440,7 @@ def _combined_splits(dataset):
         np.concatenate([split.families for split in splits]),
         np.concatenate([split.sources for split in splits]),
         np.concatenate([split.row_ids for split in splits]),
+        metadata,
     )
 
 
@@ -427,7 +476,13 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             base_arm = base_arm_name(arm)
             kind = control_kind(arm)
             objective = _objective_for(arm)
-            model = build_model(arm, len(dataset.feature_names), config["data"]["sequence_length"], config["model"])
+            model = build_model(
+                arm,
+                len(dataset.feature_names),
+                config["data"]["sequence_length"],
+                config["model"],
+                config["data"].get("event"),
+            )
             train_started = time.perf_counter()
             control_report = None
             if arm == "quantile_control":
@@ -437,6 +492,24 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                     "epochs": [],
                     "plateau": _plateau_state(config, "not_applicable_no_iterative_training"),
                 }
+            elif arm in {"frequency_control", "pca_control", "dependency_control"}:
+                if arm == "frequency_control":
+                    model.fit(dataset.splits["train"].x, dataset.splits["train"].metadata)
+                else:
+                    model.fit(dataset.splits["train"].x)
+                losses = {
+                    "objective": objective,
+                    "epochs": [],
+                    "plateau": _plateau_state(config, "not_applicable_no_iterative_training"),
+                }
+                control_report = {
+                    "fit_split": "train",
+                    "method": objective,
+                    "trainable_parameters": 0,
+                }
+                if arm == "frequency_control":
+                    control_report["role"] = "shortcut audit only; not an inductive candidate"
+                    control_report["training_events"] = int(model.total.item())
             elif base_arm in {"supervised_mlp", "supervised_linear", "supervised_temporal"}:
                 losses, control_report = _train_baseline(model, dataset.splits["train"], config, seed, device, kind)
             elif base_arm == "random_temporal":
@@ -498,6 +571,16 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             for name in saved_splits:
                 prediction_name = "training" if name == "train" else name
                 prediction_rows.extend(_predictions_rows(arm, seed, prediction_name, dataset.splits[name], prediction_cache[name], threshold))
+            event_metrics = {}
+            if dataset.splits["test"].metadata is not None:
+                for name in saved_splits:
+                    prediction_name = "training" if name == "train" else name
+                    split = dataset.splits[name]
+                    event_metrics[prediction_name] = event_detection_metrics(
+                        split.y,
+                        prediction_cache[name] >= threshold,
+                        split.metadata,
+                    )
             representations = _representation_report(
                 model, dataset.splits["validation"], device,
                 "value" if base_arm == "temporal_value_only" else "latent",
@@ -545,6 +628,8 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                     "bytes": checkpoint_path.stat().st_size,
                 },
             }
+            if event_metrics:
+                record["event_metrics"] = event_metrics
             if "calibration" in prediction_cache:
                 calibration_metrics = classification_metrics(
                     dataset.splits["calibration"].y, prediction_cache["calibration"], threshold
@@ -590,6 +675,22 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             "One small local run does not establish detection effectiveness, drift robustness, or deployment readiness.",
         ],
     }
+    if config["data"].get("unit") == "event":
+        metrics["event_evaluation"] = {
+            "detection_unit": "event",
+            "arrival_unit": "event",
+            "label_levels": ["event anomaly", "single-event attack classification", "contextual event/entity risk", "campaign detection"],
+            "implemented_levels": ["event anomaly", "campaign detection"],
+            "caution": "Synthetic offline event scoring does not establish streaming detection, single-event attack-family classification, contextual risk, or operational latency.",
+        }
+        metrics["unavailable_operational_metrics"] = {
+            "false_alerts_per_day": "The synthetic event fixture has no verified operational observation window or deployment alert stream.",
+            "event_to_alert_latency_seconds": "Offline batch scoring does not measure streaming inference or alert-delivery latency.",
+        }
+        metrics["limitations"].extend([
+            "Event timestamps and campaign labels are synthetic fixture metadata, not verified operational telemetry.",
+            "Campaign detection is evaluated separately from per-event classification and is not evidence of streaming detection.",
+        ])
     hardware["mps_tested"] = device.type == "mps"
     metrics["hardware"] = hardware
     metrics["resource_usage"] = {

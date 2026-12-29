@@ -275,9 +275,10 @@ artifacts:
   - id: REQ-022
     type: requirement
     title: Run trivial and resampling controls on grouped synthetic fixtures
-    status: draft
+    status: verified
     description: >
       The synthetic P0 package shall include a training-only quantile control, a threshold-only control, class-weight and random-oversampling controls, and grouped repeated-split fixtures. These controls shall expose trivial gains and split sensitivity without using real data or presenting synthetic results as IDS evidence.
+    release: v0.2.0-event-p1
     tags: [evaluation, controls, quantile, resampling, grouped-splits]
     fields:
       priority: must
@@ -288,12 +289,27 @@ artifacts:
   - id: REQ-023
     type: requirement
     title: Diagnose collapse and compare matched representation objectives
-    status: draft
+    status: verified
     description: >
       The synthetic P0 package shall record validation-only target and predictor effective rank, cosine, and variance diagnostics, plus matched value-only, latent-weight-zero, random/frozen-encoder, and latent-prediction arms with per-arm plateau records. Existing temporal-JEPA checkpoint keys shall remain loadable.
+    release: v0.2.0-event-p1
     tags: [jepa, collapse, diagnostics, matched-controls, checkpoints]
     fields:
       priority: must
       category: functional
       verification-criteria: >
         tests inspect constant and non-constant diagnostics, matched parameter counts, skipped latent pretraining, value objectives, plateau metadata, validation-only reports, and checkpoint state loading; no research verdict is inferred.
+
+  - id: REQ-024
+    type: requirement
+    title: Separate event, contextual, and campaign detection evidence
+    status: verified
+    description: >
+      The Event-P1 package shall evaluate synthetic single events with explicit arrival and campaign metadata, simple training-only controls, and separate event-versus-campaign metrics. Offline event scores shall not be represented as streaming detection, single-event attack-family classification, contextual risk, or operational latency evidence.
+    release: v0.2.0-event-p1
+    tags: [event-detection, campaign-evaluation, controls, streaming-caution]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        focused tests prove metadata propagation, training-only frequency/PCA/dependency fitting, checkpoint reloads, known-answer campaign metrics, null offline latency, evidence recomputation, invalid-config refusal, and preservation of the legacy window data hash.

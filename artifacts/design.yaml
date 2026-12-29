@@ -702,9 +702,10 @@ artifacts:
   - id: DD-005
     type: design-decision
     title: Prioritize evaluation controls before larger JEPA variants
-    status: draft
+    status: implemented
     description: >
       Use the focused 2026-12-29 evidence to order data repair, trivial controls, collapse diagnostics, strong tabular baselines, and only then larger JEPA variants.
+    release: v0.2.0-event-p1
     tags: [evaluation, baselines, collapse, data-protocol]
     fields:
       decision: >
@@ -739,9 +740,10 @@ artifacts:
   - id: FEAT-024
     type: feature
     title: Synthetic trivial, threshold, resampling, and grouped-split controls
-    status: draft
+    status: implemented
     description: >
       A separate P0 configuration adds training-only quantile fitting, an explicit training-threshold control, class weighting, random oversampling, and rolling capture-group fixtures while preserving existing smoke configs and evidence.
+    release: v0.2.0-event-p1
     tags: [evaluation, controls, synthetic, grouped-splits]
     fields:
       phase: phase-2
@@ -755,9 +757,10 @@ artifacts:
   - id: FEAT-025
     type: feature
     title: Validation-only collapse diagnostics and matched objective arms
-    status: draft
+    status: implemented
     description: >
       Temporal value-only, latent-weight-zero, and latent-prediction arms share the existing architecture and state keys, with target/predictor diagnostics and plateau records stored in metrics and checkpoints.
+    release: v0.2.0-event-p1
     tags: [jepa, collapse, matched-controls, diagnostics]
     fields:
       phase: phase-2
@@ -771,9 +774,10 @@ artifacts:
   - id: VER-017
     type: verification
     title: P0 trivial and resampling control regression tests
-    status: draft
+    status: implemented
     description: >
       Exercises training-only quantile and resampling behavior, threshold overrides, grouped folds, exact prediction counts, evidence verification, and checkpoint reloads.
+    release: v0.2.0-event-p1
     tags: [verification, controls, grouped-splits]
     fields:
       method: automated-test
@@ -786,9 +790,10 @@ artifacts:
   - id: VER-018
     type: verification
     title: P0 collapse diagnostic and matched-arm regression tests
-    status: draft
+    status: implemented
     description: >
       Checks constant/random diagnostics, matched temporal parameter counts, value and latent-zero objectives, plateau records, validation-only reports, and compatible checkpoint states.
+    release: v0.2.0-event-p1
     tags: [verification, collapse, matched-controls]
     fields:
       method: automated-test
@@ -797,3 +802,55 @@ artifacts:
     links:
       - type: verifies
         target: REQ-023
+
+  - id: DD-006
+    type: design-decision
+    title: Separate detection unit from arrival unit and label semantics
+    status: implemented
+    description: >
+      Evaluate event anomaly, single-event attack classification, contextual entity risk, and campaign detection as distinct claims; offline event scoring is not streaming proof.
+    release: v0.2.0-event-p1
+    tags: [event-detection, evaluation, campaign, streaming-caution]
+    fields:
+      decision: >
+        Add explicit event metadata and campaign-level metrics before causal dense-event JEPA, while keeping operational latency null for offline batches.
+      rationale: >
+        PIDSBench, GIDS-Eval, and contextual NIDS evidence show that lookup shortcuts, buffering, preprocessing, and label granularity can dominate apparent detector gains.
+      alternatives: >
+        Treating window classification as single-event detection, inferring streaming latency from batch scoring, or using one aggregate accuracy for every label level.
+    links:
+      - type: satisfies
+        target: REQ-024
+
+  - id: FEAT-026
+    type: feature
+    title: Synthetic Event-P1 frequency, PCA, and dependency controls
+    status: implemented
+    description: >
+      A single-event synthetic package adds hashed event metadata, training-only frequency shortcut, PCA reconstruction, and dependency-residual controls with event/campaign metrics and no new dependencies.
+    release: v0.2.0-event-p1
+    tags: [event-detection, controls, synthetic, pca, dependency]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given the Event-P1 config, when all six compatible arms run, then event metadata, predictions, checkpoints, and separate campaign metrics are emitted.
+        - Given saved event predictions, when evidence is verified, then campaign metrics are recomputed and offline event-to-alert latency remains null with a reason.
+    links:
+      - type: satisfies
+        target: REQ-024
+
+  - id: VER-019
+    type: verification
+    title: Event-P1 metadata, controls, and campaign-metric regression tests
+    status: implemented
+    description: >
+      Exercises frequency shortcut behavior, training-only PCA/dependency fitting, metadata subsetting and oversampling, invalid configs, known-answer campaign metrics, checkpoint reloads, legacy hashes, and event-evidence tamper detection.
+    release: v0.2.0-event-p1
+    tags: [verification, event-detection, controls, campaign]
+    fields:
+      method: automated-test
+      test-name: test_event_metadata_propagation_and_legacy_hash and test_frequency_shortcut_is_training_only_and_reloadable and test_pca_and_dependency_controls_fit_training_only and test_invalid_event_configs_fail_closed and test_known_answer_campaign_metrics_are_not_streaming_latency and test_event_end_to_end_checkpoint_and_evidence_tamper_detection
+      test-location: tests/test_event_controls.py
+    links:
+      - type: verifies
+        target: REQ-024

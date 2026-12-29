@@ -7,6 +7,18 @@ SUPPORTED_BASE_ARMS = {
     "temporal_value_only",
     "temporal_latent_zero",
     "quantile_control",
+    "frequency_control",
+    "pca_control",
+    "dependency_control",
+}
+
+EVENT_UNIT_ARMS = {
+    "supervised_linear",
+    "supervised_mlp",
+    "quantile_control",
+    "frequency_control",
+    "pca_control",
+    "dependency_control",
 }
 
 CONTROL_SUFFIXES = {

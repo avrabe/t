@@ -2,9 +2,12 @@ import csv
 import json
 from pathlib import Path
 
+import numpy as np
+
 from .arms import base_arm_name, control_kind
 from .config import canonical_json, config_digest, sha256_bytes, sha256_file
 from .errors import GateError
+from .event import EVENT_METADATA_FIELDS, event_detection_metrics
 from .metrics import classification_metrics, family_classification_metrics, select_validation_threshold
 
 
@@ -104,6 +107,49 @@ def _verify_checkpoint(record, root, arm, seed, selection_split, threshold, erro
             errors.append(f"representation diagnostics are not validation-only for {arm} seed {seed}")
 
 
+def _event_metadata_from_rows(rows, label, errors):
+    metadata = {}
+    float_fields = {"arrival_timestamp", "attack_start_timestamp"}
+    for key in sorted(EVENT_METADATA_FIELDS):
+        if not rows or key not in rows[0]:
+            errors.append(f"missing event metadata {key} for {label}")
+            continue
+        try:
+            values = [float(row[key]) if key in float_fields else int(row[key]) for row in rows]
+        except (TypeError, ValueError) as error:
+            errors.append(f"invalid event metadata {key} for {label}: {error}")
+            continue
+        metadata[key] = np.asarray(values, dtype=np.float64 if key in float_fields else np.int64)
+    return metadata if len(metadata) == len(EVENT_METADATA_FIELDS) else None
+
+
+def _compare_event_value(actual, expected, label, errors):
+    if isinstance(expected, dict):
+        if not isinstance(actual, dict) or set(actual) != set(expected):
+            errors.append(f"{label} keys differ")
+            return
+        for key in expected:
+            _compare_event_value(actual[key], expected[key], f"{label}.{key}", errors)
+        return
+    if isinstance(expected, list):
+        if not isinstance(actual, list) or len(actual) != len(expected):
+            errors.append(f"{label} list differs")
+            return
+        for index, (left, right) in enumerate(zip(actual, expected)):
+            _compare_event_value(left, right, f"{label}[{index}]", errors)
+        return
+    if expected is None or isinstance(expected, (str, bool)):
+        if actual != expected:
+            errors.append(f"{label} differs")
+        return
+    if isinstance(expected, (int, float)):
+        if actual is None or isinstance(actual, bool) or not np.isfinite(float(actual)) or abs(float(actual) - float(expected)) > 1e-9:
+            errors.append(f"{label} differs")
+        return
+    if actual != expected:
+        errors.append(f"{label} differs")
+
+
 def verify_run(run_dir):
     root = Path(run_dir).resolve()
     manifest = _read_json(root / "run-manifest.json")
@@ -154,6 +200,14 @@ def verify_run(run_dir):
         errors.append("data audit hash does not match manifest")
     if audit.get("split_manifest_sha256") != manifest["split_manifest_sha256"]:
         errors.append("data audit split hash does not match manifest")
+    event_unit = config.get("data", {}).get("unit") == "event"
+    if event_unit:
+        event_splits = audit.get("event_splits", {})
+        for name in split_counts:
+            if "event_metadata" not in splits.get(name, {}):
+                errors.append(f"split manifest lacks event metadata for {name}")
+            if name not in event_splits:
+                errors.append(f"data audit lacks event schema for {name}")
     construction = audit.get("window_construction", {})
     if audit.get("kind") == "reference":
         for name, count in split_counts.items():
@@ -187,10 +241,14 @@ def verify_run(run_dir):
                 errors.append("grouped-fold count does not match config")
             for fold in grouped.get("folds", []):
                 if fold.get("group_overlap") != 0 or fold.get("row_id_overlap") != 0:
-                    errors.append(f"grouped fold {fold.get('origin')} contains overlap")
+                    errors.append(f"grouped fold {fold.get('origin')} contains capture-group or row overlap")
+                if event_unit and not isinstance(fold.get("campaign_overlap"), int):
+                    errors.append(f"event grouped fold {fold.get('origin')} lacks campaign-overlap accounting")
                 partitions = fold.get("partitions", {})
                 if set(partitions) != {"train", "validation", "calibration", "holdout"}:
                     errors.append(f"grouped fold {fold.get('origin')} has incomplete partitions")
+        if event_unit and "event_campaign_caution" not in grouped:
+            errors.append("event grouped folds lack the campaign-disjointness caution")
     if manifest["software"] != metrics.get("software") or manifest["resource_usage"] != metrics.get("resource_usage"):
         errors.append("manifest software or resource usage does not match metrics")
     if not metrics.get("records"):
@@ -268,6 +326,27 @@ def verify_run(run_dir):
                 _compare_classification(selection_actual, selection_metrics, f"threshold-selection metric for {arm} seed {seed}", errors)
         for split in ("training", "validation", "calibration", "test"):
             _verify_family_metrics(record, prediction_rows, arm, seed, split, threshold, errors)
+        if event_unit and not record.get("event_metrics"):
+            errors.append(f"missing event metrics for {arm} seed {seed}")
+        if event_unit:
+            for required_split in ("validation", "test"):
+                if required_split not in record.get("event_metrics", {}):
+                    errors.append(f"missing {required_split} event metrics for {arm} seed {seed}")
+        for split, expected in record.get("event_metrics", {}).items():
+            event_rows = rows_for(split)
+            if not event_rows:
+                errors.append(f"missing {split} predictions for event metrics for {arm} seed {seed}")
+                continue
+            metadata = _event_metadata_from_rows(event_rows, f"{arm} seed {seed} {split}", errors)
+            if metadata is None:
+                continue
+            event_labels, event_scores = values(event_rows)
+            actual = event_detection_metrics(
+                event_labels,
+                np.asarray(event_scores, dtype=np.float64) >= threshold,
+                metadata,
+            )
+            _compare_event_value(actual, expected, f"event metric {split} for {arm} seed {seed}", errors)
         _verify_checkpoint(record, root, arm, seed, selection_split, threshold, errors)
         recomputed.append({"arm": arm, "seed": record["seed"], "test_rows": len(rows)})
     if errors:

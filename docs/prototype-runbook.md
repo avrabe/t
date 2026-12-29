@@ -9,8 +9,8 @@ It is **not** a full I-JEPA or V-JEPA implementation, a capacity- or compute-mat
 A next agent should read, in order:
 
 1. `README.md`, this runbook, and `docs/improvement-plan.md`.
-2. `configs/smoke.json`, `configs/comparison.json`, `configs/p0-controls.json`, `configs/reference-smoke.json`, and `references/cic-ids2017-smoke.json`.
-3. `REQ-013` through `REQ-023` in `artifacts/requirements.yaml` and their links in `artifacts/design.yaml`.
+2. `configs/smoke.json`, `configs/comparison.json`, `configs/p0-controls.json`, `configs/event-controls.json`, `configs/reference-smoke.json`, and `references/cic-ids2017-smoke.json`.
+3. `REQ-013` through `REQ-024` in `artifacts/requirements.yaml` and their links in `artifacts/design.yaml`.
 4. `docs/experiment-plan.md` before proposing any real research experiment.
 
 Work locally. Do not start a public service, tunnel, broad listener, live-network response, managed training job, or paid API workload. Do not begin an autonomous or timed work loop.
@@ -31,6 +31,7 @@ bash scripts/check.sh
 bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
 bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
+bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
 ```
 
 `boot.sh` creates an isolated virtual environment, installs NumPy and PyTorch, and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
@@ -64,6 +65,16 @@ bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
 `configs/p0-controls.json` uses three seeds and nine arms: linear, linear with a training-selected threshold, class-weighted linear, random-oversampled linear, a zero-trainable-parameter median/IQR quantile control, random frozen temporal, latent-weight-zero temporal, value-only temporal, and latent-prediction temporal. The value objective reconstructs the mean of the first `latent_dim` raw features over time through the existing predictor; the latent-weight-zero arm skips pretext fitting and trains only the detector. These arms share temporal state-dict keys, and the legacy checkpoint reload is tested.
 
 The config writes `grouped-folds.json` with three rolling synthetic capture-group fixtures. Every fold checks train/validation/calibration/holdout group and row-ID overlap. The final fixture holdout repeats across development origins, so this file is a software fixture and **not** a sealed confirmatory holdout. Target/predictor effective rank, standard rank, pairwise and paired cosine, variance, and singular-value energy are computed on validation only. Plateau metadata records best epoch/loss, patience, min-delta, completed epochs, and early-stop status. None of these diagnostics alone establishes representation quality or JEPA superiority.
+
+Run the synthetic-only Event-P1 package with:
+
+```bash
+bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
+```
+
+`configs/event-controls.json` uses seeds 42/43/44, 96/32/32/32 train/validation/calibration/test single events, six capture groups, three grouped software fixtures, and `sequence_length: 1`. Its six arms are supervised linear, supervised MLP, quantile, frequency, PCA, and dependency controls. Frequency uses only training event triples and is a shortcut audit, not an inductive candidate. PCA and dependency statistics are also fit on training rows only and have zero trainable parameters. Temporal JEPA/value/random arms are excluded because they require window data.
+
+Event runs add arrival timestamp, event type, source/destination group, campaign ID/label, and attack-start fields to split manifests and prediction CSVs. `metrics.json` separates per-event classification from campaign detection, including campaign detection rate, synthetic delay differences, false positives before the first true positive, and undetected campaign IDs. `event_to_alert_latency_seconds` is null because offline batch scoring is not streaming or alert-delivery latency. The fixtures are not real telemetry or sealed confirmatory holdouts. See [the event-level research memo](research-event-level-2026-12-29.md) and draft EXP-005 for the next causal dense-event hypothesis.
 
 MPS selection support is present, but MPS execution is **untested** in the original Linux CPU-only environment. `mps_tested` becomes true only in the hardware record of a run that actually completes on MPS; do not infer Apple Silicon correctness from CPU tests. [Issue #2](https://github.com/avrabe/t/issues/2) now reports a Mac mini M4 CPU run `0ea6b16e7b5e1b42` and MPS run `bc5318322f42c709` at older base `792478153c574504938a3ad38b1e4586967876e0`, with `mps_tested: true` and discrete-metric parity. It does not validate the current P0 HEAD or close the multi-machine/multi-seed gate.
 
@@ -124,7 +135,7 @@ The equivalent CLI is `python -m jepa_ids audit-reference --manifest references/
 
 ### Synthetic default
 
-`configs/smoke.json` uses seed 42, eight features, sequence length four, and 96/32/32 train/validation/test sequences. `configs/comparison.json` adds 32 calibration sequences and five local arms. `configs/p0-controls.json` uses 96/32/32/32 train/validation/calibration/test sequences, six synthetic capture groups, three grouped development fixtures, and seeds 42/43/44. Data generation is deterministic. These exercise software only; they are not IDS evidence.
+`configs/smoke.json` uses seed 42, eight features, sequence length four, and 96/32/32 train/validation/test sequences. `configs/comparison.json` adds 32 calibration sequences and five local arms. `configs/p0-controls.json` uses 96/32/32/32 train/validation/calibration/test sequences, six synthetic capture groups, three grouped development fixtures, and seeds 42/43/44. `configs/event-controls.json` uses the same split sizes and seeds with single events, explicit event/campaign metadata, and six event-compatible controls. Data generation is deterministic. These exercise software only; they are not IDS evidence.
 
 ### Reference smoke
 
@@ -146,7 +157,7 @@ Thresholds maximize recall subject to `target_fpr` and `min_validation_recall` o
 
 Metrics include overall and per-family confusion matrices, accuracy, precision, recall, FPR, F1, PR-AUC as average precision, ROC-AUC, Brier score, expected calibration error, false positives per 10,000 benign flows, Wilson intervals, inference latency, and throughput. Operational rates use the saved evaluation prior and are not forecasts. Wilson intervals assume row independence; overlapping windows and grouped captures require group-aware intervals. Timings are single local passes, not production benchmarks. One-seed normal confidence intervals are null with a reason.
 
-`false_alerts_per_day` and `detection_delay_seconds` remain `null` with reasons because the data lacks the necessary timestamps and observation window. Do not invent them. Cloud cost is `null` with a local-only reason; training seconds, total and trainable parameter counts, device, and software versions are recorded.
+For window runs, `false_alerts_per_day` and `detection_delay_seconds` remain `null` with reasons because the data lacks the necessary timestamps and observation window. Event runs additionally report synthetic campaign-delay differences but keep `event_to_alert_latency_seconds` null: offline scoring cannot measure streaming inference or alert delivery. Do not invent operational values. Cloud cost is `null` with a local-only reason; training seconds, total and trainable parameter counts, device, and software versions are recorded.
 
 ## CLI and evidence layout
 
@@ -176,7 +187,7 @@ comparison.md
 run-manifest.json
 ```
 
-The manifest hashes every other run file. It also records the code commit/dirty state, effective config, data and split hashes, seeds, split counts, hardware, software, resource usage, approval note, and claim level. `evaluate` checks safe relative paths, hashes and byte counts, saved config/split consistency, data-quality and window-context counts, checkpoint hashes and per-arm threshold splits, grouped-fold overlap records when configured, checkpoint/control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. It remains compatible with the original evidence format and does not independently retrain the model.
+The manifest hashes every other run file. It also records the code commit/dirty state, effective config, data and split hashes, seeds, split counts, hardware, software, resource usage, approval note, and claim level. `evaluate` checks safe relative paths, hashes and byte counts, saved config/split consistency, data-quality and window-context counts, checkpoint hashes and per-arm threshold splits, grouped-fold overlap records when configured, checkpoint/control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. For event runs it also checks event-schema hashes and recomputes campaign metrics from saved event metadata and scores. It remains compatible with the original evidence format and does not independently retrain the model.
 
 To compare separate synthetic and reference runs without treating them as scientifically comparable:
 
@@ -193,8 +204,21 @@ Committed measured runs (summarized in `evidence/README.md`) can be verified wit
 "$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
 "$PY" -m jepa_ids evaluate --run-dir evidence/reference-smoke
 "$PY" -m jepa_ids evaluate --run-dir evidence/p0-controls
-"$PY" -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls --output "${TMPDIR:-/tmp}/jepa-ids-evidence-comparison.md"
+"$PY" -m jepa_ids evaluate --run-dir evidence/event-controls
+"$PY" -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls --output "${TMPDIR:-/tmp}/jepa-ids-evidence-comparison.md"
 ```
+
+## Rivet release planning, not publication
+
+The scope `v0.2.0-event-p1` is a planning label for the Event-P1 artifacts and already verified P0 work. It is **not** a Git tag, package release, or approval to cut a release. Inspect it with:
+
+```bash
+"$RIVET" release list
+"$RIVET" release status v0.2.0-event-p1
+"$RIVET" release notes v0.2.0-event-p1
+```
+
+`release status` is expected to exit nonzero while draft EXP-005, the Mac handoff, and other open gates remain in scope. `release notes` generates the note but also exits nonzero while artifacts are withheld. Capture both results explicitly in automation; do not hide them with `|| true`. Only evidence-backed artifacts are marked implemented/verified. No `rivet release` subcommand used here publishes a tag or release.
 
 ## Approval-only external work
 

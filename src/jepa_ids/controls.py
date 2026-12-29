@@ -3,7 +3,7 @@ import math
 import numpy as np
 
 from .config import canonical_json, sha256_bytes
-from .data import SplitData
+from .data import SplitData, metadata_subset
 from .errors import GateError
 
 
@@ -41,6 +41,7 @@ def oversample_minority(split, seed):
         split.families[indices],
         split.sources[indices],
         split.row_ids[indices],
+        metadata_subset(split.metadata, indices),
     )
     report = {
         "fit_split": "train",
@@ -64,6 +65,7 @@ def _subset(split, indices):
         split.families[indices],
         split.sources[indices],
         split.row_ids[indices],
+        metadata_subset(split.metadata, indices),
     )
 
 
@@ -99,6 +101,7 @@ def rolling_capture_folds(split, fold_count):
                 raise GateError(f"Rolling fold {origin} has an empty {name} partition")
             partitions[name] = _subset(split, indices)
         names = list(partitions)
+        campaign_overlap = 0
         for left_index, left in enumerate(names):
             for right in names[left_index + 1:]:
                 left_groups = set(str(value) for value in partitions[left].sources)
@@ -107,12 +110,17 @@ def rolling_capture_folds(split, fold_count):
                 right_rows = set(int(value) for value in partitions[right].row_ids)
                 if left_groups & right_groups or left_rows & right_rows:
                     raise GateError(f"Rolling fold {origin} has overlap between {left} and {right}")
+                if split.metadata is not None:
+                    left_campaigns = set(int(value) for value in partitions[left].metadata["campaign_id"])
+                    right_campaigns = set(int(value) for value in partitions[right].metadata["campaign_id"])
+                    campaign_overlap += len(left_campaigns & right_campaigns)
         folds.append({
             "origin": origin,
             "groups": partition_groups,
             "partitions": {name: _partition_report(value) for name, value in partitions.items()},
             "group_overlap": 0,
             "row_id_overlap": 0,
+            **({"campaign_overlap": campaign_overlap} if split.metadata is not None else {}),
         })
     return {
         "format": "jepa-ids-grouped-folds-v1",
@@ -121,6 +129,9 @@ def rolling_capture_folds(split, fold_count):
         "capture_groups": groups,
         "folds": folds,
         "caution": "Synthetic grouped-split fixture only. The final holdout repeats across development origins for fixture validation and is not a confirmatory test result; a real final holdout must be sealed and touched once.",
+        **({
+            "event_campaign_caution": "Event campaigns can span capture groups. campaign_overlap is reported explicitly; these folds are not campaign-disjoint and must not be used for confirmatory campaign evaluation.",
+        } if split.metadata is not None else {}),
     }
 
 
