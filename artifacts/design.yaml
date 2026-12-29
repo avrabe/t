@@ -414,3 +414,132 @@ artifacts:
         target: REQ-011
       - type: verifies
         target: REQ-012
+
+  - id: FEAT-015
+    type: feature
+    title: Local CPU and Apple Silicon bootstrap runner
+    status: draft
+    description: >
+      Isolated boot and check scripts plus hardware detection for a small local prototype. MPS is supported when PyTorch reports it available, but is not claimed as tested on this Linux sandbox.
+    tags: [prototype, apple-silicon, bootstrap]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given a fresh checkout, when the boot and check scripts run, then an isolated environment and an honest hardware report are produced.
+        - Given an unsupported explicit device, when the runner starts, then it exits nonzero before fitting a model.
+    links:
+      - type: satisfies
+        target: REQ-013
+
+  - id: FEAT-016
+    type: feature
+    title: Minimal temporal-JEPA and supervised smoke comparison
+    status: draft
+    description: >
+      A deliberately small sequence classifier and stop-gradient latent-prediction arm with deterministic synthetic data and an approved reference-data path. This is a software smoke test, not the full primary comparison.
+    tags: [prototype, jepa, baseline, smoke]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given the default configuration, when the smoke command runs, then both arms train and emit per-seed predictions and metrics.
+        - Given reference data without explicit approval or a valid pinned hash, when training is requested, then no model fitting occurs.
+    links:
+      - type: satisfies
+        target: REQ-014
+      - type: satisfies
+        target: REQ-016
+
+  - id: FEAT-017
+    type: feature
+    title: Portable run evidence and comparison reports
+    status: draft
+    description: >
+      JSON run manifests, configuration and input hashes, checkpoint hashes, per-seed metrics, resource timings, and a Markdown comparison generator with explicit unavailable-metric reasons.
+    tags: [evidence, comparison, reproducibility]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given a completed smoke run, when evidence is inspected, then its config, data, split, checkpoint, and metrics records are present and hash-checked where files are retained.
+        - Given no timestamps or operational alert window, when metrics are reported, then false-alerts/day and detection delay are null with reasons rather than invented values.
+    links:
+      - type: satisfies
+        target: REQ-015
+
+  - id: FEAT-018
+    type: feature
+    title: Fail-closed local data and device gates
+    status: draft
+    description: >
+      Explicit real-data approval, pinned reference manifests, label and schema checks, finite-value cleaning audit, and device validation. The prototype has no live-response or public-server command.
+    tags: [safety, data-gate, local-only]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given unapproved real data, when the CLI is invoked, then it exits nonzero before training.
+        - Given malformed labels or sources, or an unavailable requested device, when validation runs, then the failure is explicit and auditable.
+        - Given non-finite numeric features, when preprocessing runs, then the audit counts them and only training rows fit the median-imputation and scaling statistics.
+    links:
+      - type: satisfies
+        target: REQ-016
+
+  - id: VER-007
+    type: verification
+    title: Bootstrap and hardware selection tests
+    status: draft
+    description: >
+      Automated checks for isolated imports, hardware reporting, CPU execution, and unsupported-device failure. Apple Silicon MPS requires a separate on-device run.
+    tags: [verification, prototype, hardware]
+    fields:
+      method: automated-test
+      test-name: test_hardware_report_and_device_gate
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-013
+      - type: verifies
+        target: REQ-016
+
+  - id: VER-008
+    type: verification
+    title: Real smoke training and validation-only threshold tests
+    status: draft
+    description: >
+      Executes a tiny end-to-end batch and checks both arms, deterministic outputs, prediction files, and threshold isolation. It does not verify the full research hypothesis.
+    tags: [verification, training, smoke]
+    fields:
+      method: automated-test
+      test-name: test_synthetic_smoke_trains_both_arms
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-014
+
+  - id: VER-009
+    type: verification
+    title: Run manifest and comparison evidence audit
+    status: draft
+    description: >
+      Checks required evidence fields, hashes, per-arm metrics, and honest null operational measurements.
+    tags: [verification, evidence, comparison]
+    fields:
+      method: automated-test
+      test-name: test_run_evidence_and_comparison_audit
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-015
+
+  - id: VER-010
+    type: verification
+    title: Negative data and approval gate tests
+    status: draft
+    description: >
+      Proves that missing approval, hash mismatch, malformed labels, and invalid device requests stop before model fitting.
+    tags: [verification, safety, negative-tests]
+    fields:
+      method: automated-test
+      test-name: test_real_data_and_device_gates_fail_closed
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-016

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VENV="${JEPA_IDS_VENV:-${TMPDIR:-/tmp}/jepa-ids-venv}"
+if [[ -n "${JEPA_IDS_PYTHON:-}" ]]; then
+  PYTHON="$JEPA_IDS_PYTHON"
+elif [[ -x "$VENV/bin/python" ]]; then
+  PYTHON="$VENV/bin/python"
+else
+  PYTHON="python3"
+fi
+cd "$ROOT"
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1
+"$PYTHON" -m jepa_ids check --config configs/smoke.json --device "${JEPA_IDS_DEVICE:-cpu}"
+"$PYTHON" -m unittest discover -s tests -p 'test_*.py' -v
+if [[ -n "${RIVET:-}" ]]; then
+  RIVET_BIN="$RIVET"
+elif command -v rivet >/dev/null 2>&1; then
+  RIVET_BIN="$(command -v rivet)"
+else
+  printf 'Rivet is required for the full check. Set RIVET=/absolute/path/to/rivet.\n' >&2
+  exit 2
+fi
+"$RIVET_BIN" validate
+"$RIVET_BIN" check bidirectional
+"$RIVET_BIN" check gaps-json
+"$RIVET_BIN" coverage --strict-empty
+"$RIVET_BIN" coverage --tests

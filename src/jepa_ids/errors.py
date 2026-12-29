@@ -1,0 +1,2 @@
+class GateError(RuntimeError):
+    pass

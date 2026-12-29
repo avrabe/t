@@ -154,3 +154,55 @@ artifacts:
       category: constraint
       verification-criteria: >
         The deployment review records the operating budget, data approval, rollback trigger, reviewer, and residual risks.
+
+  - id: REQ-013
+    type: requirement
+    title: Provide a local CPU and Apple Silicon prototype runner
+    status: draft
+    description: >
+      The repository shall provide an isolated boot/check path and a small local training runner that selects CPU, CUDA, or Apple Silicon MPS when available. Hardware detection shall be reported honestly and unsupported explicit device requests shall fail closed.
+    tags: [prototype, apple-silicon, local-runner]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        hardware and device-selection tests pass, the boot script creates an isolated environment, and the runner reports the actual device and dependency versions without claiming untested MPS execution.
+
+  - id: REQ-014
+    type: requirement
+    title: Run a minimal reproducible training and comparison smoke batch
+    status: draft
+    description: >
+      The prototype shall execute a real, deterministic synthetic smoke batch by default and an explicitly approved reference-data batch with at least a temporal latent-prediction arm and a supervised comparator. The smoke batch shall not be represented as a frozen experiment or state-of-the-art evaluation.
+    tags: [prototype, training, comparison, smoke]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        the smoke command completes end to end, writes per-arm metrics and predictions, uses validation-only threshold selection, and labels synthetic and reference-data evidence distinctly.
+
+  - id: REQ-015
+    type: requirement
+    title: Capture checkpoint, metrics, configuration, and cost evidence
+    status: draft
+    description: >
+      Each prototype run shall write a run manifest with input and configuration hashes, seed, device, dependency versions, split counts, checkpoint hashes, metrics, resource measurements, and explicit unavailable-metric reasons.
+    tags: [evidence, reproducibility, metrics]
+    fields:
+      priority: must
+      category: non-functional
+      verification-criteria: >
+        the evidence audit recomputes hashes and checks required fields, and the comparison report distinguishes measured values from unavailable operational measurements.
+
+  - id: REQ-016
+    type: requirement
+    title: Fail closed on data, hardware, and real-data approval gates
+    status: draft
+    description: >
+      Synthetic data shall be the default. Reference-data training shall require an explicit approval flag and a pinned manifest with a verified hash; missing inputs, invalid labels, unsupported devices, and unapproved real-data use shall stop before training. No live-network response or public service shall be enabled.
+    tags: [safety, data-gate, fail-closed]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        negative tests prove that unapproved or malformed real-data runs exit nonzero before model fitting, and the CLI exposes no live-response or public-server mode.

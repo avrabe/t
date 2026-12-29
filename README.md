@@ -1,12 +1,16 @@
-# JEPA-IDS
+# JEPA-IDS research baseline and local smoke prototype
 
 A research prototype backlog for testing whether **Joint-Embedding Predictive Architecture (JEPA)** representations can improve network intrusion detection under temporal drift, unseen attack families, and a fixed operational false-alert budget.
 
 ## Status
 
-This is a planning and evidence baseline, not a trained detector. No model has been trained, no dataset has been approved or downloaded into this project, no experiment has been frozen, and no detection or response performance is claimed.
+This repository contains both a planning/evidence baseline and an executable **local software-smoke prototype**. The prototype really trains a supervised MLP and a simplified temporal latent-prediction arm on deterministic synthetic data and on an explicitly approved, pinned reference subset. These runs test software execution and evidence handling; they do not establish detection effectiveness.
+
+No operational detector has been validated, no research experiment has been frozen, and no state-of-the-art, drift-robustness, deployment, or autonomous-response claim is made. The temporal arm is not a full I-JEPA/V-JEPA implementation, and the two arms are not capacity- or compute-matched scientific ablations.
 
 The research snapshot is dated **2026-12-28**. The current evidence does not establish LeCun-style JEPA as state of the art for intrusion detection. The project exists to test that hypothesis rather than assume it.
+
+Start with **[the prototype runbook](docs/prototype-runbook.md)** for exact bootstrap, check, synthetic training, approved reference training, evaluation, and comparison commands. Measured run evidence is under `evidence/`; each directory can be verified without the source CSV.
 
 ## Primary question
 
@@ -29,6 +33,7 @@ A positive result at one level is not evidence for the others.
 - Claiming autonomous response capability from a detector-only experiment.
 - Running response experiments against live infrastructure.
 - Claiming ISO 21434 or Automotive SPICE certification from the optional cybersecurity traceability artifacts.
+- Turning a small synthetic or label-stratified reference smoke into a benchmark, operational false-alert guarantee, or detection-delay measurement.
 
 ## Repository map
 
@@ -38,13 +43,34 @@ A positive result at one level is not evidence for the others.
 - `artifacts/experiments.yaml`: draft pre-registration cards; none are frozen.
 - `artifacts/security.yaml`: a small optional threat-to-verification traceability chain.
 - `docs/research-landscape.md`: GEPA/JEPA terminology, AMI Labs timeline, company approaches, and IDS evidence.
-- `docs/experiment-plan.md`: splits, baselines, metrics, evidence package, and decision rules.
+- `docs/experiment-plan.md`: proposed splits, baselines, metrics, evidence package, and decision rules.
 - `docs/idea-backlog.md`: prioritized follow-up ideas and their falsification tests.
-- `configs/README.md`: status of planned experiment configuration files.
+- `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
+- `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
+- `configs/`: deterministic synthetic and gated reference smoke configurations.
+- `references/cic-ids2017-smoke.json`: pinned source, hashes, subset selection, features, labels, and source holdouts; CSV data is not committed.
+- `scripts/`: isolated bootstrap, Rivet installation, checks, and synthetic/reference smoke helpers.
+- `evidence/`: complete measured smoke-run directories and descriptive comparisons, when present.
 - `tools/judge.py`: draft judge boundary; it is not an experiment result or an approved judge yet.
 - `schemas/`: vendored Rivet schema definitions pinned for repeatable validation.
-- `tests/test_project.py`: standard-library contract tests with requirement-linked Rivet markers.
-- `.github/workflows/verify.yml`: pinned Rivet download, checksum verification, tests, and oracle gates.
+- `tests/`: standard-library project contracts plus requirement-linked training/evidence tests.
+- `.github/workflows/verify.yml`: Python/CPU-PyTorch setup, pinned Rivet verification, tests, oracles, and synthetic train/evaluate/compare smoke.
+
+## Quick start
+
+From the repository root with Python 3.10+ and Bash:
+
+```bash
+export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
+export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
+bash scripts/boot.sh
+bash scripts/install-rivet.sh
+export RIVET="$JEPA_IDS_TOOLS/rivet"
+bash scripts/check.sh
+bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+```
+
+The smoke command trains both arms, evaluates saved evidence, and writes a comparison. It uses synthetic data by default and starts no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment.
 
 ## Rivet baseline
 
@@ -60,35 +86,34 @@ rivet stats
 
 ## Verification
 
-Run the requirement-linked contract suite and oracle gates with:
+`scripts/check.sh` runs the effective config/hardware/data check, all unit and project-contract tests, and:
 
 ```bash
-python3 -m unittest discover -s tests -p 'test_*.py' -v
-rivet check bidirectional
-rivet check gaps-json
-rivet coverage --strict-empty
-rivet coverage --tests
+"$RIVET" validate
+"$RIVET" check bidirectional
+"$RIVET" check gaps-json
+"$RIVET" coverage --strict-empty
+"$RIVET" coverage --tests
 ```
 
-Set `RIVET=/absolute/path/to/rivet` if the binary is not on `PATH`. The suite checks artifact graph integrity, experiment-card contracts, temporal holdouts, baseline and metric coverage, evidence cautions, safety gates, security traceability, and fail-closed draft-judge behavior. It does not train a model or execute the planned JEPA experiments.
+Set `RIVET=/absolute/path/to/rivet` if the binary is not on `PATH`, and `JEPA_IDS_PYTHON=/path/to/python` if not using the boot environment. The suite checks artifact graph integrity, draft experiment-card contracts, temporal holdout plans, baseline and metric coverage, evidence cautions, safety gates, security traceability, fail-closed draft-judge behavior, real two-arm training, deterministic data, validation-only thresholds, checkpoint/evidence tamper detection, and real-data/device gates.
 
-The verified sandbox binary can also be invoked by its absolute path when working in the original setup environment.
-
-Rivet checks artifact shape, required fields, links, and graph integrity. It does **not** check whether a requirement is valuable, whether a dataset label is correct, whether an experiment is safe, or whether a linked test actually exists. Human review and real evidence remain necessary.
+Rivet checks artifact shape, required fields, links, and graph integrity. It does **not** check whether a requirement is valuable, whether a dataset label is correct, whether an experiment is safe, or whether a linked test actually exists. Human review and real evidence remain necessary. CI runs the same gates plus a synthetic training/evidence smoke; it does not use reference data.
 
 ## Experiment gate
 
 The cards in `artifacts/experiments.yaml` are intentionally `draft`. Before any card is frozen:
 
-- approve the dataset and its labels;
+- approve representative data and its labels;
 - commit the exact arm configurations;
 - implement and review the judge;
 - hash the held-out data and evidence inputs;
 - confirm that the split prevents temporal, attack-family, and entity leakage;
+- pre-register capacity/compute-matched baselines, multiple seeds, and operational metrics;
 - commit the card and configuration, then create the required Git tag through the Rivet workflow.
 
 Do not edit a frozen card. A changed hypothesis or added seed requires a new card linked with `supersedes`.
 
 ## First useful milestone
 
-Complete `EXP-001` (data/label audit and baseline reproduction) before running `EXP-002` (temporal JEPA comparison). A negative, inconclusive, or boundary result is useful evidence and must be preserved with the same rigor as a positive result.
+Use the smoke prototype to verify a fresh-clone bootstrap and preserve its measured positive, negative, and inconclusive outputs. This does **not** complete `EXP-001` or `EXP-002`. Complete `EXP-001` (representative data/label audit and baseline reproduction) before running `EXP-002` (temporal JEPA comparison). A negative, inconclusive, or boundary result is useful evidence and must be preserved with the same rigor as a positive result.

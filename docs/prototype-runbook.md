@@ -1,0 +1,163 @@
+# Local JEPA-IDS prototype runbook
+
+## Scope and starting point
+
+This repository contains a research backlog plus an executable, local software-smoke prototype. The prototype trains a supervised flattened-sequence MLP and a simplified temporal latent-prediction arm, selects thresholds on validation data, evaluates saved test predictions, and writes hashed evidence.
+
+It is **not** a full I-JEPA or V-JEPA implementation, a capacity- or compute-matched ablation, a frozen experiment, an operational IDS, or a research verdict. All cards in `artifacts/experiments.yaml` remain draft. The draft judge must not be enabled or treated as evidence.
+
+A next agent should read, in order:
+
+1. `README.md` and this runbook.
+2. `configs/smoke.json`, `configs/reference-smoke.json`, and `references/cic-ids2017-smoke.json`.
+3. `REQ-013` through `REQ-016` in `artifacts/requirements.yaml` and their links in `artifacts/design.yaml`.
+4. `docs/experiment-plan.md` before proposing any real research experiment.
+
+Work locally. Do not start a public service, tunnel, broad listener, live-network response, managed training job, or paid API workload. Do not begin an autonomous or timed work loop.
+
+## Bootstrap, check, and synthetic smoke
+
+Requirements: Bash, Git, Python 3.10 or newer, and network access for the initial Python/Rivet downloads. On macOS, set `PYTHON` to the desired Python 3 executable if `python3` is not on `PATH`.
+
+Run from the repository root:
+
+```bash
+export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
+export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
+bash scripts/boot.sh
+bash scripts/install-rivet.sh
+export RIVET="$JEPA_IDS_TOOLS/rivet"
+bash scripts/check.sh
+bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+```
+
+`boot.sh` creates an isolated virtual environment. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
+
+`check.sh` validates the synthetic config and hardware, runs all unit/contract tests, and executes these Rivet oracles:
+
+```bash
+"$RIVET" validate
+"$RIVET" check bidirectional
+"$RIVET" check gaps-json
+"$RIVET" coverage --strict-empty
+"$RIVET" coverage --tests
+```
+
+`smoke.sh` performs real local training for both arms, verifies the run, and writes a descriptive comparison. The output directory must be absent or empty; the runner refuses to overwrite a non-empty run. Set `JEPA_IDS_DEVICE=cpu`, `cuda`, or `mps` to request a specific device. Explicitly requesting an unavailable device fails before fitting. `auto` selects CUDA, then MPS, then CPU.
+
+MPS selection support is present, but MPS execution is **untested** in the original Linux CPU-only environment. `mps_tested` becomes true only in the hardware record of a run that actually completes on MPS; do not infer Apple Silicon correctness from CPU tests.
+
+## Approved pinned-reference smoke
+
+Reference-data training is disabled by default. It requires both an explicit approval flag and exact hash/schema/label/source validation. Approval for this minimal local smoke does not approve a larger dataset, a final experiment, redistribution, production use, or live response.
+
+The pinned source is `Shrd7/Network_IDS_ML_workflow_TME_6015_project`, commit `aef4075a1cbab06fa26744a5fc3ff518d173e803`, file `dataset/cic.csv`:
+
+- Full CSV: 77,192 rows, 22,949,328 bytes, SHA-256 `8f983e37d12b607da6b048a7927561ce0dadbcf66678e388d8e7f9db4bb67c6e`.
+- Deterministic subset: first 32 rows per `(source_file, label)` in original order; 256 rows, 80,919 bytes, SHA-256 `0e5eed85f9568eebbd06eef3d7787332a1e21bc2f63bb5cda40487faf94a2b09`.
+- Source repository license: MIT, Copyright (c) 2026 Sharad Khurana. Upstream data: CIC-IDS2017, Canadian Institute for Cybersecurity.
+- Repository MIT terms and upstream CIC-IDS2017 rights/citation terms are distinct. Review both before redistribution or production use. CSV files are deliberately not committed.
+
+After the user explicitly approves this exact minimal public-reference local batch, the complete helper path is:
+
+```bash
+export JEPA_IDS_APPROVE_REAL_DATA=1
+export JEPA_IDS_APPROVAL_NOTE='User requested a minimal public-reference local training batch'
+export WORK="${TMPDIR:-/tmp}/jepa-ids-reference-work"
+export REFERENCE_OUTPUT="${TMPDIR:-/tmp}/jepa-ids-reference-output"
+bash scripts/reference-smoke.sh "$WORK" "$REFERENCE_OUTPUT"
+```
+
+The equivalent individual commands, run from the repository root after `boot.sh`, are:
+
+```bash
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+PY="$JEPA_IDS_VENV/bin/python"
+WORK="${TMPDIR:-/tmp}/jepa-ids-reference-work"
+REFERENCE_OUTPUT="${TMPDIR:-/tmp}/jepa-ids-reference-output"
+NOTE='User requested a minimal public-reference local training batch'
+mkdir -p "$WORK"
+"$PY" -m jepa_ids download-reference --manifest references/cic-ids2017-smoke.json --output "$WORK/cic-full.csv"
+"$PY" -m jepa_ids prepare-reference --manifest references/cic-ids2017-smoke.json --input "$WORK/cic-full.csv" --output "$WORK/cic-smoke.csv"
+"$PY" -m jepa_ids check --config configs/reference-smoke.json --data "$WORK/cic-smoke.csv" --device cpu --approve-real-data --approval-note "$NOTE"
+"$PY" -m jepa_ids train --config configs/reference-smoke.json --data "$WORK/cic-smoke.csv" --device cpu --approve-real-data --approval-note "$NOTE" --output "$REFERENCE_OUTPUT"
+"$PY" -m jepa_ids evaluate --run-dir "$REFERENCE_OUTPUT"
+```
+
+Omitting `--approve-real-data`, changing the CSV hash, using malformed labels/sources, or requesting an unsupported device fails closed before model fitting. `prepare-reference` also refuses to overwrite its input. CI never downloads or trains on the reference CSV.
+
+## Data and evaluation protocol
+
+### Synthetic default
+
+`configs/smoke.json` uses seed 42, eight features, sequence length four, and 96/32/32 train/validation/test sequences. Data generation is deterministic. This exercises software only; it is not IDS evidence.
+
+### Reference smoke
+
+The 256-row subset uses 50 features and sequence length four. Source-file holdouts are:
+
+- Train: Monday and Tuesday; 96 raw rows, capped at 48 sequences.
+- Validation: Wednesday; 96 raw rows, capped at 48 sequences.
+- Test: Friday port-scan period; 64 raw rows, capped at 48 sequences.
+
+Windows are contiguous in original row order within each `source_file`, and the final row is the target. They can cross label boundaries and are **not validated temporal sequences**. Source periods are a proxy holdout, not a timestamp-validated temporal split. Training contains benign and `ssh_brute`; validation contains benign, `http_flood`, and `slow_dos`; test contains benign and `port_scan`.
+
+Subset selection is label-stratified for software coverage, not representative benchmark sampling. The selected subset contains zero non-finite and zero invalid numeric values, so the final reference smoke does not exercise non-finite cleaning. When such values occur, the loader counts them and fits median imputation and mean/std scaling on training rows only, then clips transformed values to `[-10, 10]`.
+
+### Thresholding and metrics
+
+Thresholds are selected on validation only to maximize recall subject to the configured `target_fpr`, then applied unchanged to test data. The `0.05` value is a smoke configuration, not a pre-registered operational false-alert budget. Validation FPR does not guarantee test FPR under shift; both values and an explicit caution are saved.
+
+Metrics include confusion matrix, accuracy, precision, recall, FPR, F1, PR-AUC as average precision, ROC-AUC, Brier score, expected calibration error, inference latency, and throughput. Timings are single local passes, not production benchmarks. One seed is used; the normal-approximation interval fields are exploratory and do not establish statistical significance.
+
+`false_alerts_per_day` and `detection_delay_seconds` remain `null` with reasons because the data lacks the necessary timestamps and observation window. Do not invent them. Cloud cost is `null` with a local-only reason; training seconds, parameter counts, device, and software versions are recorded.
+
+## CLI and evidence layout
+
+| Command | Purpose |
+| --- | --- |
+| `hardware` | Report Python, PyTorch, platform, and device availability/selection. |
+| `check` | Validate effective config, hardware, data, and splits without training. |
+| `download-reference` | Download the pinned HTTPS source and verify its full-file hash and bytes. |
+| `prepare-reference` | Reproduce and verify the deterministic subset. |
+| `train` | Train configured arms and write a new run directory. |
+| `evaluate` | Verify artifact/config/split/checkpoint hashes and recompute metrics from saved test predictions. |
+| `compare` | Verify existing runs and write a descriptive inventory; different data hashes are not a controlled benchmark. |
+
+Each run directory contains:
+
+```text
+config.json
+data-audit.json
+split-manifest.json
+preprocessing.json
+checkpoints/<arm>-seed<seed>.json
+predictions.csv
+metrics.json
+comparison.md
+run-manifest.json
+```
+
+The manifest hashes every other run file. It also records the code commit/dirty state, effective config, data and split hashes, seeds, split counts, hardware, software, resource usage, approval note, and claim level. `evaluate` checks safe relative paths, hashes and byte counts, saved config/split consistency, checkpoint hashes, and saved-prediction metrics. It does not independently retrain the model.
+
+To compare separate synthetic and reference runs without treating them as scientifically comparable:
+
+```bash
+"$PY" -m jepa_ids compare \
+  --runs "${TMPDIR:-/tmp}/jepa-ids-smoke-output" "$REFERENCE_OUTPUT" \
+  --output "$WORK/cross-run-inventory.md"
+```
+
+Committed measured runs, when present, can be verified without the source CSV:
+
+```bash
+"$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
+"$PY" -m jepa_ids evaluate --run-dir evidence/reference-smoke
+"$PY" -m jepa_ids compare --runs evidence/synthetic-smoke evidence/reference-smoke --output "${TMPDIR:-/tmp}/jepa-ids-evidence-comparison.md"
+```
+
+## Evidence boundaries and next research step
+
+Preserve negative and inconclusive smoke results. Do not tune model or threshold choices using test results. Do not convert the simplified temporal arm into a claim of JEPA superiority, and do not compare synthetic and reference metrics as if their data hashes were identical.
+
+The smoke prototype does not complete `EXP-001` or `EXP-002`. Before any frozen research experiment, approve representative data and labels, implement leakage-resistant temporal/entity/attack-family holdouts, pre-register capacity- and compute-matched baselines and multiple seeds, review the judge, and freeze the exact configs and evidence plan through the Rivet workflow. Any expanded dataset, final research experiment, deployment, or live response requires new explicit approval.
