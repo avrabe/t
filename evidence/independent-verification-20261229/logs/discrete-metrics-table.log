@@ -1,0 +1,93 @@
+=== synthetic smoke (configs/smoke.json, seed 42): fresh macOS CPU vs fresh macOS MPS vs committed Linux CPU ===
+--- supervised_mlp ---
+metric                        fresh-cpu                fresh-mps          committed-linux
+threshold             0.971639096736908        0.971639096736908        0.971639096736908
+sel_split                    validation               validation               validation
+test_recall                         1.0                      1.0                      1.0
+test_fpr                            0.0                      0.0                      0.0
+test_f1                             1.0                      1.0                      1.0
+test_pr_auc                         1.0                      1.0                      1.0
+test_roc_auc                        1.0                      1.0                      1.0
+confusion      {"fn": 0, "fp": 0, "tn": 16, "tp": 16} {"fn": 0, "fp": 0, "tn": 16, "tp": 16} {"fn": 0, "fp": 0, "tn": 16, "tp": 16}
+val_recall                          1.0                      1.0                      1.0
+val_fpr                             0.0                      0.0                      0.0
+
+--- temporal_jepa ---
+metric                        fresh-cpu                fresh-mps          committed-linux
+threshold           0.42397037148475647      0.42397037148475647      0.42397037148475647
+sel_split                    validation               validation               validation
+test_recall                       0.875                    0.875                    0.875
+test_fpr                            0.0                      0.0                      0.0
+test_f1              0.9333333333333333       0.9333333333333333       0.9333333333333333
+test_pr_auc                         1.0                      1.0                      1.0
+test_roc_auc                        1.0                      1.0                      1.0
+confusion      {"fn": 2, "fp": 0, "tn": 16, "tp": 14} {"fn": 2, "fp": 0, "tn": 16, "tp": 14} {"fn": 2, "fp": 0, "tn": 16, "tp": 14}
+val_recall                          1.0                      1.0                      1.0
+val_fpr                             0.0                      0.0                      0.0
+
+=== five-arm comparison (configs/comparison.json, seed 42): fresh macOS CPU vs committed Linux CPU ===
+--- random_temporal ---
+metric                        fresh-cpu          committed-linux
+threshold            0.5476047396659852       0.5476047396659852
+sel_split                   calibration              calibration
+test_recall                         0.0                      0.0
+test_fpr                            0.0                      0.0
+test_f1                            None                     None
+test_pr_auc          0.5421216804029304       0.5421216804029304
+test_roc_auc                 0.56640625               0.56640625
+confusion      {"fn": 16, "fp": 0, "tn": 16, "tp": 0} {"fn": 16, "fp": 0, "tn": 16, "tp": 0}
+val_recall                          0.0                      0.0
+val_fpr                             0.0                      0.0
+
+--- supervised_linear ---
+metric                        fresh-cpu          committed-linux
+threshold            0.6927545666694641       0.6927545666694641
+sel_split                   calibration              calibration
+test_recall                         1.0                      1.0
+test_fpr                            0.0                      0.0
+test_f1                             1.0                      1.0
+test_pr_auc                         1.0                      1.0
+test_roc_auc                        1.0                      1.0
+confusion      {"fn": 0, "fp": 0, "tn": 16, "tp": 16} {"fn": 0, "fp": 0, "tn": 16, "tp": 16}
+val_recall                          1.0                      1.0
+val_fpr                             0.0                      0.0
+
+--- supervised_mlp ---
+metric                        fresh-cpu          committed-linux
+threshold             0.962976336479187        0.962976336479187
+sel_split                   calibration              calibration
+test_recall                         1.0                      1.0
+test_fpr                            0.0                      0.0
+test_f1                             1.0                      1.0
+test_pr_auc                         1.0                      1.0
+test_roc_auc                        1.0                      1.0
+confusion      {"fn": 0, "fp": 0, "tn": 16, "tp": 16} {"fn": 0, "fp": 0, "tn": 16, "tp": 16}
+val_recall                          1.0                      1.0
+val_fpr                             0.0                      0.0
+
+--- supervised_temporal ---
+metric                        fresh-cpu          committed-linux
+threshold            0.6303901672363281       0.6303901672363281
+sel_split                   calibration              calibration
+test_recall                         1.0                      1.0
+test_fpr                            0.0                      0.0
+test_f1                             1.0                      1.0
+test_pr_auc                         1.0                      1.0
+test_roc_auc                        1.0                      1.0
+confusion      {"fn": 0, "fp": 0, "tn": 16, "tp": 16} {"fn": 0, "fp": 0, "tn": 16, "tp": 16}
+val_recall                          1.0                      1.0
+val_fpr                             0.0                      0.0
+
+--- temporal_jepa ---
+metric                        fresh-cpu          committed-linux
+threshold           0.41231486201286316      0.41231486201286316
+sel_split                   calibration              calibration
+test_recall                         1.0                      1.0
+test_fpr                            0.0                      0.0
+test_f1                             1.0                      1.0
+test_pr_auc                         1.0                      1.0
+test_roc_auc                        1.0                      1.0
+confusion      {"fn": 0, "fp": 0, "tn": 16, "tp": 16} {"fn": 0, "fp": 0, "tn": 16, "tp": 16}
+val_recall                          1.0                      1.0
+val_fpr                             0.0                      0.0
+

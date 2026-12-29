@@ -1,0 +1,21 @@
+PATH rivet: rivet 0.44.0 (a3fa50e6 HEAD 2026-12-10)
+Pinned rivet: rivet 0.44.1 (0ab5ee10 HEAD 2026-12-23)
+
+path044 validate exit=0
+path044 check bidirectional exit=0
+path044 check gaps-json exit=0
+path044 coverage --strict-empty exit=0
+path044 coverage --tests exit=0
+
+pinned validate exit=0
+pinned check bidirectional exit=0
+pinned check gaps-json exit=0
+pinned coverage --strict-empty exit=0
+pinned coverage --tests exit=0
+
+Full-output identity check (diff of complete stdout+stderr per oracle, run from repo root):
+  validate: IDENTICAL between PATH rivet 0.44.0 and pinned rivet 0.44.1
+  bidirectional: IDENTICAL between PATH rivet 0.44.0 and pinned rivet 0.44.1
+  gaps: IDENTICAL between PATH rivet 0.44.0 and pinned rivet 0.44.1
+  coverage-strict: IDENTICAL between PATH rivet 0.44.0 and pinned rivet 0.44.1
+  coverage-tests: IDENTICAL between PATH rivet 0.44.0 and pinned rivet 0.44.1

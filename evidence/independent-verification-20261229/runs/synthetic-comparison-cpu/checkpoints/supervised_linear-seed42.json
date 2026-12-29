@@ -1,0 +1,151 @@
+{
+  "arm": "supervised_linear",
+  "data_config": {
+    "calibration_sequences": 32,
+    "features": 8,
+    "kind": "synthetic",
+    "max_rows_per_source_label": 32,
+    "max_sequences_per_split": null,
+    "quality_gate": "research",
+    "reference_path": null,
+    "reference_sha256": null,
+    "sequence_length": 4,
+    "test_sequences": 32,
+    "train_sequences": 96,
+    "validation_sequences": 32,
+    "window_label_policy": "mixed"
+  },
+  "data_sha256": "74382ace3eb954b468a4c88664af5873b985b6adbc6380b9958352761f5148d5",
+  "feature_names": [
+    "synthetic_0",
+    "synthetic_1",
+    "synthetic_2",
+    "synthetic_3",
+    "synthetic_4",
+    "synthetic_5",
+    "synthetic_6",
+    "synthetic_7"
+  ],
+  "format": "jepa-ids-json-checkpoint-v1",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "arm64",
+    "mps_available": true,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "python": "3.12.13",
+    "requested_device": "cpu",
+    "torch": "2.16.0"
+  },
+  "limitations": "Simplified smoke prototype; not a full I-JEPA/V-JEPA implementation or a frozen experiment.",
+  "losses": [
+    0.6891742746035258,
+    0.46909183263778687,
+    0.3278108487526576,
+    0.23362880945205688
+  ],
+  "model_config": {
+    "baseline_epochs": 4,
+    "batch_size": 16,
+    "detector_epochs": 3,
+    "hidden_dim": 16,
+    "latent_dim": 8,
+    "learning_rate": 0.01,
+    "pretrain_epochs": 2
+  },
+  "preprocessing": {
+    "fit_split": "train",
+    "mean": [
+      0.1676975624101639,
+      0.5524208094220739,
+      0.20230902313596744,
+      -0.008948854667702713,
+      -0.005387718793485874,
+      -0.01662827523091437,
+      -0.008462587541544053,
+      0.17134030901797814
+    ],
+    "median": [
+      0.17674272507429123,
+      0.5297447144985199,
+      0.1497352123260498,
+      -0.004294144571758807,
+      -0.00640202104113996,
+      -0.015037499368190765,
+      0.009343883488327265,
+      0.16950877010822296
+    ],
+    "nonfinite_policy": "median imputation using training rows only",
+    "scale": [
+      0.27229040374370805,
+      0.6066044100343458,
+      0.36731589405464715,
+      0.2548200327733737,
+      0.25392424148299525,
+      0.24122172556138988,
+      0.24579553087618097,
+      0.3323465849581406
+    ],
+    "scaling_policy": "training mean/std; zero variance scale set to 1; clipped to [-10, 10]"
+  },
+  "seed": 42,
+  "split_manifest_sha256": "74382ace3eb954b468a4c88664af5873b985b6adbc6380b9958352761f5148d5",
+  "state_dict": {
+    "network.1.bias": {
+      "dtype": "torch.float32",
+      "shape": [
+        1
+      ],
+      "values": [
+        0.12867502868175507
+      ]
+    },
+    "network.1.weight": {
+      "dtype": "torch.float32",
+      "shape": [
+        1,
+        32
+      ],
+      "values": [
+        -0.0023217438720166683,
+        0.35993659496307373,
+        -0.04340974614024162,
+        0.07692581415176392,
+        -0.08804858475923538,
+        0.10199829936027527,
+        0.04036129638552666,
+        0.30221083760261536,
+        0.18117548525333405,
+        0.08554255217313766,
+        0.3166356384754181,
+        0.0069310227409005165,
+        0.03779570758342743,
+        0.05072374641895294,
+        0.10715073347091675,
+        0.18349377810955048,
+        0.23502671718597412,
+        0.24255867302417755,
+        0.11778207123279572,
+        0.08675351738929749,
+        -0.06640049070119858,
+        0.06068083643913269,
+        0.027330506592988968,
+        0.31068262457847595,
+        0.016142908483743668,
+        0.13319922983646393,
+        0.15681391954421997,
+        -0.02920844964683056,
+        -0.07462286204099655,
+        -0.2078588604927063,
+        0.046840276569128036,
+        0.052470941096544266
+      ]
+    }
+  },
+  "threshold": 0.6927545666694641,
+  "threshold_selection": "calibration",
+  "training_seconds": 0.4095189170911908
+}

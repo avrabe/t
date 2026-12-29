@@ -1,0 +1,61 @@
+===== STEP: train-smoke-cpu =====
+{
+  "claim_level": "software_smoke_only",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "output": "$TMPDIR/jepa-ids-verify-smoke-cpu",
+  "result": "PASS",
+  "run_id": "6297f501e76f8ea7"
+}
+===== EXIT[train-smoke-cpu]=0 =====
+===== STEP: evaluate-smoke-cpu =====
+{
+  "artifacts_checked": 9,
+  "claim_level": "software_smoke_only",
+  "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
+  "predictions_checked": 128,
+  "records_checked": 2,
+  "result": "PASS",
+  "run_id": "6297f501e76f8ea7"
+}
+===== EXIT[evaluate-smoke-cpu]=0 =====
+===== STEP: train-comparison-cpu =====
+{
+  "claim_level": "software_smoke_only",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "output": "$TMPDIR/jepa-ids-verify-comparison-cpu",
+  "result": "PASS",
+  "run_id": "a1e6e6d3a3dee817"
+}
+===== EXIT[train-comparison-cpu]=0 =====
+===== STEP: evaluate-comparison-cpu =====
+{
+  "artifacts_checked": 12,
+  "claim_level": "software_smoke_only",
+  "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
+  "predictions_checked": 480,
+  "records_checked": 5,
+  "result": "PASS",
+  "run_id": "a1e6e6d3a3dee817"
+}
+===== EXIT[evaluate-comparison-cpu]=0 =====
+===== STEP: train-smoke-mps =====
+{
+  "claim_level": "software_smoke_only",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "output": "$TMPDIR/jepa-ids-verify-smoke-mps",
+  "result": "PASS",
+  "run_id": "df0a58fbcaa18905"
+}
+===== EXIT[train-smoke-mps]=0 =====
+===== STEP: evaluate-smoke-mps =====
+{
+  "artifacts_checked": 9,
+  "claim_level": "software_smoke_only",
+  "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
+  "predictions_checked": 128,
+  "records_checked": 2,
+  "result": "PASS",
+  "run_id": "df0a58fbcaa18905"
+}
+===== EXIT[evaluate-smoke-mps]=0 =====
+===== ALL STEPS DONE =====

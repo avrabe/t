@@ -1,0 +1,27 @@
+test_claim_separation_and_evidence_provenance (test_project.ProjectContractTests.test_claim_separation_and_evidence_provenance) ... ok
+test_draft_judge_fails_closed (test_project.ProjectContractTests.test_draft_judge_fails_closed) ... ok
+test_followup_and_deployment_safety_contract (test_project.ProjectContractTests.test_followup_and_deployment_safety_contract) ... ok
+test_primary_detection_and_baseline_contract (test_project.ProjectContractTests.test_primary_detection_and_baseline_contract) ... ok
+test_python_sources_compile (test_project.ProjectContractTests.test_python_sources_compile) ... ok
+test_security_traceability_contract (test_project.ProjectContractTests.test_security_traceability_contract) ... ok
+test_source_marker_coverage_is_nonempty (test_project.ProjectContractTests.test_source_marker_coverage_is_nonempty) ... ok
+test_temporal_holdout_and_drift_contract (test_project.ProjectContractTests.test_temporal_holdout_and_drift_contract) ... ok
+test_validation_and_graph_oracles (test_project.ProjectContractTests.test_validation_and_graph_oracles) ... ok
+test_audit_reference_command (test_training.TrainingPrototypeTests.test_audit_reference_command) ... ok
+test_calibration_and_local_baseline_arms (test_training.TrainingPrototypeTests.test_calibration_and_local_baseline_arms) ... ok
+test_cli_check_hashes_effective_device (test_training.TrainingPrototypeTests.test_cli_check_hashes_effective_device) ... ok
+test_cli_help_and_unknown_flag (test_training.TrainingPrototypeTests.test_cli_help_and_unknown_flag) ... ok
+test_config_rejects_nonfinite_and_duplicate_seeds (test_training.TrainingPrototypeTests.test_config_rejects_nonfinite_and_duplicate_seeds) ... ok
+test_degenerate_threshold_and_invalid_config_fail_closed (test_training.TrainingPrototypeTests.test_degenerate_threshold_and_invalid_config_fail_closed) ... ok
+test_deterministic_data_and_validation_threshold (test_training.TrainingPrototypeTests.test_deterministic_data_and_validation_threshold) ... ok
+test_hardware_report_and_device_gate (test_training.TrainingPrototypeTests.test_hardware_report_and_device_gate) ... ok
+test_real_data_and_device_gates_fail_closed (test_training.TrainingPrototypeTests.test_real_data_and_device_gates_fail_closed) ... ok
+test_reference_loader_caps_and_audits_windows (test_training.TrainingPrototypeTests.test_reference_loader_caps_and_audits_windows) ... ok
+test_run_evidence_and_comparison_audit (test_training.TrainingPrototypeTests.test_run_evidence_and_comparison_audit) ... ok
+test_synthetic_smoke_trains_both_arms (test_training.TrainingPrototypeTests.test_synthetic_smoke_trains_both_arms) ... ok
+test_window_policy_and_research_quality_gate (test_training.TrainingPrototypeTests.test_window_policy_and_research_quality_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 3.717s
+
+OK

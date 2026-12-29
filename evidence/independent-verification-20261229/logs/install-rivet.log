@@ -1,0 +1,7 @@
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0 11.3M    0 39792    0     0  91222      0  0:02:10 --:--:--  0:02:10 91222100 11.3M  100 11.3M    0     0  11.6M      0 --:--:-- --:--:-- --:--:-- 20.9M
+$TMPDIR//jepa-ids-tools/rivet-v0.44.1-aarch64-apple-darwin.tar.gz: OK
+rivet 0.44.1 (0ab5ee10 HEAD 2026-12-23)
+Set RIVET=$TMPDIR//jepa-ids-tools/rivet for scripts/check.sh.

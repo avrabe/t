@@ -1,0 +1,315 @@
+{
+  "config_sha256": "3c834ecbfc9d4f4510f98e5fb51625dd6773f95ef63c581f0259753238c0b1d8",
+  "data": {
+    "data_sha256": "349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278",
+    "kind": "synthetic",
+    "limitations": [
+      "Synthetic data tests software execution only and is not IDS evidence.",
+      "Attack-family names are labels for audit output, not real attack observations."
+    ],
+    "nonfinite_values": 0,
+    "rows": {
+      "test": 32,
+      "train": 96,
+      "validation": 32
+    },
+    "seed": 42,
+    "split_manifest_sha256": "349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278",
+    "synthetic": true,
+    "window_construction": "independent synthetic sequences"
+  },
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "arm64",
+    "mps_available": true,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "python": "3.12.13",
+    "requested_device": "cpu",
+    "torch": "2.16.0"
+  },
+  "result": "PASS",
+  "splits": {
+    "test": {
+      "class_counts": {
+        "0": 16,
+        "1": 16
+      },
+      "family_counts": {
+        "benign": 16,
+        "synthetic_attack_test": 16
+      },
+      "features": {
+        "dtype": "float32",
+        "sha256": "947334d05995a6a1b07e7465cde62d36e1abd3e0b8b5598de16f5119dd43bdae",
+        "shape": [
+          32,
+          4,
+          8
+        ]
+      },
+      "labels": {
+        "dtype": "int64",
+        "sha256": "fe822241f0c645dca71a17f7161f34acdac1beb6400ea3faf171786ab4e99ae0",
+        "shape": [
+          32
+        ]
+      },
+      "row_ids": {
+        "dtype": "int64",
+        "sha256": "bcc9bcfc670935c6018dc26a74956a373b655f8930dd55ab074d816d7d233780",
+        "shape": [
+          32
+        ]
+      },
+      "sequences": 32,
+      "source_counts": {
+        "synthetic_test": 32
+      }
+    },
+    "train": {
+      "class_counts": {
+        "0": 48,
+        "1": 48
+      },
+      "family_counts": {
+        "benign": 48,
+        "synthetic_attack_train": 48
+      },
+      "features": {
+        "dtype": "float32",
+        "sha256": "7b7a20a3d207a278c772fe764cd00939ecd6787e11e57b7f9e12471a2f81f280",
+        "shape": [
+          96,
+          4,
+          8
+        ]
+      },
+      "labels": {
+        "dtype": "int64",
+        "sha256": "937b545b27f71740e27f71f5bdfb317310002a11ff93a5e2d2711affdd87e7cf",
+        "shape": [
+          96
+        ]
+      },
+      "row_ids": {
+        "dtype": "int64",
+        "sha256": "89bec042b172bd3f39b6cc1b73dc1d6529d1510473e799fe9777b3aaacca8e65",
+        "shape": [
+          96
+        ]
+      },
+      "sequences": 96,
+      "source_counts": {
+        "synthetic_train": 96
+      }
+    },
+    "validation": {
+      "class_counts": {
+        "0": 16,
+        "1": 16
+      },
+      "family_counts": {
+        "benign": 16,
+        "synthetic_attack_validation": 16
+      },
+      "features": {
+        "dtype": "float32",
+        "sha256": "f1ddd4c75e9f620468736b3760fadb4aea2c85276eb661622c69dff6a601272a",
+        "shape": [
+          32,
+          4,
+          8
+        ]
+      },
+      "labels": {
+        "dtype": "int64",
+        "sha256": "cb4daf28893f064a19dbc8e5bbdb7e5d06ea47c920b671f3851e5b5229f73477",
+        "shape": [
+          32
+        ]
+      },
+      "row_ids": {
+        "dtype": "int64",
+        "sha256": "bcc9bcfc670935c6018dc26a74956a373b655f8930dd55ab074d816d7d233780",
+        "shape": [
+          32
+        ]
+      },
+      "sequences": 32,
+      "source_counts": {
+        "synthetic_validation": 32
+      }
+    }
+  },
+  "training_executed": false
+}
+test_claim_separation_and_evidence_provenance (test_project.ProjectContractTests.test_claim_separation_and_evidence_provenance) ... ok
+test_draft_judge_fails_closed (test_project.ProjectContractTests.test_draft_judge_fails_closed) ... ok
+test_followup_and_deployment_safety_contract (test_project.ProjectContractTests.test_followup_and_deployment_safety_contract) ... ok
+test_primary_detection_and_baseline_contract (test_project.ProjectContractTests.test_primary_detection_and_baseline_contract) ... ok
+test_python_sources_compile (test_project.ProjectContractTests.test_python_sources_compile) ... ok
+test_security_traceability_contract (test_project.ProjectContractTests.test_security_traceability_contract) ... ok
+test_source_marker_coverage_is_nonempty (test_project.ProjectContractTests.test_source_marker_coverage_is_nonempty) ... ok
+test_temporal_holdout_and_drift_contract (test_project.ProjectContractTests.test_temporal_holdout_and_drift_contract) ... ok
+test_validation_and_graph_oracles (test_project.ProjectContractTests.test_validation_and_graph_oracles) ... ok
+test_audit_reference_command (test_training.TrainingPrototypeTests.test_audit_reference_command) ... ok
+test_calibration_and_local_baseline_arms (test_training.TrainingPrototypeTests.test_calibration_and_local_baseline_arms) ... ok
+test_cli_check_hashes_effective_device (test_training.TrainingPrototypeTests.test_cli_check_hashes_effective_device) ... ok
+test_cli_help_and_unknown_flag (test_training.TrainingPrototypeTests.test_cli_help_and_unknown_flag) ... ok
+test_config_rejects_nonfinite_and_duplicate_seeds (test_training.TrainingPrototypeTests.test_config_rejects_nonfinite_and_duplicate_seeds) ... ok
+test_degenerate_threshold_and_invalid_config_fail_closed (test_training.TrainingPrototypeTests.test_degenerate_threshold_and_invalid_config_fail_closed) ... ok
+test_deterministic_data_and_validation_threshold (test_training.TrainingPrototypeTests.test_deterministic_data_and_validation_threshold) ... ok
+test_hardware_report_and_device_gate (test_training.TrainingPrototypeTests.test_hardware_report_and_device_gate) ... ok
+test_real_data_and_device_gates_fail_closed (test_training.TrainingPrototypeTests.test_real_data_and_device_gates_fail_closed) ... ok
+test_reference_loader_caps_and_audits_windows (test_training.TrainingPrototypeTests.test_reference_loader_caps_and_audits_windows) ... ok
+test_run_evidence_and_comparison_audit (test_training.TrainingPrototypeTests.test_run_evidence_and_comparison_audit) ... ok
+test_synthetic_smoke_trains_both_arms (test_training.TrainingPrototypeTests.test_synthetic_smoke_trains_both_arms) ... ok
+test_window_policy_and_research_quality_gate (test_training.TrainingPrototypeTests.test_window_policy_and_research_quality_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 2.368s
+
+OK
+{
+  "artifacts_checked": 9,
+  "claim_level": "software_smoke_only",
+  "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
+  "predictions_checked": 128,
+  "records_checked": 2,
+  "result": "PASS",
+  "run_id": "f43eaec363086c0d"
+}
+{
+  "artifacts_checked": 12,
+  "claim_level": "software_smoke_only",
+  "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
+  "predictions_checked": 480,
+  "records_checked": 5,
+  "result": "PASS",
+  "run_id": "014525625ef012e1"
+}
+{
+  "artifacts_checked": 9,
+  "claim_level": "software_smoke_only",
+  "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
+  "predictions_checked": 192,
+  "records_checked": 2,
+  "result": "PASS",
+  "run_id": "6ea1c2c921f8718d"
+}
+{
+  "output": "$TMPDIR/jepa-ids-committed-evidence-comparison.md",
+  "runs": [
+    "f43eaec363086c0d",
+    "014525625ef012e1",
+    "6ea1c2c921f8718d"
+  ]
+}
+
+No issues found.
+
+Result: PASS (0 warnings)
+Schemas: common@0.4.0 (on-disk), dev@0.6.0 (on-disk), cybersecurity@0.1.0 (on-disk), research@0.1.0 (on-disk), experiment@0.1.0 (on-disk)
+bidirectional: OK (no missing inverses)
+{
+  "oracle": "gaps-json",
+  "gaps": [],
+  "total": 0,
+  "by_severity": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+  }
+}
+Traceability Coverage Report
+
+  Rule                           Source Type           Covered    Total        %
+  --------------------------------------------------------------------------------
+  requirement-coverage           requirement                20       20   100.0%
+  requirement-verification       requirement                20       20   100.0%
+  decision-justification         design-decision             4        4   100.0%
+  threat-has-asset               threat-scenario             1        1   100.0%
+  risk-has-threat                risk-assessment             1        1   100.0%
+  goal-mitigates-threat          cybersecurity-goal          1        1   100.0%
+  req-derives-from-goal          cybersecurity-req           1        1   100.0%
+  design-satisfies-req           cybersecurity-design        1        1   100.0%
+  impl-implements-design         cybersecurity-implementation        0        0     n/a%
+  verification-verifies-sec      cybersecurity-verification        1        1   100.0%
+  sec-req-has-verification       cybersecurity-req           1        1   100.0%
+  sec-req-has-design             cybersecurity-req           1        1   100.0%
+  threat-has-goal                threat-scenario             1        1   100.0%
+  --------------------------------------------------------------------------------
+  Overall (weighted)                                     100.0%
+  V-closure: requirement (all 2 rules)                   100.0%  [20/20]
+  V-closure: threat-scenario (all 2 rules)               100.0%  [1/1]
+  V-closure: cybersecurity-req (all 3 rules)             100.0%  [1/1]
+Test traceability coverage
+==========================
+
+Covered (21):
+  REQ-001  1 test marker  clauses —
+    ./tests/test_project.py:88  test_primary_detection_and_baseline_contract (verifies)
+  REQ-002  1 test marker  clauses —
+    ./tests/test_project.py:141  test_temporal_holdout_and_drift_contract (verifies)
+  REQ-003  1 test marker  clauses —
+    ./tests/test_project.py:89  test_primary_detection_and_baseline_contract (verifies)
+  REQ-004  1 test marker  clauses —
+    ./tests/test_project.py:142  test_temporal_holdout_and_drift_contract (verifies)
+  REQ-005  1 test marker  clauses —
+    ./tests/test_project.py:90  test_primary_detection_and_baseline_contract (verifies)
+  REQ-006  1 test marker  clauses —
+    ./tests/test_project.py:155  test_claim_separation_and_evidence_provenance (verifies)
+  REQ-007  1 test marker  clauses —
+    ./tests/test_project.py:91  test_primary_detection_and_baseline_contract (verifies)
+  REQ-008  5 test markers  clauses —
+    ./tests/test_project.py:59  test_validation_and_graph_oracles (verifies)
+    ./tests/test_project.py:156  test_claim_separation_and_evidence_provenance (verifies)
+    ./tests/test_project.py:227  test_draft_judge_fails_closed (verifies)
+    ./tests/test_project.py:258  test_source_marker_coverage_is_nonempty (verifies)
+    ./tests/test_project.py:265  test_python_sources_compile (verifies)
+  REQ-009  2 test markers  clauses —
+    ./tests/test_project.py:157  test_claim_separation_and_evidence_provenance (verifies)
+    ./tests/test_project.py:228  test_draft_judge_fails_closed (verifies)
+  REQ-010  1 test marker  clauses —
+    ./tests/test_project.py:181  test_followup_and_deployment_safety_contract (verifies)
+  REQ-011  1 test marker  clauses —
+    ./tests/test_project.py:182  test_followup_and_deployment_safety_contract (verifies)
+  REQ-012  1 test marker  clauses —
+    ./tests/test_project.py:183  test_followup_and_deployment_safety_contract (verifies)
+  REQ-013  4 test markers  clauses —
+    ./tests/test_training.py:99  test_hardware_report_and_device_gate (verifies)
+    ./tests/test_training.py:386  test_config_rejects_nonfinite_and_duplicate_seeds (verifies)
+    ./tests/test_training.py:397  test_cli_help_and_unknown_flag (verifies)
+    ./tests/test_training.py:414  test_cli_check_hashes_effective_device (verifies)
+  REQ-014  3 test markers  clauses —
+    ./tests/test_training.py:112  test_synthetic_smoke_trains_both_arms (verifies)
+    ./tests/test_training.py:206  test_reference_loader_caps_and_audits_windows (verifies)
+    ./tests/test_training.py:359  test_deterministic_data_and_validation_threshold (verifies)
+  REQ-015  3 test markers  clauses —
+    ./tests/test_training.py:141  test_run_evidence_and_comparison_audit (verifies)
+    ./tests/test_training.py:207  test_reference_loader_caps_and_audits_windows (verifies)
+    ./tests/test_training.py:360  test_deterministic_data_and_validation_threshold (verifies)
+  REQ-016  3 test markers  clauses —
+    ./tests/test_training.py:100  test_hardware_report_and_device_gate (verifies)
+    ./tests/test_training.py:169  test_real_data_and_device_gates_fail_closed (verifies)
+    ./tests/test_training.py:208  test_reference_loader_caps_and_audits_windows (verifies)
+  REQ-017  3 test markers  clauses —
+    ./tests/test_training.py:209  test_reference_loader_caps_and_audits_windows (verifies)
+    ./tests/test_training.py:231  test_window_policy_and_research_quality_gate (verifies)
+    ./tests/test_training.py:256  test_audit_reference_command (verifies)
+  REQ-018  2 test markers  clauses —
+    ./tests/test_training.py:282  test_calibration_and_local_baseline_arms (verifies)
+    ./tests/test_training.py:341  test_degenerate_threshold_and_invalid_config_fail_closed (verifies)
+  REQ-019  2 test markers  clauses —
+    ./tests/test_training.py:283  test_calibration_and_local_baseline_arms (verifies)
+    ./tests/test_training.py:361  test_deterministic_data_and_validation_threshold (verifies)
+  REQ-020  1 test marker  clauses —
+    ./tests/test_training.py:284  test_calibration_and_local_baseline_arms (verifies)
+  SECREQ-001  1 test marker  clauses —
+    ./tests/test_project.py:214  test_security_traceability_contract (verifies)
+
+Summary: 21/21 requirements have test coverage (100.0%)

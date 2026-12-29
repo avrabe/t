@@ -1,0 +1,97 @@
+{
+  "approval": {
+    "note": "not required for synthetic data",
+    "real_data": false
+  },
+  "artifacts": {
+    "checkpoints/supervised_mlp-seed42.json": {
+      "bytes": 19350,
+      "sha256": "237d9d1d044cf151c9f5f0c57b37499b78c0a897971264b5fce3c1ccfe44c77b"
+    },
+    "checkpoints/temporal_jepa-seed42.json": {
+      "bytes": 29645,
+      "sha256": "88537f00bf28e525db3f290283156ffc5e3d6725ec8e67293086d6a97b8ba8a2"
+    },
+    "comparison.md": {
+      "bytes": 831,
+      "sha256": "e552a4f26b7504a71a7537f7e822a65e6967ca7e868c2d35abdb089cb4b8a62c"
+    },
+    "config.json": {
+      "bytes": 831,
+      "sha256": "2c9eec04b41827fcad4562763155763e7d4f9d35932d2fcf2cdab260718f4d44"
+    },
+    "data-audit.json": {
+      "bytes": 583,
+      "sha256": "5620c1046460b15ac17e36d780d695e048be486363aea36a374fcfe156604e7b"
+    },
+    "metrics.json": {
+      "bytes": 36023,
+      "sha256": "f504c43d4f57b042a3a6f063e86d55307f5fc7d85394c16c98c5a716ae1e3984"
+    },
+    "predictions.csv": {
+      "bytes": 13927,
+      "sha256": "6dc147b4c316ffe7f7669df09dbcda7e2343b0f53ce07c6e33d54ac9c41d3854"
+    },
+    "preprocessing.json": {
+      "bytes": 845,
+      "sha256": "b9c93695abf97824befc74865da3cba30a39bde7f84f4384cb20d69f3ffc08d7"
+    },
+    "split-manifest.json": {
+      "bytes": 2316,
+      "sha256": "005ce7d1b0b496d37b8000fde1edb5a26d7a5bf94e96aee1d2b9f49a32ec00d4"
+    }
+  },
+  "claim_level": "software_smoke_only",
+  "code": {
+    "commit": "1155b164afcfb0a515fd02f7edb501243810d955",
+    "dirty": false
+  },
+  "completed_at": "2026-12-29T08:22:40.693562+00:00",
+  "config_sha256": "3c834ecbfc9d4f4510f98e5fb51625dd6773f95ef63c581f0259753238c0b1d8",
+  "data_sha256": "349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "format": "jepa-ids-run-manifest-v1",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "arm64",
+    "mps_available": true,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "python": "3.12.13",
+    "requested_device": "cpu",
+    "torch": "2.16.0"
+  },
+  "resource_usage": {
+    "cloud_cost": null,
+    "cloud_cost_reason": "Local batch only; no managed job, paid API call, or cloud spending was used.",
+    "parameter_counts": {
+      "supervised_mlp": 545,
+      "temporal_jepa": 849
+    },
+    "trainable_parameter_counts": {
+      "supervised_mlp": 545,
+      "temporal_jepa": 9
+    },
+    "training_seconds_total": 0.4061657501151785
+  },
+  "root_relative_output": "jepa-ids-verify-smoke-cpu",
+  "run_id": "6297f501e76f8ea7",
+  "seeds": [
+    42
+  ],
+  "software": {
+    "numpy": "2.6.0",
+    "python": "3.12.13",
+    "torch": "2.16.0"
+  },
+  "split_counts": {
+    "test": 32,
+    "train": 96,
+    "validation": 32
+  },
+  "split_manifest_sha256": "349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278",
+  "started_at": "2026-12-29T08:22:40.277092+00:00"
+}

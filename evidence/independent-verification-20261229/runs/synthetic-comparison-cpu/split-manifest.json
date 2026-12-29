@@ -1,0 +1,150 @@
+{
+  "calibration": {
+    "class_counts": {
+      "0": 16,
+      "1": 16
+    },
+    "family_counts": {
+      "benign": 16,
+      "synthetic_attack_calibration": 16
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "66dcd3a5e084d29f49aca8dbbcc0bd86378a61a035453cab323cfc3fffbd7738",
+      "shape": [
+        32,
+        4,
+        8
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "fe822241f0c645dca71a17f7161f34acdac1beb6400ea3faf171786ab4e99ae0",
+      "shape": [
+        32
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "bcc9bcfc670935c6018dc26a74956a373b655f8930dd55ab074d816d7d233780",
+      "shape": [
+        32
+      ]
+    },
+    "sequences": 32,
+    "source_counts": {
+      "synthetic_calibration": 32
+    }
+  },
+  "test": {
+    "class_counts": {
+      "0": 16,
+      "1": 16
+    },
+    "family_counts": {
+      "benign": 16,
+      "synthetic_attack_test": 16
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "5c984cacb4362ca9d0001cc2d53619d7068401143fbaf8cb2f731fa2a0410228",
+      "shape": [
+        32,
+        4,
+        8
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "b648560803c6b44b7102c4f230e4f7659c56c8175f89ead605784fe642918d28",
+      "shape": [
+        32
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "bcc9bcfc670935c6018dc26a74956a373b655f8930dd55ab074d816d7d233780",
+      "shape": [
+        32
+      ]
+    },
+    "sequences": 32,
+    "source_counts": {
+      "synthetic_test": 32
+    }
+  },
+  "train": {
+    "class_counts": {
+      "0": 48,
+      "1": 48
+    },
+    "family_counts": {
+      "benign": 48,
+      "synthetic_attack_train": 48
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "7b7a20a3d207a278c772fe764cd00939ecd6787e11e57b7f9e12471a2f81f280",
+      "shape": [
+        96,
+        4,
+        8
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "937b545b27f71740e27f71f5bdfb317310002a11ff93a5e2d2711affdd87e7cf",
+      "shape": [
+        96
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "89bec042b172bd3f39b6cc1b73dc1d6529d1510473e799fe9777b3aaacca8e65",
+      "shape": [
+        96
+      ]
+    },
+    "sequences": 96,
+    "source_counts": {
+      "synthetic_train": 96
+    }
+  },
+  "validation": {
+    "class_counts": {
+      "0": 16,
+      "1": 16
+    },
+    "family_counts": {
+      "benign": 16,
+      "synthetic_attack_validation": 16
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "f1ddd4c75e9f620468736b3760fadb4aea2c85276eb661622c69dff6a601272a",
+      "shape": [
+        32,
+        4,
+        8
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "cb4daf28893f064a19dbc8e5bbdb7e5d06ea47c920b671f3851e5b5229f73477",
+      "shape": [
+        32
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "bcc9bcfc670935c6018dc26a74956a373b655f8930dd55ab074d816d7d233780",
+      "shape": [
+        32
+      ]
+    },
+    "sequences": 32,
+    "source_counts": {
+      "synthetic_validation": 32
+    }
+  }
+}
