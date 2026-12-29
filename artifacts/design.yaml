@@ -1103,7 +1103,7 @@ artifacts:
     title: Integrated runtime and research planning contract
     status: draft
     description: >
-      Checks that the integrated plan includes every requested workstream, preserves approval and claim boundaries, is discoverable, and links the new draft Rivet artifacts and EXP-006.
+      Checks that the integrated plan and Rust runtime contract include every requested workstream and decision gate, preserve approval and claim boundaries, are discoverable, and link the new draft Rivet artifacts and EXP-006.
     tags: [verification, planning, traceability]
     fields:
       method: automated-test

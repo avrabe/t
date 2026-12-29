@@ -604,6 +604,28 @@ class ProjectContractTests(unittest.TestCase):
             "copilot",
         ):
             self.assertIn(term, plan)
+        contract = (ROOT / "docs" / "rust-runtime-contract.md").read_text().lower()
+        for term in (
+            "404ac7d124086e2762376a1f407eb7ee89736e3d",
+            "1.101.0",
+            "1.99.1",
+            "license",
+            "cargo.lock",
+            "serde",
+            "sha2",
+            "float64",
+            "float32",
+            "encoder.0.weight",
+            "predictor.*",
+            "target_encoder.*",
+            "0.564507246017456",
+            "529433416544c7c96264ebd69c65fd21a11b461ab336543bbcaf0bdff233b3dc",
+            "duplicate",
+            "create-new",
+            "exit 78",
+            "golden",
+        ):
+            self.assertIn(term, contract)
         for artifact_id in (
             "REQ-026", "REQ-027",
             "DD-008", "DD-009", "DD-010", "DD-011",
@@ -624,6 +646,9 @@ class ProjectContractTests(unittest.TestCase):
         filename = "integrated-runtime-research-plan.md"
         self.assertIn(f"docs/{filename}", (ROOT / "README.md").read_text())
         self.assertIn(filename, (ROOT / "docs" / "improvement-plan.md").read_text())
+        contract_filename = "rust-runtime-contract.md"
+        self.assertIn(f"docs/{contract_filename}", (ROOT / "README.md").read_text())
+        self.assertIn(contract_filename, (ROOT / "docs" / "improvement-plan.md").read_text())
 
 
 if __name__ == "__main__":

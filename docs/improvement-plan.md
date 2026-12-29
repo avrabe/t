@@ -4,7 +4,7 @@ Snapshot: **2026-12-29**. This plan converts the AlphaXiv and local-data review 
 
 ## Integrated follow-on plan
 
-The [integrated runtime and research plan](integrated-runtime-research-plan.md) adds the proposed Rust-only target runtime and Zwinger adapter, Raspberry Pi/Mac mini/MacBook/Linux validation, NF3/GeNIS/MAWIFlow and external-baseline approvals, draft EXP-006 offline pattern lab, Apple Silicon diagnostic and PR #6 hold, and a Zwinger-style layered falsification regime. It is proposed documentation only: it does not implement those systems, approve payloads/dependencies/training, or change the gates below.
+The [integrated runtime and research plan](integrated-runtime-research-plan.md) adds the proposed Rust-only target runtime and Zwinger adapter, Raspberry Pi/Mac mini/MacBook/Linux validation, NF3/GeNIS/MAWIFlow and external-baseline approvals, draft EXP-006 offline pattern lab, Apple Silicon diagnostic and PR #6 hold, and a Zwinger-style layered falsification regime. The [Rust runtime contract](rust-runtime-contract.md) now records the proposed crate, toolchain, bundle, dependency, and golden-parity decisions at base `404ac7d`. These are proposed documents only: they do not implement those systems, approve payloads/dependencies/training, or change the gates below.
 
 ## Current research priorities
 

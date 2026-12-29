@@ -10,7 +10,7 @@ No operational detector has been validated, no research experiment has been froz
 
 The research snapshot is dated **2026-12-29**. The current evidence does not establish LeCun-style JEPA as state of the art for intrusion detection. The project exists to test that hypothesis rather than assume it.
 
-The [integrated follow-on plan](docs/integrated-runtime-research-plan.md) proposes a future **Rust-only target runtime** and thin Zwinger adapter for offline replay. No Rust runtime or Zwinger adapter is implemented yet; the current executable prototype remains Python/PyTorch offline research software, and the plan grants no new data, dependency, training, device, or deployment approval.
+The [integrated follow-on plan](docs/integrated-runtime-research-plan.md) proposes a future **Rust-only target runtime** and thin Zwinger adapter for offline replay. The [detailed Rust runtime contract](docs/rust-runtime-contract.md) records the proposed bundle, dependency, toolchain, and golden-parity gates. No Rust runtime or Zwinger adapter is implemented yet; the current executable prototype remains Python/PyTorch offline research software, and these documents grant no new data, dependency, training, device, or deployment approval.
 
 Start with **[the prototype runbook](docs/prototype-runbook.md)** for exact bootstrap, check, synthetic training, approved reference training, evaluation, and comparison commands. **[Measured run evidence](evidence/README.md)** is under `evidence/`; each run directory can be verified without the source CSV.
 
@@ -56,6 +56,7 @@ A positive result at one level is not evidence for the others.
 - `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
 - `docs/improvement-plan.md`: literature-informed next improvements, implementation status, and remaining approval gates.
 - `docs/integrated-runtime-research-plan.md`: proposed Rust-only runtime, Zwinger adapter, device matrix, dataset/baseline/pattern-lab approvals, Apple/PR #6 holds, and layered falsification regime; no implementation or new approval is granted.
+- `docs/rust-runtime-contract.md`: draft crate, toolchain, dependency, model-bundle, numeric, and golden-parity decisions at base `404ac7d`; no Rust code or dependency installation is included.
 - `docs/agent-handoff.md`: reusable GitHub issue/PR template and safety rules for local/remote agent collaboration.
 - `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
 - `configs/`: deterministic synthetic, five-arm calibration comparison, nine-arm P0 controls, six-arm Event-P1 controls, CPU representation controls, and gated reference smoke configurations.

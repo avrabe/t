@@ -17,7 +17,7 @@ Snapshot: **2026-12-29 15:49 UTC**. Status: **proposed only**. This document int
 | Order | Workstream | Permitted next artifact | Blocking dependency |
 | --- | --- | --- | --- |
 | 0 | Preserve Apple Silicon and PR #6 gates | Numeric mismatch diagnostic and review memo on a separate exact-base branch | No tolerance change, MPS run, issue #4/#5 work, or PR #6 merge without the required evidence and human decision |
-| 1 | Rust runtime contract | Crate/dependency proposal, model-bundle schema, supported-operator register, golden-fixture plan | Human review of Rust crates, licenses, toolchain, and bundle format |
+| 1 | Rust runtime contract | [Rust runtime/dependency and golden-parity contract](rust-runtime-contract.md), drafted at `404ac7d`; no implementation | Human review of Rust crates, licenses, toolchain, project license, and bundle format |
 | 2 | Standalone Rust replay | `jepa-ids-replay` binary and synthetic golden fixtures | Order 1 approved; no Python on the target path |
 | 3 | Zwinger adapter | Generic offline-replay profiles, profile tests, and integration runbook | Order 2 passes standalone; Zwinger profile and binary remain outside write grants |
 | 4 | Device validation | Raspberry Pi, Mac mini, MacBook, and approved Linux cloud evidence packages | Order 3 passes on Linux; each device has an exact-base handoff |
