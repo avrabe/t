@@ -1,0 +1,30 @@
+SUPPORTED_BASE_ARMS = {
+    "supervised_mlp",
+    "supervised_linear",
+    "supervised_temporal",
+    "random_temporal",
+    "temporal_jepa",
+    "temporal_value_only",
+    "temporal_latent_zero",
+    "quantile_control",
+}
+
+CONTROL_SUFFIXES = {
+    "_train_threshold": "train_threshold",
+    "_class_weight": "class_weight",
+    "_ros": "ros",
+}
+
+
+def control_kind(arm):
+    for suffix, kind in CONTROL_SUFFIXES.items():
+        if arm.endswith(suffix):
+            return kind
+    return None
+
+
+def base_arm_name(arm):
+    for suffix in CONTROL_SUFFIXES:
+        if arm.endswith(suffix):
+            return arm[:-len(suffix)]
+    return arm

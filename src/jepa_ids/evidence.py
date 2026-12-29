@@ -2,6 +2,7 @@ import csv
 import json
 from pathlib import Path
 
+from .arms import base_arm_name, control_kind
 from .config import canonical_json, config_digest, sha256_bytes, sha256_file
 from .errors import GateError
 from .metrics import classification_metrics, family_classification_metrics, select_validation_threshold
@@ -88,6 +89,19 @@ def _verify_checkpoint(record, root, arm, seed, selection_split, threshold, erro
         errors.append(f"checkpoint threshold split does not match metrics for {arm} seed {seed}")
     if saved.get("threshold") != threshold:
         errors.append(f"checkpoint threshold does not match metrics for {arm} seed {seed}")
+    if saved.get("arm") != arm:
+        errors.append(f"checkpoint arm does not match metrics for {arm} seed {seed}")
+    if "base_arm" in record:
+        if saved.get("base_arm") != record["base_arm"] or record["base_arm"] != base_arm_name(arm):
+            errors.append(f"checkpoint base arm does not match metrics for {arm} seed {seed}")
+        if saved.get("control_kind") != record.get("control_kind") or record.get("control_kind") != control_kind(arm):
+            errors.append(f"checkpoint control kind does not match metrics for {arm} seed {seed}")
+        for field in ("objective", "control_report", "plateau", "representation_diagnostics"):
+            if saved.get(field) != record.get(field):
+                errors.append(f"checkpoint {field} does not match metrics for {arm} seed {seed}")
+        diagnostics = record.get("representation_diagnostics")
+        if diagnostics is not None and diagnostics.get("split") != "validation":
+            errors.append(f"representation diagnostics are not validation-only for {arm} seed {seed}")
 
 
 def verify_run(run_dir):
@@ -160,6 +174,23 @@ def verify_run(run_dir):
                     errors.append(f"data-quality row count does not match raw split {name}")
             if audit.get("quality_gate") == "research" and quality.get("research_gate", {}).get("status") == "blocked":
                 errors.append("research run contains a blocked data-quality gate")
+    grouped_fold_count = config.get("controls", {}).get("grouped_folds", 0)
+    grouped_path = root / "grouped-folds.json"
+    if grouped_fold_count:
+        if not grouped_path.is_file():
+            errors.append("missing artifact: grouped-folds.json")
+        else:
+            grouped = _read_json(grouped_path)
+            if grouped.get("format") != "jepa-ids-grouped-folds-v1":
+                errors.append("unsupported grouped-fold fixture format")
+            if grouped.get("fold_count") != grouped_fold_count or len(grouped.get("folds", [])) != grouped_fold_count:
+                errors.append("grouped-fold count does not match config")
+            for fold in grouped.get("folds", []):
+                if fold.get("group_overlap") != 0 or fold.get("row_id_overlap") != 0:
+                    errors.append(f"grouped fold {fold.get('origin')} contains overlap")
+                partitions = fold.get("partitions", {})
+                if set(partitions) != {"train", "validation", "calibration", "holdout"}:
+                    errors.append(f"grouped fold {fold.get('origin')} has incomplete partitions")
     if manifest["software"] != metrics.get("software") or manifest["resource_usage"] != metrics.get("resource_usage"):
         errors.append("manifest software or resource usage does not match metrics")
     if not metrics.get("records"):
@@ -174,10 +205,13 @@ def verify_run(run_dir):
     if not prediction_rows:
         errors.append("predictions.csv contains no rows")
     recomputed = []
-    expected_source = config.get("evaluation", {}).get("threshold_source", "validation")
-    minimum_recall = config.get("evaluation", {}).get("min_validation_recall", 0.0)
+    evaluation_config = config.get("evaluation", {})
+    expected_source = evaluation_config.get("threshold_source", "validation")
+    source_overrides = evaluation_config.get("threshold_source_overrides", {})
+    minimum_recall = evaluation_config.get("min_validation_recall", 0.0)
     for record in metrics.get("records", []):
         arm = record["arm"]
+        arm_source = source_overrides.get(arm, expected_source)
         seed = str(record["seed"])
 
         def rows_for(split):
@@ -194,7 +228,7 @@ def verify_run(run_dir):
         selection = record["threshold_selection"]
         threshold = float(selection["threshold"])
         selection_split = selection.get("selection_split")
-        if selection_split != expected_source:
+        if selection_split != arm_source:
             errors.append(f"threshold split does not match config for {arm} seed {seed}")
         selection_metrics = selection.get("selection_metrics", selection.get("validation_metrics", {}))
         selected_recall = selection_metrics.get("recall")
@@ -202,7 +236,7 @@ def verify_run(run_dir):
             errors.append(f"threshold violates minimum recall for {arm} seed {seed}")
         actual = classification_metrics(labels, scores, threshold)
         _compare_classification(actual, record["test"], f"test metric for {arm} seed {seed}", errors)
-        for split in ("validation", "calibration"):
+        for split in ("training", "validation", "calibration"):
             if split not in record:
                 continue
             split_rows = rows_for(split)
@@ -232,7 +266,7 @@ def verify_run(run_dir):
                     errors.append(f"threshold is not the configured selection-split optimum for {arm} seed {seed}")
                 selection_actual = classification_metrics(selection_labels, selection_scores, threshold)
                 _compare_classification(selection_actual, selection_metrics, f"threshold-selection metric for {arm} seed {seed}", errors)
-        for split in ("validation", "calibration", "test"):
+        for split in ("training", "validation", "calibration", "test"):
             _verify_family_metrics(record, prediction_rows, arm, seed, split, threshold, errors)
         _verify_checkpoint(record, root, arm, seed, selection_split, threshold, errors)
         recomputed.append({"arm": arm, "seed": record["seed"], "test_rows": len(rows)})

@@ -371,6 +371,52 @@ class ProjectContractTests(unittest.TestCase):
             link_targets(get_artifact("VER-016"), "verifies"),
         )
 
+    def test_p0_and_approval_plan_contract(self):
+        # rivet: verifies REQ-022
+        # rivet: verifies REQ-023
+        # rivet: verifies REQ-016
+        # rivet: verifies REQ-005
+        # rivet: verifies REQ-009
+        config = json.loads((ROOT / "configs" / "p0-controls.json").read_text())
+        self.assertEqual(9, len(config["arms"]))
+        self.assertEqual([42, 43, 44], config["seeds"])
+        self.assertEqual(3, config["controls"]["grouped_folds"])
+        self.assertEqual(
+            "training",
+            config["evaluation"]["threshold_source_overrides"]["supervised_linear_train_threshold"],
+        )
+        self.assertTrue((ROOT / "scripts" / "p0-controls.sh").is_file())
+        self.assertIn("configs/p0-controls.json", (ROOT / ".github" / "workflows" / "verify.yml").read_text())
+        mawi = (ROOT / "docs" / "mawiflow-approval-plan.md").read_text().lower()
+        for term in (
+            "metadata-only",
+            "d7910039ac7849705b2d3c6bcfd80db8a47d1189",
+            "2506.17041v1",
+            "6.5 tb",
+            "sha-256",
+            "sealed final",
+            "no data approval",
+        ):
+            self.assertIn(term, mawi)
+        external = (ROOT / "docs" / "external-baselines-approval-plan.md").read_text().lower()
+        for term in (
+            "no package has been installed",
+            "huggingface-hub",
+            "24.5 h100 gpu-days",
+            "79 gb",
+            "cc by-nc 4.0",
+            "checkpoint auto-download",
+            "hard budget",
+        ):
+            self.assertIn(term, external)
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("docs/mawiflow-approval-plan.md", readme)
+        self.assertIn("docs/external-baselines-approval-plan.md", readme)
+        self.assertIn("REQ-022", link_targets(get_artifact("FEAT-024"), "satisfies"))
+        self.assertIn("REQ-023", link_targets(get_artifact("FEAT-025"), "satisfies"))
+        self.assertIn("REQ-022", link_targets(get_artifact("VER-017"), "verifies"))
+        self.assertIn("REQ-023", link_targets(get_artifact("VER-018"), "verifies"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -147,8 +147,8 @@ def select_validation_threshold(y, scores, target_fpr, min_recall=0.0, selection
         raise GateError("Threshold selection requires both binary classes")
     if not math.isfinite(min_recall) or not 0 <= min_recall <= 1:
         raise GateError("min_recall must be finite and between 0 and 1")
-    if selection_split not in {"validation", "calibration"}:
-        raise GateError("selection_split must be validation or calibration")
+    if selection_split not in {"training", "validation", "calibration"}:
+        raise GateError("selection_split must be training, validation, or calibration")
     candidates = np.unique(scores)
     candidates = np.r_[candidates, np.nextafter(float(np.max(scores)), float("inf"))]
     best = None

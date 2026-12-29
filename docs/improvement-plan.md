@@ -11,7 +11,7 @@ The [focused 2026-12-29 research memo](research-2026-12-29.md) adds new tabular 
 3. Add effective-rank/cosine/variance collapse diagnostics and matched value-only/latent-weight-zero controls with per-arm plateau records.
 4. Reproduce Random Forest/XGBoost and separately versioned TabICL arms before larger JEPA variants. External dependencies, checkpoints, licenses, and compute remain separate approvals.
 
-The next small implementation candidate is a synthetic-only P0 evaluation package using existing dependencies. It has not been implemented or approved by this document. Issue #2 still awaits the Mac mini report; MPS remains unverified.
+The synthetic-only P0 evaluation package is now implemented with existing NumPy/PyTorch dependencies in `configs/p0-controls.json` and `scripts/p0-controls.sh`. It adds the trivial/resampling controls, grouped fixtures, collapse diagnostics, matched objectives, plateau records, requirement-linked tests, and legacy-checkpoint reload coverage. Its results remain software smoke evidence, not research approval or an IDS verdict. Issue #2 still awaits the Mac mini report; MPS remains unverified.
 
 ## Implemented in phase 2
 
@@ -83,6 +83,12 @@ New evidence includes:
 
 Runs record total and trainable parameter counts and reload every checkpoint. This is a broader software comparison, not a capacity- or compute-matched scientific ablation.
 
+### 6. Synthetic P0 controls and collapse diagnostics
+
+`configs/p0-controls.json` runs nine arms over three seeds without new dependencies. It includes a training-only median/IQR quantile control, an explicit training-threshold linear control, class-weight and random-oversampling linear controls, random/frozen encoders, and matched temporal value-only/latent-weight-zero/latent arms. Grouped fixtures report zero group/row overlap and retain a repeated-final-fixture-holdout caution. Validation-only target/predictor diagnostics record effective rank, cosine, variance, and energy; per-arm plateau records and checkpoint metadata are verified. Existing temporal state keys and a committed legacy checkpoint remain loadable.
+
+The focused tests verify nine records and 336 predictions for the one-seed small fixture, paired linear validation scores, matched temporal parameter counts, and evidence recomputation. These are software contracts, not evidence that any arm detects real attacks.
+
 ## Measured problems that motivated the gates
 
 The read-only audit of the pinned source found:
@@ -102,9 +108,9 @@ The following are **not** silently implemented or claimed complete:
 
 1. **Full-source or expanded-data retraining.** Requires a new explicit data/training approval after de-duplication, label review, and split repair.
 2. **A confirmatory final holdout.** The current CIC test split has been inspected during development and is not untouched. A new holdout and frozen card are required.
-3. **External datasets and cross-network evaluation.** Requires dataset rights, a common exporter/feature audit, and separate approval.
-4. **Official T-JEPA, LeJEPA/SIGReg, dense V-JEPA-style objectives, XGBoost, Random Forest, TabICL/TabPFN, and other external baselines.** These need implementation review and, where applicable, new dependencies and license/compute review. TabICL code is BSD-3-Clause but checkpoint terms require review; LeJEPA's current repository is CC BY-NC 4.0; TabPFN weights have separate research/production restrictions. The current local arms do not impersonate those methods.
-5. **Grouped repeated-split confidence intervals and operational alert budgets.** Require group identifiers, timestamps or observation windows, and a pre-registered operations budget.
+3. **External datasets and cross-network evaluation.** Requires dataset rights, a common exporter/feature audit, and separate approval. See the [MAWIFlow metadata-first approval plan](mawiflow-approval-plan.md); neither the raw corpus nor a processed sample is approved.
+4. **Official T-JEPA, LeJEPA/SIGReg, dense V-JEPA-style objectives, XGBoost, Random Forest, TabICL/TabPFN, and other external baselines.** These need implementation review and, where applicable, new dependencies and license/compute review. TabICL code is BSD-3-Clause but checkpoint terms require review; LeJEPA's current repository is CC BY-NC 4.0; TabPFN weights have separate research/production restrictions. The current local arms do not impersonate those methods. See the [external-baseline approval plan](external-baselines-approval-plan.md); no installation or checkpoint download is approved.
+5. **Grouped repeated-split confidence intervals and operational alert budgets on real data.** Synthetic grouped fixtures are implemented, but research intervals still require verified group identifiers, timestamps or observation windows, and a pre-registered operations budget.
 6. **Apple Silicon MPS validation.** Requires an actual completed run on Apple hardware; CPU tests do not establish MPS correctness. Issue #2 contains the review-only Mac mini assignment, but no report had been received when the 2026-12-29 research memo was written.
 7. **Action-conditioned world models or defensive response.** Requires a separate simulator and safety review. No live infrastructure may be used.
 

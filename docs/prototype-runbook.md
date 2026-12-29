@@ -9,8 +9,8 @@ It is **not** a full I-JEPA or V-JEPA implementation, a capacity- or compute-mat
 A next agent should read, in order:
 
 1. `README.md`, this runbook, and `docs/improvement-plan.md`.
-2. `configs/smoke.json`, `configs/comparison.json`, `configs/reference-smoke.json`, and `references/cic-ids2017-smoke.json`.
-3. `REQ-013` through `REQ-020` in `artifacts/requirements.yaml` and their links in `artifacts/design.yaml`.
+2. `configs/smoke.json`, `configs/comparison.json`, `configs/p0-controls.json`, `configs/reference-smoke.json`, and `references/cic-ids2017-smoke.json`.
+3. `REQ-013` through `REQ-023` in `artifacts/requirements.yaml` and their links in `artifacts/design.yaml`.
 4. `docs/experiment-plan.md` before proposing any real research experiment.
 
 Work locally. Do not start a public service, tunnel, broad listener, live-network response, managed training job, or paid API workload. Do not begin an autonomous or timed work loop.
@@ -30,6 +30,7 @@ export RIVET="$JEPA_IDS_TOOLS/rivet"
 bash scripts/check.sh
 bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
+bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
 ```
 
 `boot.sh` creates an isolated virtual environment, installs NumPy and PyTorch, and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
@@ -53,6 +54,16 @@ bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
 ```
 
 The equivalent individual commands are `python -m jepa_ids train --config configs/comparison.json --device cpu --output /tmp/jepa-ids-comparison-output` followed by `python -m jepa_ids evaluate --run-dir /tmp/jepa-ids-comparison-output`, with `PYTHONPATH` set to `src`.
+
+Run the synthetic-only P0 control package with:
+
+```bash
+bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
+```
+
+`configs/p0-controls.json` uses three seeds and nine arms: linear, linear with a training-selected threshold, class-weighted linear, random-oversampled linear, a zero-trainable-parameter median/IQR quantile control, random frozen temporal, latent-weight-zero temporal, value-only temporal, and latent-prediction temporal. The value objective reconstructs the mean of the first `latent_dim` raw features over time through the existing predictor; the latent-weight-zero arm skips pretext fitting and trains only the detector. These arms share temporal state-dict keys, and the legacy checkpoint reload is tested.
+
+The config writes `grouped-folds.json` with three rolling synthetic capture-group fixtures. Every fold checks train/validation/calibration/holdout group and row-ID overlap. The final fixture holdout repeats across development origins, so this file is a software fixture and **not** a sealed confirmatory holdout. Target/predictor effective rank, standard rank, pairwise and paired cosine, variance, and singular-value energy are computed on validation only. Plateau metadata records best epoch/loss, patience, min-delta, completed epochs, and early-stop status. None of these diagnostics alone establishes representation quality or JEPA superiority.
 
 MPS selection support is present, but MPS execution is **untested** in the original Linux CPU-only environment. `mps_tested` becomes true only in the hardware record of a run that actually completes on MPS; do not infer Apple Silicon correctness from CPU tests.
 
@@ -111,7 +122,7 @@ The equivalent CLI is `python -m jepa_ids audit-reference --manifest references/
 
 ### Synthetic default
 
-`configs/smoke.json` uses seed 42, eight features, sequence length four, and 96/32/32 train/validation/test sequences. `configs/comparison.json` adds 32 calibration sequences and five local arms. Data generation is deterministic. These exercise software only; they are not IDS evidence.
+`configs/smoke.json` uses seed 42, eight features, sequence length four, and 96/32/32 train/validation/test sequences. `configs/comparison.json` adds 32 calibration sequences and five local arms. `configs/p0-controls.json` uses 96/32/32/32 train/validation/calibration/test sequences, six synthetic capture groups, three grouped development fixtures, and seeds 42/43/44. Data generation is deterministic. These exercise software only; they are not IDS evidence.
 
 ### Reference smoke
 
@@ -129,7 +140,7 @@ Subset selection is label-stratified for software coverage, not representative b
 
 ### Thresholding and metrics
 
-Thresholds maximize recall subject to `target_fpr` and `min_validation_recall` on the configured validation or calibration split, then apply unchanged to test data. New configs default to a 0.05 recall floor; explicit legacy smoke exceptions use 0.0 to keep weak arms visible. Missing calibration data or an infeasible strict operating point fails before test evaluation. The `0.05` FPR value is a smoke configuration, not a pre-registered operational false-alert budget. Selection-split FPR does not guarantee test FPR under shift.
+Thresholds maximize recall subject to `target_fpr` and `min_validation_recall` on the configured training, validation, or calibration split, then apply unchanged to test data. Training selection is available only through an explicit per-arm override for the designated threshold-only control; other arms reject that override. New configs default to a 0.05 recall floor; explicit legacy smoke exceptions use 0.0 to keep weak arms visible. Missing calibration data or an infeasible strict operating point fails before test evaluation. The `0.05` FPR value is a smoke configuration, not a pre-registered operational false-alert budget. Selection-split FPR does not guarantee test FPR under shift.
 
 Metrics include overall and per-family confusion matrices, accuracy, precision, recall, FPR, F1, PR-AUC as average precision, ROC-AUC, Brier score, expected calibration error, false positives per 10,000 benign flows, Wilson intervals, inference latency, and throughput. Operational rates use the saved evaluation prior and are not forecasts. Wilson intervals assume row independence; overlapping windows and grouped captures require group-aware intervals. Timings are single local passes, not production benchmarks. One-seed normal confidence intervals are null with a reason.
 
@@ -155,6 +166,7 @@ config.json
 data-audit.json
 split-manifest.json
 preprocessing.json
+grouped-folds.json  # only when controls.grouped_folds is nonzero
 checkpoints/<arm>-seed<seed>.json
 predictions.csv
 metrics.json
@@ -162,7 +174,7 @@ comparison.md
 run-manifest.json
 ```
 
-The manifest hashes every other run file. It also records the code commit/dirty state, effective config, data and split hashes, seeds, split counts, hardware, software, resource usage, approval note, and claim level. `evaluate` checks safe relative paths, hashes and byte counts, saved config/split consistency, data-quality and window-context counts, checkpoint hashes and threshold splits, and overall/per-family metrics recomputed from saved predictions. It remains compatible with the original evidence format and does not independently retrain the model.
+The manifest hashes every other run file. It also records the code commit/dirty state, effective config, data and split hashes, seeds, split counts, hardware, software, resource usage, approval note, and claim level. `evaluate` checks safe relative paths, hashes and byte counts, saved config/split consistency, data-quality and window-context counts, checkpoint hashes and per-arm threshold splits, grouped-fold overlap records when configured, checkpoint/control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. It remains compatible with the original evidence format and does not independently retrain the model.
 
 To compare separate synthetic and reference runs without treating them as scientifically comparable:
 
@@ -180,6 +192,10 @@ Committed measured runs (summarized in `evidence/README.md`) can be verified wit
 "$PY" -m jepa_ids evaluate --run-dir evidence/reference-smoke
 "$PY" -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke --output "${TMPDIR:-/tmp}/jepa-ids-evidence-comparison.md"
 ```
+
+## Approval-only external work
+
+[The MAWIFlow plan](mawiflow-approval-plan.md) is metadata-first and reconciles rights, exact hashes, label semantics, feature roles, capture/entity groups, and split manifests before any small processed-sample approval. It does not approve the approximately 6.5 TB raw corpus. [The external-baseline plan](external-baselines-approval-plan.md) records dependency, checkpoint-license, memory, and cost gates for Random Forest, XGBoost, TabICL, TabPFN, LeJEPA, and larger benchmarks. Neither plan authorizes downloads, installs, API calls, external training, or paid work.
 
 ## Evidence boundaries and next research step
 

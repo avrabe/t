@@ -4,7 +4,7 @@ A research prototype backlog for testing whether **Joint-Embedding Predictive Ar
 
 ## Status
 
-This repository contains both a planning/evidence baseline and an executable **local software-smoke prototype**. It trains five local arms—linear, MLP, supervised temporal, frozen random temporal, and simplified temporal latent prediction—with separate validation/calibration threshold selection on deterministic synthetic data. An explicitly approved, pinned reference subset remains available for smoke training.
+This repository contains both a planning/evidence baseline and an executable **local software-smoke prototype**. It trains five local arms—linear, MLP, supervised temporal, frozen random temporal, and simplified temporal latent prediction—with separate validation/calibration threshold selection on deterministic synthetic data. A separate nine-arm P0 config adds trivial quantile/threshold controls, class weighting, random oversampling, grouped fixtures, collapse diagnostics, and matched value/latent-zero arms. An explicitly approved, pinned reference subset remains available for smoke training.
 
 No operational detector has been validated, no research experiment has been frozen, and no state-of-the-art, drift-robustness, deployment, or autonomous-response claim is made. The temporal arm is not a full I-JEPA/V-JEPA implementation, and the arms are not capacity- or compute-matched scientific ablations.
 
@@ -44,13 +44,15 @@ A positive result at one level is not evidence for the others.
 - `artifacts/security.yaml`: a small optional threat-to-verification traceability chain.
 - `docs/research-landscape.md`: GEPA/JEPA terminology, AMI Labs timeline, company approaches, and IDS evidence.
 - `docs/research-2026-12-29.md`: prioritized modern JEPA/tabular-baseline evidence and the repaired data/split protocol.
+- `docs/mawiflow-approval-plan.md`: metadata-first rights, hash, label, and split gates; no dataset download is approved.
+- `docs/external-baselines-approval-plan.md`: dependency, checkpoint-license, memory, and cost gates; no installation or checkpoint download is approved.
 - `docs/experiment-plan.md`: proposed splits, baselines, metrics, evidence package, and decision rules.
 - `docs/idea-backlog.md`: prioritized follow-up ideas and their falsification tests.
 - `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
 - `docs/improvement-plan.md`: literature-informed next improvements, implementation status, and remaining approval gates.
 - `docs/agent-handoff.md`: reusable GitHub issue/PR template and safety rules for local/remote agent collaboration.
 - `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
-- `configs/`: deterministic synthetic, five-arm calibration comparison, and gated reference smoke configurations.
+- `configs/`: deterministic synthetic, five-arm calibration comparison, nine-arm P0 controls, and gated reference smoke configurations.
 - `references/cic-ids2017-smoke.json`: pinned source, hashes, subset selection, features, labels, and source holdouts; CSV data is not committed.
 - `scripts/`: isolated bootstrap, Rivet installation, checks, and synthetic/reference smoke helpers.
 - `evidence/`: complete measured smoke-run directories and descriptive comparisons, when present.
@@ -72,11 +74,12 @@ export RIVET="$JEPA_IDS_TOOLS/rivet"
 bash scripts/check.sh
 bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
+bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
 ```
 
 Read-only reference auditing is available through `scripts/audit-reference.sh`; it requires the pinned manifest, exact data hash, and explicit real-data approval. It never trains a model.
 
-The smoke command trains the two legacy arms, evaluates saved evidence, and writes a comparison. The comparison command trains all five local arms with calibration-aware threshold selection. It uses synthetic data by default and starts no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment.
+The smoke command trains the two legacy arms, evaluates saved evidence, and writes a comparison. The comparison command trains all five local arms with calibration-aware threshold selection. The P0 command runs the nine synthetic control arms, grouped fixtures, and validation-only representation diagnostics. All use synthetic data by default and start no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment.
 
 ## Agent handoffs
 

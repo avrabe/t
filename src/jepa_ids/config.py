@@ -3,6 +3,7 @@ import json
 import math
 from pathlib import Path
 
+from .arms import SUPPORTED_BASE_ARMS, base_arm_name, control_kind
 from .errors import GateError
 
 
@@ -24,6 +25,7 @@ DEFAULT_CONFIG = {
         "reference_sha256": None,
         "max_rows_per_source_label": 32,
         "max_sequences_per_split": None,
+        "capture_groups": 1,
     },
     "model": {
         "hidden_dim": 16,
@@ -33,11 +35,17 @@ DEFAULT_CONFIG = {
         "detector_epochs": 3,
         "baseline_epochs": 4,
         "batch_size": 16,
+        "plateau_patience": None,
+        "plateau_min_delta": 0.0,
     },
     "evaluation": {
         "target_fpr": 0.05,
         "min_validation_recall": 0.05,
         "threshold_source": "validation",
+        "threshold_source_overrides": {},
+    },
+    "controls": {
+        "grouped_folds": 0,
     },
     "arms": ["supervised_mlp", "temporal_jepa"],
 }
@@ -81,11 +89,15 @@ def validate_config(config):
         raise GateError("seeds must be a non-empty list of unique non-negative integers")
     arms = config.get("arms")
     if not isinstance(arms, list) or not arms or any(
-        arm not in {"supervised_mlp", "supervised_linear", "supervised_temporal", "random_temporal", "temporal_jepa"} for arm in arms
+        not isinstance(arm, str) or base_arm_name(arm) not in SUPPORTED_BASE_ARMS for arm in arms
     ):
         raise GateError("arms contain an unsupported model")
     if len(set(arms)) != len(arms):
         raise GateError("arms must not contain duplicates")
+    for arm in arms:
+        kind = control_kind(arm)
+        if kind is not None and base_arm_name(arm) != "supervised_linear":
+            raise GateError(f"Control suffixes are restricted to supervised_linear: {arm}")
     data = config.get("data", {})
     if data.get("kind") not in {"synthetic", "reference"}:
         raise GateError("data.kind must be synthetic or reference")
@@ -114,6 +126,24 @@ def validate_config(config):
     max_sequences = data.get("max_sequences_per_split")
     if max_sequences is not None and (not isinstance(max_sequences, int) or isinstance(max_sequences, bool) or max_sequences <= 0):
         raise GateError("data.max_sequences_per_split must be null or a positive integer")
+    capture_groups = data.get("capture_groups", 1)
+    if not isinstance(capture_groups, int) or isinstance(capture_groups, bool) or capture_groups <= 0:
+        raise GateError("data.capture_groups must be a positive integer")
+    if capture_groups > 1:
+        if data["kind"] != "synthetic":
+            raise GateError("data.capture_groups greater than 1 is supported only for synthetic fixtures")
+        for key in ("train_sequences", "validation_sequences", "test_sequences"):
+            if data.get(key) < 2 * capture_groups:
+                raise GateError(f"data.{key} must provide at least two rows per capture group")
+        calibration = data.get("calibration_sequences")
+        if calibration is not None and calibration < 2 * capture_groups:
+            raise GateError("data.calibration_sequences must provide at least two rows per capture group")
+    controls = config.get("controls", {})
+    grouped_folds = controls.get("grouped_folds", 0)
+    if not isinstance(grouped_folds, int) or isinstance(grouped_folds, bool) or grouped_folds < 0:
+        raise GateError("controls.grouped_folds must be a non-negative integer")
+    if grouped_folds and (data["kind"] != "synthetic" or capture_groups < grouped_folds + 3):
+        raise GateError("grouped folds require synthetic data and at least grouped_folds + 3 capture groups")
     if data["kind"] == "reference":
         if not data.get("reference_path"):
             raise GateError("reference data requires data.reference_path")
@@ -127,16 +157,40 @@ def validate_config(config):
             raise GateError(f"model.{key} must be a positive integer")
     if not isinstance(model.get("learning_rate"), (int, float)) or isinstance(model.get("learning_rate"), bool) or not math.isfinite(model["learning_rate"]) or model["learning_rate"] <= 0:
         raise GateError("model.learning_rate must be finite and positive")
+    plateau_patience = model.get("plateau_patience")
+    if plateau_patience is not None and (
+        not isinstance(plateau_patience, int) or isinstance(plateau_patience, bool) or plateau_patience <= 0
+    ):
+        raise GateError("model.plateau_patience must be null or a positive integer")
+    plateau_min_delta = model.get("plateau_min_delta", 0.0)
+    if not isinstance(plateau_min_delta, (int, float)) or isinstance(plateau_min_delta, bool) or not math.isfinite(plateau_min_delta) or plateau_min_delta < 0:
+        raise GateError("model.plateau_min_delta must be finite and non-negative")
+    if "temporal_value_only" in arms and model["latent_dim"] > data["features"]:
+        raise GateError("temporal_value_only requires model.latent_dim <= data.features")
     evaluation = config.get("evaluation", {})
     target_fpr = evaluation.get("target_fpr")
     if not isinstance(target_fpr, (int, float)) or isinstance(target_fpr, bool) or not math.isfinite(target_fpr) or not 0 <= target_fpr <= 1:
         raise GateError("evaluation.target_fpr must be finite and between 0 and 1")
-    if evaluation.get("threshold_source") not in {"validation", "calibration"}:
-        raise GateError("evaluation.threshold_source must be validation or calibration")
+    threshold_sources = {"training", "validation", "calibration"}
+    if evaluation.get("threshold_source") not in threshold_sources:
+        raise GateError("evaluation.threshold_source must be training, validation, or calibration")
+    overrides = evaluation.get("threshold_source_overrides", {})
+    if not isinstance(overrides, dict) or any(arm not in arms for arm in overrides):
+        raise GateError("evaluation.threshold_source_overrides must be an object keyed by configured arms")
+    if any(value not in threshold_sources for value in overrides.values()):
+        raise GateError("threshold source overrides must be training, validation, or calibration")
+    for arm in arms:
+        kind = control_kind(arm)
+        source = overrides.get(arm, evaluation["threshold_source"])
+        if kind == "train_threshold" and overrides.get(arm) != "training":
+            raise GateError(f"{arm} requires an explicit training threshold-source override")
+        if kind != "train_threshold" and overrides.get(arm) == "training":
+            raise GateError(f"training threshold override is restricted to train-threshold controls: {arm}")
     min_recall = evaluation.get("min_validation_recall")
     if not isinstance(min_recall, (int, float)) or isinstance(min_recall, bool) or not math.isfinite(min_recall) or not 0 <= min_recall <= 1:
         raise GateError("evaluation.min_validation_recall must be finite and between 0 and 1")
-    if evaluation["threshold_source"] == "calibration" and data["kind"] == "synthetic" and data.get("calibration_sequences") is None:
+    selected_sources = {overrides.get(arm, evaluation["threshold_source"]) for arm in arms}
+    if "calibration" in selected_sources and data["kind"] == "synthetic" and data.get("calibration_sequences") is None:
         raise GateError("calibration threshold selection requires data.calibration_sequences for synthetic data")
 
 

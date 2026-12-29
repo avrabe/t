@@ -735,3 +735,65 @@ artifacts:
     links:
       - type: verifies
         target: REQ-009
+
+  - id: FEAT-024
+    type: feature
+    title: Synthetic trivial, threshold, resampling, and grouped-split controls
+    status: draft
+    description: >
+      A separate P0 configuration adds training-only quantile fitting, an explicit training-threshold control, class weighting, random oversampling, and rolling capture-group fixtures while preserving existing smoke configs and evidence.
+    tags: [evaluation, controls, synthetic, grouped-splits]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given the P0 config, when all controls run, then nine arm/seed records and the expected row-wise predictions are emitted with loadable checkpoints.
+        - Given grouped fixtures, when folds are audited, then train/validation/calibration/holdout group and row overlaps are zero and the repeated final fixture holdout caution remains explicit.
+    links:
+      - type: satisfies
+        target: REQ-022
+
+  - id: FEAT-025
+    type: feature
+    title: Validation-only collapse diagnostics and matched objective arms
+    status: draft
+    description: >
+      Temporal value-only, latent-weight-zero, and latent-prediction arms share the existing architecture and state keys, with target/predictor diagnostics and plateau records stored in metrics and checkpoints.
+    tags: [jepa, collapse, matched-controls, diagnostics]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given temporal control arms, when metrics are inspected, then target/predictor effective rank, cosine, variance, objective, and plateau fields are present and computed only on validation data.
+        - Given existing temporal-JEPA checkpoints, when models are rebuilt, then state-dict keys and loading remain compatible.
+    links:
+      - type: satisfies
+        target: REQ-023
+
+  - id: VER-017
+    type: verification
+    title: P0 trivial and resampling control regression tests
+    status: draft
+    description: >
+      Exercises training-only quantile and resampling behavior, threshold overrides, grouped folds, exact prediction counts, evidence verification, and checkpoint reloads.
+    tags: [verification, controls, grouped-splits]
+    fields:
+      method: automated-test
+      test-name: test_class_weight_and_oversampling_are_training_only and test_grouped_fixture_and_invalid_controls_fail_closed and test_p0_end_to_end_controls_and_evidence
+      test-location: tests/test_controls.py
+    links:
+      - type: verifies
+        target: REQ-022
+
+  - id: VER-018
+    type: verification
+    title: P0 collapse diagnostic and matched-arm regression tests
+    status: draft
+    description: >
+      Checks constant/random diagnostics, matched temporal parameter counts, value and latent-zero objectives, plateau records, validation-only reports, and compatible checkpoint states.
+    tags: [verification, collapse, matched-controls]
+    fields:
+      method: automated-test
+      test-name: test_quantile_and_representation_diagnostics and test_legacy_temporal_checkpoint_remains_loadable and test_p0_end_to_end_controls_and_evidence
+      test-location: tests/test_controls.py
+    links:
+      - type: verifies
+        target: REQ-023

@@ -9,8 +9,10 @@ from pathlib import Path
 
 import numpy as np
 
+from .arms import base_arm_name, control_kind
 from .config import canonical_json, config_digest, sha256_bytes, sha256_file, validate_config
-from .data import load_dataset, preprocessing_json, split_manifest
+from .controls import class_weight_report, oversample_minority, representation_diagnostics, rolling_capture_folds
+from .data import SplitData, load_dataset, preprocessing_json, split_manifest
 from .errors import GateError
 from .hardware import resolve_device
 from .metrics import aggregate_seed_metrics, classification_metrics, family_classification_metrics, select_validation_threshold
@@ -57,25 +59,93 @@ def _batches(torch, values, labels, batch_size, seed, device):
         yield values[index_tensor], labels[index_tensor]
 
 
-def _train_baseline(model, train, config, seed, device):
+def _plateau_state(config, status="active"):
+    patience = config["model"].get("plateau_patience")
+    return {
+        "enabled": patience is not None,
+        "status": status,
+        "patience": patience,
+        "min_delta": config["model"].get("plateau_min_delta", 0.0),
+        "best_epoch": None,
+        "best_loss": None,
+        "epochs_without_improvement": 0,
+        "plateaued": False,
+        "completed_epochs": 0,
+        "stopped_early": False,
+    }
+
+
+def _plateau_step(state, epoch, loss):
+    if not state["enabled"]:
+        return False
+    if state["best_loss"] is None or loss < state["best_loss"] - state["min_delta"]:
+        state["best_epoch"] = epoch
+        state["best_loss"] = float(loss)
+        state["epochs_without_improvement"] = 0
+    else:
+        state["epochs_without_improvement"] += 1
+    state["plateaued"] = state["epochs_without_improvement"] >= state["patience"]
+    return state["plateaued"]
+
+
+def _plateau_finish(state, losses, stopped_early):
+    state["completed_epochs"] = len(losses)
+    state["stopped_early"] = bool(stopped_early)
+    if not state["enabled"]:
+        state["status"] = "fixed_epochs"
+    elif stopped_early:
+        state["status"] = "stopped_at_plateau"
+    else:
+        state["status"] = "completed_without_plateau_stop"
+    return state
+
+
+def _epoch_loss(model, values, labels, optimizer, loss_function, batch_size, seed, device, pretext_objective=None):
     torch = _torch()
+    epoch_losses = []
+    for batch_values, batch_labels in _batches(torch, values, labels, batch_size, seed, device):
+        optimizer.zero_grad()
+        if pretext_objective is None:
+            loss = loss_function(model(batch_values), batch_labels)
+        else:
+            loss = model.pretext_loss(batch_values, pretext_objective)
+        loss.backward()
+        optimizer.step()
+        if pretext_objective is not None:
+            model.update_target_encoder()
+        epoch_losses.append(float(loss.detach().cpu()))
+    return float(np.mean(epoch_losses))
+
+
+def _train_baseline(model, train, config, seed, device, kind=None):
+    torch = _torch()
+    control_report = None
+    if kind == "ros":
+        train, control_report = oversample_minority(train, seed)
     model.to(device)
     model.train()
     optimizer = torch.optim.Adam((parameter for parameter in model.parameters() if parameter.requires_grad), lr=config["model"]["learning_rate"])
-    loss_function = torch.nn.BCEWithLogitsLoss()
+    if kind == "class_weight":
+        control_report = class_weight_report(train.y)
+        loss_function = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor(control_report["positive_weight"], dtype=torch.float32, device=device))
+    else:
+        loss_function = torch.nn.BCEWithLogitsLoss()
     values = torch.from_numpy(train.x).to(device)
     labels = torch.from_numpy(train.y.astype(np.float32)).to(device)
     losses = []
+    plateau = _plateau_state(config)
+    stopped = False
     for epoch in range(config["model"]["baseline_epochs"]):
-        epoch_losses = []
-        for batch_values, batch_labels in _batches(torch, values, labels, config["model"]["batch_size"], seed + epoch, device):
-            optimizer.zero_grad()
-            loss = loss_function(model(batch_values), batch_labels)
-            loss.backward()
-            optimizer.step()
-            epoch_losses.append(float(loss.detach().cpu()))
-        losses.append(float(np.mean(epoch_losses)))
-    return losses
+        loss = _epoch_loss(model, values, labels, optimizer, loss_function, config["model"]["batch_size"], seed + epoch, device)
+        losses.append(loss)
+        if _plateau_step(plateau, epoch, loss):
+            stopped = True
+            break
+    return {
+        "objective": "supervised_bce",
+        "epochs": losses,
+        "plateau": _plateau_finish(plateau, losses, stopped),
+    }, control_report
 
 
 def _train_detector(model, train, config, seed, device):
@@ -86,6 +156,8 @@ def _train_detector(model, train, config, seed, device):
     detector_optimizer = torch.optim.Adam(model.detector.parameters(), lr=config["model"]["learning_rate"])
     loss_function = torch.nn.BCEWithLogitsLoss()
     detector_losses = []
+    plateau = _plateau_state(config)
+    stopped = False
     model.train()
     for epoch in range(config["model"]["detector_epochs"]):
         epoch_losses = []
@@ -97,8 +169,16 @@ def _train_detector(model, train, config, seed, device):
             loss.backward()
             detector_optimizer.step()
             epoch_losses.append(float(loss.detach().cpu()))
-        detector_losses.append(float(np.mean(epoch_losses)))
-    return detector_losses
+        loss = float(np.mean(epoch_losses))
+        detector_losses.append(loss)
+        if _plateau_step(plateau, epoch, loss):
+            stopped = True
+            break
+    return {
+        "objective": "supervised_bce_on_frozen_latent",
+        "epochs": detector_losses,
+        "plateau": _plateau_finish(plateau, detector_losses, stopped),
+    }
 
 
 def _train_frozen_probe(model, train, config, seed, device):
@@ -107,33 +187,46 @@ def _train_frozen_probe(model, train, config, seed, device):
     return _train_detector(model, train, config, seed, device)
 
 
-def _train_temporal_jepa(model, train, config, seed, device):
+def _train_temporal_jepa(model, train, config, seed, device, objective="latent", skip_pretext=False):
     torch = _torch()
     model.to(device)
     values = torch.from_numpy(train.x).to(device)
     labels = torch.from_numpy(train.y.astype(np.float32)).to(device)
-    pretrain_optimizer = torch.optim.Adam(
-        list(model.encoder.parameters()) + list(model.predictor.parameters()),
-        lr=config["model"]["learning_rate"],
-    )
-    pretrain_losses = []
-    model.train()
-    for epoch in range(config["model"]["pretrain_epochs"]):
-        epoch_losses = []
-        for batch_values, _ in _batches(torch, values, labels, config["model"]["batch_size"], seed + epoch, device):
-            pretrain_optimizer.zero_grad()
-            loss = model.pretext_loss(batch_values)
-            loss.backward()
-            pretrain_optimizer.step()
-            model.update_target_encoder()
-            epoch_losses.append(float(loss.detach().cpu()))
-        pretrain_losses.append(float(np.mean(epoch_losses)))
+    if skip_pretext:
+        pretrain = {
+            "objective": objective,
+            "epochs": [],
+            "plateau": _plateau_state(config, "skipped_latent_weight_zero"),
+        }
+    else:
+        pretrain_optimizer = torch.optim.Adam(
+            list(model.encoder.parameters()) + list(model.predictor.parameters()),
+            lr=config["model"]["learning_rate"],
+        )
+        pretrain_losses = []
+        plateau = _plateau_state(config)
+        stopped = False
+        model.train()
+        for epoch in range(config["model"]["pretrain_epochs"]):
+            loss = _epoch_loss(
+                model, values, labels, pretrain_optimizer, None,
+                config["model"]["batch_size"], seed + epoch, device, objective,
+            )
+            pretrain_losses.append(loss)
+            if _plateau_step(plateau, epoch, loss):
+                stopped = True
+                break
+        pretrain = {
+            "objective": objective,
+            "epochs": pretrain_losses,
+            "plateau": _plateau_finish(plateau, pretrain_losses, stopped),
+        }
     for parameter in model.encoder.parameters():
         parameter.requires_grad_(False)
     for parameter in model.predictor.parameters():
         parameter.requires_grad_(False)
-    detector_losses = _train_detector(model, train, config, seed, device)
-    return {"pretrain": pretrain_losses, "detector": detector_losses}
+    detector = _train_detector(model, train, config, seed, device)
+    return {"pretrain": pretrain, "detector": detector}
 
 
 def _predict(model, split, device, batch_size=256):
@@ -160,7 +253,60 @@ def _predict(model, split, device, batch_size=256):
     }
 
 
-def _checkpoint(model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, split_hashes, threshold_source):
+def _representation_report(model, split, device, objective, batch_size=256):
+    if not hasattr(model, "diagnostic_outputs"):
+        return None
+    torch = _torch()
+    model.to(device)
+    model.eval()
+    targets = []
+    predictions = []
+    values = torch.from_numpy(split.x).to(device)
+    with torch.no_grad():
+        for start in range(0, len(values), batch_size):
+            target, predicted = model.diagnostic_outputs(values[start:start + batch_size], objective)
+            targets.append(target.detach().cpu().numpy())
+            predictions.append(predicted.detach().cpu().numpy())
+    target = np.concatenate(targets).astype(np.float64)
+    predicted = np.concatenate(predictions).astype(np.float64)
+    if np.allclose(target, predicted, rtol=0.0, atol=1e-12):
+        paired_cosine = 1.0
+    else:
+        target_norm = np.linalg.norm(target, axis=1, keepdims=True)
+        predicted_norm = np.linalg.norm(predicted, axis=1, keepdims=True)
+        target_normalized = np.divide(target, target_norm, out=np.zeros_like(target), where=target_norm > 1e-12)
+        predicted_normalized = np.divide(predicted, predicted_norm, out=np.zeros_like(predicted), where=predicted_norm > 1e-12)
+        paired_cosine = float(np.mean(np.sum(target_normalized * predicted_normalized, axis=1)))
+    return {
+        "split": "validation",
+        "objective": objective,
+        "target": representation_diagnostics(target),
+        "predictor": representation_diagnostics(predicted),
+        "paired_cosine_mean": paired_cosine,
+        "caution": "Validation-only diagnostics; effective rank, cosine, variance, and latent loss do not alone establish useful or non-collapsed task representations.",
+    }
+
+
+def _plateau_summary(losses):
+    if "plateau" in losses:
+        return losses["plateau"]
+    return {name: value["plateau"] for name, value in losses.items() if isinstance(value, dict) and "plateau" in value}
+
+
+def _objective_for(arm):
+    base_arm = base_arm_name(arm)
+    if arm == "quantile_control":
+        return "training-only median/IQR robust-z quantile control"
+    if base_arm == "temporal_value_only":
+        return "value"
+    if base_arm in {"temporal_jepa", "temporal_latent_zero"}:
+        return "latent"
+    if base_arm == "random_temporal":
+        return "random_frozen_encoder"
+    return "supervised_bce"
+
+
+def _checkpoint(model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, split_hashes, threshold_source, metadata):
     return {
         "format": "jepa-ids-json-checkpoint-v1",
         "arm": arm,
@@ -178,6 +324,7 @@ def _checkpoint(model, arm, seed, config, dataset, threshold, losses, training_s
         "data_sha256": dataset.data_sha256,
         "split_manifest_sha256": sha256_bytes(canonical_json(split_hashes)),
         "limitations": "Simplified smoke prototype; not a full I-JEPA/V-JEPA implementation or a frozen experiment.",
+        **metadata,
     }
 
 
@@ -229,11 +376,23 @@ def _comparison_markdown(metrics):
         )
     lines.extend([
         "",
-        "Thresholds were selected only on the configured validation or calibration split. False-alerts/day and detection delay are null because the input lacks the required timestamps and observation window.",
-        "The temporal arm is a simplified stop-gradient latent-prediction prototype; parameter counts and training budgets are recorded but not controlled as a scientific ablation.",
+        "Thresholds were selected only on each record's configured training, validation, or calibration split. False-alerts/day and detection delay are null because the input lacks the required timestamps and observation window.",
+        "The temporal arm is a simplified stop-gradient latent-prediction prototype. Named paired controls are matched only as documented; other arms are not capacity- or compute-matched scientific ablations.",
         "",
     ])
     return "\n".join(lines)
+
+
+def _combined_splits(dataset):
+    splits = list(dataset.splits.values())
+    return SplitData(
+        "all",
+        np.concatenate([split.x for split in splits]),
+        np.concatenate([split.y for split in splits]),
+        np.concatenate([split.families for split in splits]),
+        np.concatenate([split.sources for split in splits]),
+        np.concatenate([split.row_ids for split in splits]),
+    )
 
 
 def run_training(config, root, output_dir, data_path=None, approve_real_data=False, approval_note="", device_override=None):
@@ -256,65 +415,116 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
     _write_json(output / "data-audit.json", dataset.audit)
     _write_json(output / "split-manifest.json", hashes)
     _write_json(output / "preprocessing.json", preprocessing_json(dataset.preprocessing))
+    grouped_fold_count = config.get("controls", {}).get("grouped_folds", 0)
+    if grouped_fold_count:
+        _write_json(output / "grouped-folds.json", rolling_capture_folds(_combined_splits(dataset), grouped_fold_count))
     records = []
     prediction_rows = []
     seeds = config.get("seeds", [config["seed"]])
     for seed in seeds:
         for arm in config["arms"]:
             _seed_everything(seed)
+            base_arm = base_arm_name(arm)
+            kind = control_kind(arm)
+            objective = _objective_for(arm)
             model = build_model(arm, len(dataset.feature_names), config["data"]["sequence_length"], config["model"])
             train_started = time.perf_counter()
-            if arm in {"supervised_mlp", "supervised_linear", "supervised_temporal"}:
-                losses = _train_baseline(model, dataset.splits["train"], config, seed, device)
-            elif arm == "random_temporal":
+            control_report = None
+            if arm == "quantile_control":
+                model.fit(dataset.splits["train"].x)
+                losses = {
+                    "objective": objective,
+                    "epochs": [],
+                    "plateau": _plateau_state(config, "not_applicable_no_iterative_training"),
+                }
+            elif base_arm in {"supervised_mlp", "supervised_linear", "supervised_temporal"}:
+                losses, control_report = _train_baseline(model, dataset.splits["train"], config, seed, device, kind)
+            elif base_arm == "random_temporal":
                 losses = _train_frozen_probe(model, dataset.splits["train"], config, seed, device)
+            elif base_arm in {"temporal_jepa", "temporal_value_only", "temporal_latent_zero"}:
+                losses = _train_temporal_jepa(
+                    model, dataset.splits["train"], config, seed, device,
+                    "value" if base_arm == "temporal_value_only" else "latent",
+                    skip_pretext=base_arm == "temporal_latent_zero",
+                )
             else:
-                losses = _train_temporal_jepa(model, dataset.splits["train"], config, seed, device)
+                raise GateError(f"Unsupported training arm: {arm}")
             training_seconds = time.perf_counter() - train_started
-            validation_scores, validation_timing = _predict(model, dataset.splits["validation"], device, config["model"]["batch_size"])
-            selection_split = config["evaluation"]["threshold_source"]
-            if selection_split == "calibration":
-                selection_scores, selection_timing = _predict(model, dataset.splits["calibration"], device, config["model"]["batch_size"])
-                selection_data = dataset.splits["calibration"]
-            else:
-                selection_scores = validation_scores
-                selection_timing = validation_timing
-                selection_data = dataset.splits["validation"]
+            evaluation = config["evaluation"]
+            selection_split = evaluation.get("threshold_source_overrides", {}).get(arm, evaluation["threshold_source"])
+            split_key = {"training": "train", "validation": "validation", "calibration": "calibration"}[selection_split]
+            prediction_cache = {}
+            timing_cache = {}
+            for name in ("validation", "calibration"):
+                if name in dataset.splits and (name == "validation" or selection_split == "calibration"):
+                    prediction_cache[name], timing_cache[name] = _predict(model, dataset.splits[name], device, config["model"]["batch_size"])
+            if split_key not in prediction_cache:
+                prediction_cache[split_key], timing_cache[split_key] = _predict(model, dataset.splits[split_key], device, config["model"]["batch_size"])
+            selection_data = dataset.splits[split_key]
+            selection_scores = prediction_cache[split_key]
             try:
                 selection = select_validation_threshold(
                     selection_data.y,
                     selection_scores,
-                    config["evaluation"]["target_fpr"],
-                    config["evaluation"]["min_validation_recall"],
+                    evaluation["target_fpr"],
+                    evaluation["min_validation_recall"],
                     selection_split,
                 )
             except GateError as error:
                 raise GateError(f"Threshold selection failed for {arm} seed {seed}: {error}") from error
             threshold = selection["threshold"]
-            selection["selection_metrics"].update(selection_timing)
+            selection["selection_metrics"].update(timing_cache[split_key])
+            validation_scores = prediction_cache["validation"]
             validation_metrics = classification_metrics(dataset.splits["validation"].y, validation_scores, threshold)
-            validation_metrics.update(validation_timing)
+            validation_metrics.update(timing_cache["validation"])
             selection["validation_metrics"] = validation_metrics
             test_scores, test_timing = _predict(model, dataset.splits["test"], device, config["model"]["batch_size"])
+            prediction_cache["test"] = test_scores
+            timing_cache["test"] = test_timing
             test_metrics = classification_metrics(dataset.splits["test"].y, test_scores, threshold)
             test_metrics.update(test_timing)
-            test_metrics["validation_target_fpr"] = config["evaluation"]["target_fpr"]
+            test_metrics["validation_target_fpr"] = evaluation["target_fpr"]
             test_metrics["threshold_selection_split"] = selection_split
-            test_metrics["threshold_min_recall"] = config["evaluation"]["min_validation_recall"]
+            test_metrics["threshold_min_recall"] = evaluation["min_validation_recall"]
             test_metrics["validation_observed_fpr"] = validation_metrics["false_positive_rate"]
             test_metrics["selection_observed_fpr"] = selection["selection_metrics"]["false_positive_rate"]
             test_metrics["fpr_caution"] = "The target and observed selection-split FPR do not guarantee the test FPR under distribution shift."
-            prediction_rows.extend(_predictions_rows(arm, seed, "validation", dataset.splits["validation"], validation_scores, threshold))
-            if selection_split == "calibration":
-                prediction_rows.extend(_predictions_rows(arm, seed, "calibration", selection_data, selection_scores, threshold))
-            prediction_rows.extend(_predictions_rows(arm, seed, "test", dataset.splits["test"], test_scores, threshold))
+            saved_splits = ["validation"]
+            if "calibration" in prediction_cache:
+                saved_splits.append("calibration")
+            if split_key not in saved_splits:
+                saved_splits.append(split_key)
+            saved_splits.append("test")
+            for name in saved_splits:
+                prediction_name = "training" if name == "train" else name
+                prediction_rows.extend(_predictions_rows(arm, seed, prediction_name, dataset.splits[name], prediction_cache[name], threshold))
+            representations = _representation_report(
+                model, dataset.splits["validation"], device,
+                "value" if base_arm == "temporal_value_only" else "latent",
+                config["model"]["batch_size"],
+            )
+            plateau = _plateau_summary(losses)
+            metadata = {
+                "base_arm": base_arm,
+                "control_kind": kind,
+                "objective": objective,
+                "control_report": control_report,
+                "plateau": plateau,
+                "representation_diagnostics": representations,
+            }
             checkpoint = _checkpoint(
-                model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, hashes, selection_split
+                model, arm, seed, config, dataset, threshold, losses, training_seconds, hardware, hashes, selection_split, metadata
             )
             checkpoint_path = output / "checkpoints" / f"{arm}-seed{seed}.json"
             _write_json(checkpoint_path, checkpoint)
             record = {
                 "arm": arm,
+                "base_arm": base_arm,
+                "control_kind": kind,
+                "objective": objective,
+                "control_report": control_report,
+                "plateau": plateau,
+                "representation_diagnostics": representations,
                 "seed": seed,
                 "parameter_count": parameter_count(model),
                 "trainable_parameter_count": trainable_parameter_count(model),
@@ -335,9 +545,21 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                     "bytes": checkpoint_path.stat().st_size,
                 },
             }
-            if selection_split == "calibration":
-                record["calibration"] = selection["selection_metrics"]
+            if "calibration" in prediction_cache:
+                calibration_metrics = classification_metrics(
+                    dataset.splits["calibration"].y, prediction_cache["calibration"], threshold
+                )
+                calibration_metrics.update(timing_cache["calibration"])
+                record["calibration"] = calibration_metrics
                 record["calibration_by_family"] = family_classification_metrics(
+                    dataset.splits["calibration"].y, dataset.splits["calibration"].families,
+                    prediction_cache["calibration"], threshold,
+                )
+            if split_key == "train":
+                training_metrics = classification_metrics(selection_data.y, selection_scores, threshold)
+                training_metrics.update(timing_cache[split_key])
+                record["training"] = training_metrics
+                record["training_by_family"] = family_classification_metrics(
                     selection_data.y, selection_data.families, selection_scores, threshold
                 )
             records.append(record)
@@ -364,7 +586,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             "detection_delay_seconds": "No event timestamps or attack-start annotations are available.",
         },
         "limitations": dataset.audit["limitations"] + [
-            "The configured arms are not capacity- or compute-matched scientific ablations.",
+            "Unless a paired control is explicitly named, the configured arms are not capacity- or compute-matched scientific ablations.",
             "One small local run does not establish detection effectiveness, drift robustness, or deployment readiness.",
         ],
     }

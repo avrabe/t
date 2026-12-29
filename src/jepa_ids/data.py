@@ -141,10 +141,23 @@ def _synthetic_dataset(config):
     if data_config.get("calibration_sequences") is not None:
         split_specs.append(("calibration", "calibration_sequences"))
     split_specs.append(("test", "test_sequences"))
+    capture_groups = data_config.get("capture_groups", 1)
+    row_offset = 0
     for split_name, count_key in split_specs:
         count = data_config[count_key]
         labels = np.arange(count, dtype=np.int64) % 2
-        rng.shuffle(labels)
+        if capture_groups == 1:
+            rng.shuffle(labels)
+            sources = np.array([f"synthetic_{split_name}"] * count)
+            row_ids = np.arange(count, dtype=np.int64)
+        else:
+            sources = np.array([f"capture_{index % capture_groups:02d}" for index in range(count)])
+            for group in range(capture_groups):
+                indices = np.flatnonzero(sources == f"capture_{group:02d}")
+                group_labels = labels[indices]
+                rng.shuffle(group_labels)
+                labels[indices] = group_labels
+            row_ids = row_offset + np.arange(count, dtype=np.int64)
         x = rng.normal(0, 0.25, size=(count, sequence_length, features)).astype(np.float32)
         time = np.linspace(0, 1, sequence_length, dtype=np.float32)
         x[:, :, 0] += time[None, :] * 0.35
@@ -157,9 +170,8 @@ def _synthetic_dataset(config):
             "benign" if label == 0 else f"synthetic_attack_{split_name}"
             for label in labels
         ])
-        sources = np.array([f"synthetic_{split_name}"] * count)
-        row_ids = np.arange(count, dtype=np.int64)
         raw_splits[split_name] = (x, labels, families, sources, row_ids)
+        row_offset += count
     preprocessing = _fit_preprocessor(raw_splits["train"][0].reshape(-1, features))
     for split_name, (x, labels, families, sources, row_ids) in raw_splits.items():
         transformed = _transform_preprocessor(x, preprocessing)
@@ -176,10 +188,13 @@ def _synthetic_dataset(config):
             "rows": {name: int(len(split.y)) for name, split in splits.items()},
             "nonfinite_values": 0,
             "window_construction": "independent synthetic sequences",
+            "capture_groups": capture_groups,
             "limitations": [
                 "Synthetic data tests software execution only and is not IDS evidence.",
                 "Attack-family names are labels for audit output, not real attack observations.",
-            ],
+            ] + ([
+                "Capture names are synthetic grouping fixtures, not verified hosts, captures, or timestamps; rolling folds reuse the final fixture holdout across origins and are not confirmatory evidence.",
+            ] if capture_groups > 1 else []),
         },
         data_sha256="",
         source_manifest=None,
@@ -401,7 +416,10 @@ def load_dataset(config, root, data_path=None, approve_real_data=False, approval
         dataset = _synthetic_dataset(config)
     else:
         dataset = _reference_dataset(config, root, data_path, approve_real_data, approval_note)
-    if config["evaluation"]["threshold_source"] == "calibration" and "calibration" not in dataset.splits:
+    evaluation = config["evaluation"]
+    overrides = evaluation.get("threshold_source_overrides", {})
+    selected_sources = {overrides.get(arm, evaluation["threshold_source"]) for arm in config["arms"]}
+    if "calibration" in selected_sources and "calibration" not in dataset.splits:
         raise GateError("calibration threshold selection requires a calibration split")
     return dataset
 
