@@ -114,22 +114,24 @@ artifacts:
     title: "MAWIFlow Benchmark: Realistic Flow-Based Evaluation for Network Intrusion Detection"
     status: draft
     description: >
-      Temporal flow benchmark derived from MAWILAB v1.1 trans-Pacific backbone traffic.
-    tags: [mawi flow, dataset, temporal-drift, nids]
+      Temporal flow benchmark derived from MAWILAB v1.1 trans-Pacific backbone traffic. The arXiv v1 random-split protocol and the current repository's newer time-split claims are distinct and must be reconciled before use. Current repository: https://github.com/TheLurps/MAWIFlow at commit d7910039ac7849705b2d3c6bcfd80db8a47d1189.
+    tags: [mawi flow, dataset, temporal-drift, nids, version-caution]
     fields:
       authors: "Joshua Schraven; Alexander Windmann; Oliver Niggemann"
       year: 2025
-      venue: "arXiv:2506.17041"
+      venue: "arXiv:2506.17041v1; current repository cites ICISSP 2026"
       url: https://arxiv.org/abs/2506.17041
       key-finding: >
-        MAWIFlow provides flow data from January 2011, 2016, and 2021; tree classifiers degrade over time while CNN-BiLSTM generalizes better in the paper's experiments.
+        ArXiv v1 provides flow data from January 2011, 2016, and 2021 with random 80/20 splits; tree classifiers degrade over time while CNN-BiLSTM generalizes better in its experiments. The current README separately claims strictly time-respecting splits, 2007–2024 experiments, nAUT, and 2–3-year training windows, which have not been reproduced here.
       relevance: >
-        Candidate dataset for temporal holdouts and drift curves, subject to label, preprocessing, license, and usage approval audits.
+        Conditional candidate for temporal holdouts and drift curves only after label semantics, exact split manifests, preprocessing, raw-data rights, and usage approval are audited. The pipeline is MIT-licensed but raw MAWILab rights are reserved separately.
     links:
       - type: traces-to
         target: REQ-002
       - type: traces-to
         target: REQ-004
+      - type: traces-to
+        target: REQ-009
 
   - id: REF-007
     type: academic-reference
@@ -310,7 +312,7 @@ artifacts:
     title: No replicated JEPA-IDS state-of-the-art evidence found in the focused scan
     status: draft
     description: >
-      The scan found direct but limited or withdrawn work, adjacent tabular SSL, and no convincing replicated operational JEPA-IDS winner as of 2026-12-28.
+      The focused scans found direct but limited or withdrawn work, adjacent tabular SSL, and no convincing replicated operational JEPA-IDS winner as of 2026-12-29. New general tabular JEPA and foundation-model results do not establish an IDS winner.
     tags: [evidence-gap, jepa, ids]
     fields:
       domain: network-security
@@ -500,3 +502,285 @@ artifacts:
       approach: Generative world modeling for video and interaction.
       limitations: Not an IDS method and not evidence for latent-prediction detection.
       differentiation: Helps keep generative video and JEPA categories distinct.
+
+  - id: REF-011
+    type: academic-reference
+    title: "A JEPA Recipe for Tabular Foundation Models"
+    status: draft
+    description: >
+      General tabular foundation-model JEPA recipe with collapse diagnostics and a negative value-only comparison; not an IDS evaluation.
+    tags: [jepa, tabular, collapse, negative-result, preprint]
+    fields:
+      authors: "Mingyu Jeon; Suwan Cho; Jae Young Suh"
+      year: 2026
+      venue: "arXiv:2609.25541 preprint"
+      url: https://arxiv.org/abs/2609.25541
+      key-finding: >
+        Encoder-read value heads, EMA difference targets, and mask tokens avoided the reported collapse, but one run per arm trailed value-only at convergence on 147 datasets and required 1.42 times the steps and 1.66 times the wall-clock time.
+      relevance: >
+        Require matched latent-weight-zero controls, per-arm plateau rules, effective-rank/cosine diagnostics, and compute reporting. One seed and no matched zero control limit the claim; the released training arm is not a Mac mini candidate.
+    links:
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-006
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-012
+    type: academic-reference
+    title: "TabICL: A Tabular Foundation Model for In-Context Learning on Large Data"
+    status: draft
+    description: >
+      Peer-reviewed scalable tabular in-context classification baseline.
+    tags: [tabicl, tabular, foundation-model, icml]
+    fields:
+      authors: "Jingang Qu; David Holzmüller; Gaël Varoquaux; Marine Le Morvan"
+      year: 2025
+      venue: "ICML 2025; arXiv:2502.05564"
+      url: https://arxiv.org/abs/2502.05564
+      key-finding: >
+        TabICL reports strong general tabular classification and better scaling than TabPFNv2 on larger tables, with released code and checkpoints.
+      relevance: >
+        Include as a separately versioned strong baseline, not as proof of NIDS or drift robustness. Code is BSD-3-Clause; exact checkpoint terms and compute require review.
+    links:
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-013
+    type: academic-reference
+    title: "TabICLv2: A better, faster, scalable, and open tabular foundation model"
+    status: draft
+    description: >
+      Peer-reviewed second-generation open tabular foundation model; general tabular rather than NIDS evidence.
+    tags: [tabicl, tabular, foundation-model, icml, compute]
+    fields:
+      authors: "Jingang Qu; David Holzmüller; Gaël Varoquaux; Marine Le Morvan"
+      year: 2026
+      venue: "ICML 2026; arXiv:2602.11139"
+      url: https://arxiv.org/abs/2602.11139
+      key-finding: >
+        TabICLv2 reports strong general classification/regression results and open inference/pretraining code, with 24.5 H100 GPU-days reported per pretrained model.
+      relevance: >
+        Evaluate released-checkpoint inference only after version, license, memory, and cost approval; do not attribute the earlier NIDS TabICL result to v2 or reproduce pretraining locally.
+    links:
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-007
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-014
+    type: academic-reference
+    title: "LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics"
+    status: draft
+    description: >
+      SIGReg-based JEPA objective and implementation comparator with a noncommercial code license.
+    tags: [lejepa, sigreg, jepa, license, preprint]
+    fields:
+      authors: "Randall Balestriero; Yann LeCun"
+      year: 2025
+      venue: "arXiv:2511.08544 preprint"
+      url: https://arxiv.org/abs/2511.08544
+      key-finding: >
+        LeJEPA combines latent prediction with Sketched Isotropic Gaussian Regularization and reports a single trade-off hyperparameter without stop-gradient or teacher-student heuristics.
+      relevance: >
+        Test as a distinct mechanism with lambda and collapse ablations, not as a universal fix or NIDS result. The current public repository is CC BY-NC 4.0 and requires commercial-use review.
+    links:
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-015
+    type: academic-reference
+    title: "Prior Shift in Disguise: Rethinking the Evaluation of Data Augmentation for Rare-Attack Network Intrusion Detection"
+    status: draft
+    description: >
+      Rare-attack NIDS evaluation study showing duplicate, split, prior, and threshold artifacts.
+    tags: [nids, rare-attacks, prior-shift, evaluation, preprint]
+    fields:
+      authors: "Huiheng Li; Zikang Liu"
+      year: 2026
+      venue: "arXiv:2612.00810; preprint submitted to Elsevier"
+      url: https://arxiv.org/abs/2612.00810
+      key-finding: >
+        The study reports 13–44% train/test copies without de-duplication, split variation 3–13 times seed variation, and a threshold-only baseline reproducing an oversampling gain on one dataset.
+      relevance: >
+        Adopt its de-duplication, grouped repeated-split, class-weight/ROS, threshold-only, per-class support, PR-AUC, false-positive, and test-prior controls before comparing generators or JEPA arms.
+    links:
+      - type: traces-to
+        target: REQ-002
+      - type: traces-to
+        target: REQ-003
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-016
+    type: academic-reference
+    title: "Unmasking Shortcut Learning in IoT Intrusion Detection"
+    status: draft
+    description: >
+      Capture-disjoint and feature-shortcut evaluation for IoT NIDS.
+    tags: [nids, shortcut-learning, capture-holdout, leakage, preprint]
+    fields:
+      authors: "Uday Shankar Roy; Mahbuba Jahan Minu"
+      year: 2026
+      venue: "arXiv:2609.28725 preprint"
+      url: https://arxiv.org/abs/2609.28725
+      key-finding: >
+        Random-flow splitting inflated attack recall by up to 14 percentage points, while host identifiers and absolute timestamps enabled testbed-specific shortcuts and covert-attack failures.
+      relevance: >
+        Require capture-level holdout, host/timestamp exclusion as predictors, multi-seed and multi-paradigm evaluation, and per-attack recall; retain identifiers only for restricted audit grouping.
+    links:
+      - type: traces-to
+        target: REQ-002
+      - type: traces-to
+        target: REQ-003
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-017
+    type: academic-reference
+    title: "Multi-Class, Multi-Tier Network Intrusion Detection: A Comprehensive and Reproducible Benchmark"
+    status: draft
+    description: >
+      Corrected CIC-IDS2017 multi-tier benchmark with strong tree ensembles and rare-class limitations.
+    tags: [nids, cic-ids2017, benchmark, rare-classes, preprint]
+    fields:
+      authors: "Yufeng Xin; Bryant Goseland; Mohamed Rahouti"
+      year: 2026
+      venue: "arXiv:2609.36039 preprint"
+      url: https://arxiv.org/abs/2609.36039
+      key-finding: >
+        Corrected PCAP-level labels and multi-tier evaluation show tree ensembles saturating binary/coarse tasks while Bot, web, and very-low-support classes remain difficult.
+      relevance: >
+        Prioritize richer features, rare-class support, and cross-dataset validation over another isolated model swap on CIC-IDS2017; do not treat binary saturation as fine-grained attribution evidence.
+    links:
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-018
+    type: academic-reference
+    title: "We Need to Rethink Benchmarking in Anomaly Detection"
+    status: draft
+    description: >
+      Position paper advocating scenario-specific anomaly-detection evaluation and simple controls.
+    tags: [anomaly-detection, benchmark, scenario, trivial-baseline]
+    fields:
+      authors: "Philipp Röchner; Simon Klüttermann; Kevin Kammler; Franz Rothlauf; Emmanuel Müller; Daniel Schlör"
+      year: 2026
+      venue: "arXiv:2507.15584v3 position paper"
+      url: https://arxiv.org/abs/2507.15584
+      key-finding: >
+        A trivial per-feature extreme-value/quantile method can rank competitively with deep anomaly detectors under some benchmarks and metrics.
+      relevance: >
+        Declare the deployment scenario and metric before evaluation and include trivial quantile controls so a complex model must demonstrate an operational advantage.
+    links:
+      - type: traces-to
+        target: REQ-003
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-019
+    type: academic-reference
+    title: "Generalizing Across Networks: Evaluating Model Transferability for Intrusion Detection"
+    status: draft
+    description: >
+      Cross-network NIDS transfer study using a common PCAP exporter and feature set.
+    tags: [nids, cross-network, transfer, common-exporter, preprint]
+    fields:
+      authors: "Miguel Silva; João Vitorino; Daniela Pinto; Ivone Amorim; Eva Maia; Isabel Praça"
+      year: 2026
+      venue: "arXiv:2612.17143 preprint"
+      url: https://arxiv.org/abs/2612.17143
+      key-finding: >
+        Rebuilding GeNIS, HIKARI-2021, CICIDS2017, and UNSW-NB15 from PCAP with HERA into 40 common features still produced substantial dataset-pair-dependent transfer variation.
+      relevance: >
+        Require common-exporter and feature reconciliation before cross-network claims; matching column names alone is insufficient.
+    links:
+      - type: traces-to
+        target: REQ-002
+      - type: traces-to
+        target: REQ-004
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-020
+    type: academic-reference
+    title: "Mitigating Feature Suppression in JEPA through Temporal Discrimination and Difficulty Prediction"
+    status: draft
+    description: >
+      Visual/robotics JEPA feature-suppression study adjacent to the NIDS representation hypothesis.
+    tags: [jepa, feature-suppression, collapse, adjacent-evidence, preprint]
+    fields:
+      authors: "Adarsh Kappiyath; Xiatian Zhu; Lu Yin"
+      year: 2026
+      venue: "arXiv:2612.16728 preprint"
+      url: https://arxiv.org/abs/2612.16728
+      key-finding: >
+        Low latent-prediction error can hide task-relevant information; temporal discrimination and corrective attribute recovery improve selected visual and robot-state probes.
+      relevance: >
+        Adapt the diagnostic principle and per-feature/family probes, but do not claim TD/CARE is proven for network flows or operational IDS.
+    links:
+      - type: traces-to
+        target: REQ-006
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-021
+    type: academic-reference
+    title: "Beyond IID: How General Are Tabular Foundation Models, Really?"
+    status: draft
+    description: >
+      Peer-reviewed BeyondArena evaluation of tabular foundation models on IID, grouped, and temporal tasks.
+    tags: [tabular, foundation-model, beyondarena, grouped, temporal, neurips]
+    fields:
+      authors: "Lennart Purucker; Andrej Tschalzev; Nick Erickson; Gioia Blayer; David Holzmüller; Alan Arazi; Alexander Pfefferle; Mustafa Tajjar; Gaël Varoquaux; Frank Hutter"
+      year: 2026
+      venue: "NeurIPS 2026 Evaluations and Datasets; arXiv:2606.30410"
+      url: https://arxiv.org/abs/2606.30410
+      key-finding: >
+        Across 142 curated datasets, open tabular foundation models were competitive on many IID/temporal sets up to 100k rows but behind tuned traditional methods on grouped or large data; outer/inner splits and preprocessing changed conclusions.
+      relevance: >
+        Use non-IID outer and inner splits, calibration, and scenario-specific metrics. The full benchmark's estimated $50k cost is not a local reproduction target; group preprocessing remains an ablation, not a settled best practice.
+    links:
+      - type: traces-to
+        target: REQ-002
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-007
+      - type: traces-to
+        target: REQ-009
+
+  - id: REF-022
+    type: academic-reference
+    title: "TabPFN-3.5: Technical Report"
+    status: draft
+    description: >
+      Current tabular foundation-model technical report with grouped/temporal results and separate code/weight licenses.
+    tags: [tabpfn, tabular, foundation-model, grouped, temporal, license]
+    fields:
+      authors: "Prior Labs Team"
+      year: 2026
+      venue: "arXiv:2609.17895v4 technical report"
+      url: https://arxiv.org/abs/2609.17895
+      key-finding: >
+        TabPFN-3.5 reports leading general tabular results and grouped/temporal improvements, while some grouped evaluations expose group identifiers and substantially change Elo/rank.
+      relevance: >
+        Keep group-ID/transductive settings separate from our unseen-entity protocol. Code is Apache-2.0 but weights restrict commercial/production use and Plus/Thinking variants use proprietary channels; no API or checkpoint use is approved by citation.
+    links:
+      - type: traces-to
+        target: REQ-002
+      - type: traces-to
+        target: REQ-005
+      - type: traces-to
+        target: REQ-009

@@ -2,6 +2,17 @@
 
 Snapshot: **2026-12-29**. This plan converts the AlphaXiv and local-data review into gated engineering work. It does not freeze a research experiment or approve a new dataset.
 
+## Current research priorities
+
+The [focused 2026-12-29 research memo](research-2026-12-29.md) adds new tabular JEPA, TabICL/TabPFN, BeyondArena, leakage, and MAWIFlow-version evidence. It changes the order of work:
+
+1. Repair labels, capture/entity groups, de-duplication, chronological validation/calibration, and a sealed final holdout before more model training.
+2. Add trivial quantile, threshold-only, class-weight, random-oversampling, and random/frozen-encoder controls.
+3. Add effective-rank/cosine/variance collapse diagnostics and matched value-only/latent-weight-zero controls with per-arm plateau records.
+4. Reproduce Random Forest/XGBoost and separately versioned TabICL arms before larger JEPA variants. External dependencies, checkpoints, licenses, and compute remain separate approvals.
+
+The next small implementation candidate is a synthetic-only P0 evaluation package using existing dependencies. It has not been implemented or approved by this document. Issue #2 still awaits the Mac mini report; MPS remains unverified.
+
 ## Implemented in phase 2
 
 ### 1. Reproducible data-quality audits
@@ -92,9 +103,9 @@ The following are **not** silently implemented or claimed complete:
 1. **Full-source or expanded-data retraining.** Requires a new explicit data/training approval after de-duplication, label review, and split repair.
 2. **A confirmatory final holdout.** The current CIC test split has been inspected during development and is not untouched. A new holdout and frozen card are required.
 3. **External datasets and cross-network evaluation.** Requires dataset rights, a common exporter/feature audit, and separate approval.
-4. **Official T-JEPA, LeJEPA/SIGReg, dense V-JEPA-style objectives, XGBoost, Random Forest, TabICL, and other external baselines.** These need implementation review and, where applicable, new dependencies and license/compute review. The current local arms do not impersonate those methods.
+4. **Official T-JEPA, LeJEPA/SIGReg, dense V-JEPA-style objectives, XGBoost, Random Forest, TabICL/TabPFN, and other external baselines.** These need implementation review and, where applicable, new dependencies and license/compute review. TabICL code is BSD-3-Clause but checkpoint terms require review; LeJEPA's current repository is CC BY-NC 4.0; TabPFN weights have separate research/production restrictions. The current local arms do not impersonate those methods.
 5. **Grouped repeated-split confidence intervals and operational alert budgets.** Require group identifiers, timestamps or observation windows, and a pre-registered operations budget.
-6. **Apple Silicon MPS validation.** Requires an actual completed run on Apple hardware; CPU tests do not establish MPS correctness.
+6. **Apple Silicon MPS validation.** Requires an actual completed run on Apple hardware; CPU tests do not establish MPS correctness. Issue #2 contains the review-only Mac mini assignment, but no report had been received when the 2026-12-29 research memo was written.
 7. **Action-conditioned world models or defensive response.** Requires a separate simulator and safety review. No live infrastructure may be used.
 
 ## Literature basis
@@ -105,4 +116,4 @@ The phase-2 gates were informed by [Prior Shift in Disguise](https://www.alphaxi
 
 `evidence/synthetic-comparison/` preserves clean run `014525625ef012e1`, produced at implementation commit `6b5b04e11f965e656b2017a779b4c65c70085752` with `dirty: false`. It includes all five arms and preserves the random encoder's zero-recall result. `evidence/reference-data-audit.json` records the read-only full-source audit and its blocked research gate; no new reference training was run.
 
-The next acceptable research step is a repaired data/split proposal and frozen `EXP-001` audit, not an enlarged model run on the current test set. Review both evidence artifacts and the remaining gates above before approving any further training.
+The next acceptable research step is the repaired data/split protocol in [the focused research memo](research-2026-12-29.md) followed by a frozen `EXP-001` audit, not an enlarged model run on the current test set. Review the memo, both evidence artifacts, and the remaining gates above before approving any further training. The separate synthetic-only P0 evaluation package is the smallest candidate implementation; external data, checkpoints, dependencies, and large pretraining remain unapproved.

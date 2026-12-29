@@ -698,3 +698,40 @@ artifacts:
     links:
       - type: verifies
         target: REQ-021
+
+  - id: DD-005
+    type: design-decision
+    title: Prioritize evaluation controls before larger JEPA variants
+    status: draft
+    description: >
+      Use the focused 2026-12-29 evidence to order data repair, trivial controls, collapse diagnostics, strong tabular baselines, and only then larger JEPA variants.
+    tags: [evaluation, baselines, collapse, data-protocol]
+    fields:
+      decision: >
+        Require capture/group-aware de-duplicated chronological splits, a separate calibration partition, a sealed final holdout, trivial and threshold controls, and matched value-only/latent-zero comparisons before external large-model work.
+      rationale: >
+        Recent NIDS and tabular studies show that leakage, prior shift, simple baselines, collapse, and compute can dominate apparent model gains.
+      alternatives: >
+        Model-first expansion on the inspected CIC test split, random-flow splits, latent-loss-only model selection, or unlicensed checkpoint/API use.
+    links:
+      - type: satisfies
+        target: REQ-002
+      - type: satisfies
+        target: REQ-005
+      - type: satisfies
+        target: REQ-009
+
+  - id: VER-016
+    type: verification
+    title: Focused research memo and data-protocol contract test
+    status: draft
+    description: >
+      Checks that the memo preserves source-version and license limitations, includes modern baselines and collapse controls, and defines a capture-grouped sealed-holdout protocol.
+    tags: [verification, research, data-protocol, citations]
+    fields:
+      method: automated-test
+      test-name: test_focused_research_plan_contract
+      test-location: tests/test_project.py
+    links:
+      - type: verifies
+        target: REQ-009

@@ -302,6 +302,75 @@ class ProjectContractTests(unittest.TestCase):
             link_targets(get_artifact("VER-015"), "verifies"),
         )
 
+    def test_focused_research_plan_contract(self):
+        # rivet: verifies REQ-009
+        memo = (ROOT / "docs" / "research-2026-12-29.md").read_text()
+        lowered = memo.lower()
+        for term in (
+            "2609.25541",
+            "2502.05564",
+            "2602.11139",
+            "2511.08544",
+            "2612.00810",
+            "2609.28725",
+            "2606.30410",
+            "2609.17895",
+            "32:70",
+            "1.66",
+            "effective rank",
+            "latent-weight-zero",
+            "threshold-only",
+            "capture-level holdout",
+            "final confirmatory test",
+            "common exporter",
+            "cc by-nc 4.0",
+            "no dataset or model checkpoint was downloaded",
+            "d7910039ac7849705b2d3c6bcfd80db8a47d1189",
+        ):
+            self.assertIn(term, lowered)
+        plan = (ROOT / "docs" / "experiment-plan.md").read_text().lower()
+        for term in (
+            "de-duplicate",
+            "capture",
+            "calibration",
+            "never recycle the final test set for tuning",
+            "threshold-only",
+            "quantile",
+        ):
+            self.assertIn(term, plan)
+        self.assertIn(
+            "docs/research-2026-12-29.md",
+            (ROOT / "README.md").read_text(),
+        )
+        self.assertIn(
+            "research-2026-12-29.md",
+            (ROOT / "docs" / "improvement-plan.md").read_text(),
+        )
+        for number in range(11, 23):
+            reference = get_artifact(f"REF-{number:03d}")
+            self.assertTrue(reference["fields"]["url"].startswith("https://"))
+            self.assertTrue(reference["fields"]["key-finding"].strip())
+            self.assertTrue(reference["fields"]["relevance"].strip())
+        exp001_arms = {arm["id"] for arm in get_artifact("EXP-001")["fields"]["arms"]}
+        self.assertTrue(
+            {"quantile-control", "threshold-only", "random-forest"}.issubset(exp001_arms)
+        )
+        exp002_arms = {arm["id"] for arm in get_artifact("EXP-002")["fields"]["arms"]}
+        self.assertTrue(
+            {"quantile-control", "threshold-only", "random-forest", "value-only", "tabpfn"}.issubset(exp002_arms)
+        )
+        exp003_arms = {arm["id"] for arm in get_artifact("EXP-003")["fields"]["arms"]}
+        self.assertTrue({"value-only", "lejepa-sigreg"}.issubset(exp003_arms))
+        self.assertTrue(
+            {"REQ-002", "REQ-005", "REQ-009"}.issubset(
+                link_targets(get_artifact("DD-005"), "satisfies")
+            )
+        )
+        self.assertIn(
+            "REQ-009",
+            link_targets(get_artifact("VER-016"), "verifies"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

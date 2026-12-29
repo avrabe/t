@@ -1,6 +1,6 @@
 # Research landscape and evidence register
 
-Snapshot: **2026-12-28**. This is a focused scan, not a systematic review or a claim of exhaustive coverage.
+Snapshot: **2026-12-29**. This is a focused scan, not a systematic review or a claim of exhaustive coverage. The latest prioritized findings and data protocol are in the [2026-12-29 focused research memo](research-2026-12-29.md).
 
 ## 1. GEPA is not JEPA
 
@@ -86,7 +86,23 @@ The IEEE paper at DOI `10.1109/TNSM.2024.3454777` was also noted. Its public des
 
 **Current conclusion:** no convincing replicated evidence was found that LeCun-style JEPA is currently IDS state of the art. The strongest near-term opportunity is a rigorous test on temporal, drifting, label-scarce, multi-stage behavior with strong baselines and an explicit false-alert budget. A result that JEPA only improves a probe or reconstruction metric would be representation evidence, not operational detection evidence.
 
-## 6. Source register
+## 6. Focused update — 2026-12-29
+
+| New evidence | Decision impact |
+| --- | --- |
+| `REF-011` tabular JEPA-PFN recipe, `arXiv:2609.25541` | Encoder-read wiring avoided collapse in the authors' recipe, but the JEPA arm still trailed value-only at convergence and cost more compute. Require matched latent-zero controls and collapse diagnostics. |
+| `REF-012`/`REF-013` TabICL and TabICLv2 | Strong general tabular baselines with different versions and compute profiles. The NIDS TabICL result used v1 and random splits; do not attribute it to v2. |
+| `REF-014` LeJEPA/SIGReg | A distinct regularization mechanism to ablate, not a universal fix. Current code is CC BY-NC 4.0 and needs license review. |
+| `REF-015` prior shift and `REF-016` shortcut learning | De-duplicate before splitting, use capture/group holdouts, exclude host/timestamp shortcuts as predictors, and include threshold-only and reweighting controls. |
+| `REF-017` multi-tier CIC benchmark | Tree ensembles saturate binary/coarse CIC tasks; rare classes and cross-dataset transfer are the useful research problems. |
+| `REF-018` anomaly-benchmark critique | Include a trivial per-feature quantile baseline and declare scenario-specific metrics before model comparison. |
+| `REF-019` cross-network transfer | Use a common exporter and feature audit; transfer remains dataset-pair dependent. |
+| `REF-020` feature suppression | Low latent loss does not prove task-relevant information was retained; visual/robotics TD/CARE results are not NIDS proof. |
+| Beyond IID `arXiv:2606.30410` and TabPFN-3.5 `arXiv:2609.17895` | Modern foundation models are important comparators, but grouped/temporal protocol, group-ID exposure, weight licenses, and compute can change both results and claims. |
+
+The focused search still found no new replicated operational JEPA-IDS winner. MAWIFlow is a conditional temporal-data lead: the arXiv v1 random-split protocol and the current repository's newer time-split claims must be reconciled, and raw MAWILab rights are separate from the pipeline's MIT license. No dataset or checkpoint was downloaded for this update.
+
+## 7. Source register
 
 - [GEPA paper](https://arxiv.org/abs/2507.19457)
 - [JA4-JEPA paper and withdrawal notice](https://arxiv.org/abs/2607.08465)
@@ -99,3 +115,13 @@ The IEEE paper at DOI `10.1109/TNSM.2024.3454777` was also noted. Its public des
 - [Non-contrastive SSL for NIDS](https://arxiv.org/abs/2510.02349)
 - [CND-IDS](https://arxiv.org/abs/2502.14094)
 - [CyberWorld](https://arxiv.org/abs/2609.31893)
+- [Tabular JEPA-PFN recipe](https://arxiv.org/abs/2609.25541)
+- [TabICL](https://arxiv.org/abs/2502.05564) and [TabICLv2](https://arxiv.org/abs/2602.11139)
+- [LeJEPA](https://arxiv.org/abs/2511.08544)
+- [Prior Shift in Disguise](https://arxiv.org/abs/2612.00810)
+- [Unmasking Shortcut Learning](https://arxiv.org/abs/2609.28725)
+- [Multi-Class, Multi-Tier NIDS](https://arxiv.org/abs/2609.36039)
+- [Rethinking Anomaly Detection Benchmarks](https://arxiv.org/abs/2507.15584)
+- [Generalizing Across Networks](https://arxiv.org/abs/2612.17143)
+- [Mitigating Feature Suppression in JEPA](https://arxiv.org/abs/2612.16728)
+- [Beyond IID](https://arxiv.org/abs/2606.30410) and [TabPFN-3.5](https://arxiv.org/abs/2609.17895)

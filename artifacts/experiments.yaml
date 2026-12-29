@@ -10,8 +10,17 @@ artifacts:
       question: >
         Can the approved temporal IDS data and strong baselines be reproduced with auditable labels, leakage-free splits, and per-seed operational metrics?
       prediction: >
-        At least the pre-registered XGBoost, TabICL, CNN-BiLSTM, and autoencoder arms will produce valid per-seed outputs, and any label or metric inconsistency will be documented before model comparison.
+        At least the pre-registered trivial-control, Random Forest, XGBoost, TabICL, CNN-BiLSTM, and autoencoder arms will produce valid per-seed outputs, and any label or metric inconsistency will be documented before model comparison.
       arms:
+        - id: quantile-control
+          description: Per-feature extreme-value/quantile baseline for the declared anomaly scenario.
+          config: "planned:configs/exp-001/quantile-control.yaml"
+        - id: threshold-only
+          description: Operating-point-only control selected without test data or retraining.
+          config: "planned:configs/exp-001/threshold-only.yaml"
+        - id: random-forest
+          description: Random Forest tabular baseline on approved flow features.
+          config: "planned:configs/exp-001/random-forest.yaml"
         - id: xgboost
           description: Gradient-boosted tree baseline on approved flow features.
           config: "planned:configs/exp-001/xgboost.yaml"
@@ -56,6 +65,18 @@ artifacts:
       prediction: >
         Temporal JEPA will improve mean recall at the pre-registered false-alert budget on final unseen periods and attack families relative to the pre-registered comparators, with uncertainty intervals and no leakage; a null or negative result will be retained.
       arms:
+        - id: quantile-control
+          description: Trivial per-feature quantile baseline for the declared operational scenario.
+          config: "planned:configs/exp-002/quantile-control.yaml"
+        - id: threshold-only
+          description: Threshold-only control selected on the permitted calibration partition.
+          config: "planned:configs/exp-002/threshold-only.yaml"
+        - id: random-forest
+          description: Random Forest supervised tabular comparator.
+          config: "planned:configs/exp-002/random-forest.yaml"
+        - id: value-only
+          description: Matched value-only objective control for isolating the latent-prediction term.
+          config: "planned:configs/exp-002/value-only.yaml"
         - id: temporal-jepa
           description: Temporal encoder and latent predictor with a separately evaluated detector head.
           config: "planned:configs/exp-002/temporal-jepa.yaml"
@@ -66,8 +87,11 @@ artifacts:
           description: Strong supervised tabular comparator.
           config: "planned:configs/exp-002/xgboost.yaml"
         - id: tabicl
-          description: Strong tabular foundation-model comparator where supported.
+          description: Separately versioned TabICL v1/v2 comparators where supported.
           config: "planned:configs/exp-002/tabicl.yaml"
+        - id: tabpfn
+          description: Licensed TabPFN variant where approved, with group-ID settings kept separate from unseen-entity evaluation.
+          config: "planned:configs/exp-002/tabpfn.yaml"
         - id: cnn-bilstm
           description: Temporal neural comparator.
           config: "planned:configs/exp-002/cnn-bilstm.yaml"
@@ -113,6 +137,12 @@ artifacts:
       prediction: >
         Removing temporal context or the latent predictor will reduce the proposed mechanism's advantage, while a random/frozen encoder and supervised Transformer will expose capacity- or supervision-only explanations.
       arms:
+        - id: value-only
+          description: Matched value-only/latent-weight-zero control with the same data stream and plateau rule.
+          config: "planned:configs/exp-003/value-only.yaml"
+        - id: lejepa-sigreg
+          description: SIGReg mechanism comparator only after implementation and CC BY-NC license review.
+          config: "planned:configs/exp-003/lejepa-sigreg.yaml"
         - id: full-temporal-jepa
           description: Full temporal context and latent predictor.
           config: "planned:configs/exp-003/full-temporal-jepa.yaml"
@@ -130,7 +160,7 @@ artifacts:
           config: "planned:configs/exp-003/supervised-transformer.yaml"
       seeds: [11, 22, 33]
       metric: >
-        Frozen linear-probe PR-AUC, detector recall at fixed false-alert budget, representation collapse diagnostics, temporal drift, and calibration; report each claim level separately.
+        Frozen linear-probe PR-AUC, detector recall at fixed false-alert budget, target/predictor effective rank, pairwise cosine and per-dimension variance, per-arm plateau/compute records, temporal drift, and calibration; report each claim level separately.
       acceptance-rule: >
         Keep a mechanism claim only if the full model shows a reproducible advantage over the relevant ablations on both representation and operational measures, or explicitly narrow the claim to the level where the advantage appears.
       kill-rule: >

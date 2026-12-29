@@ -43,6 +43,7 @@ A positive result at one level is not evidence for the others.
 - `artifacts/experiments.yaml`: draft pre-registration cards; none are frozen.
 - `artifacts/security.yaml`: a small optional threat-to-verification traceability chain.
 - `docs/research-landscape.md`: GEPA/JEPA terminology, AMI Labs timeline, company approaches, and IDS evidence.
+- `docs/research-2026-12-29.md`: prioritized modern JEPA/tabular-baseline evidence and the repaired data/split protocol.
 - `docs/experiment-plan.md`: proposed splits, baselines, metrics, evidence package, and decision rules.
 - `docs/idea-backlog.md`: prioritized follow-up ideas and their falsification tests.
 - `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
