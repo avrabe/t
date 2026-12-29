@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,8 +14,41 @@ from jepa_ids.config import load_config, validate_config
 from jepa_ids.data import load_dataset, split_manifest
 from jepa_ids.errors import GateError
 from jepa_ids.event import EVENT_METADATA_FIELDS
+from jepa_ids.models import (
+    build_model,
+    load_state_dict_json,
+    parameter_count,
+    state_dict_json,
+    trainable_parameter_count,
+)
+from jepa_ids.runner import run_training
 
 PHASE_C_CONFIG = ROOT / "configs" / "exp-005" / "causal-dense-event-jepa.json"
+
+
+def focused_phase_c_config():
+    """Same focused-config pattern as the foundation tests (kept separate so the
+    foundation test class stays byte-unchanged)."""
+    config = load_config(PHASE_C_CONFIG)
+    config["seed"] = 7
+    config["seeds"] = [7]
+    config["data"].update({
+        "train_sequences": 48,
+        "validation_sequences": 16,
+        "calibration_sequences": 16,
+        "test_sequences": 16,
+    })
+    config["model"].update({
+        "hidden_dim": 8,
+        "latent_dim": 4,
+        "pretrain_epochs": 1,
+        "detector_epochs": 1,
+        "baseline_epochs": 1,
+        "batch_size": 8,
+    })
+    config["controls"]["grouped_folds"] = 0
+    validate_config(config)
+    return config
 
 
 class CausalDenseEventJepaFoundationTests(unittest.TestCase):
@@ -208,6 +242,222 @@ class CausalDenseEventJepaFoundationTests(unittest.TestCase):
         for name in event_manifest:
             self.assertNotIn("dense_event", event_manifest[name])
             self.assertIn("event_metadata", event_manifest[name])
+
+
+class CausalDenseEventJepaModelTests(unittest.TestCase):
+    """Phase C model slice: the causal_dense_event_jepa model contract.
+
+    The runner dispatch slice is deliberately NOT implemented here: run_training must
+    keep failing closed with a clear "Unsupported training arm" error (pinned below).
+    """
+
+    def build_causal(self, features=8, window=4, hidden=8, latent=4):
+        return build_model(
+            "causal_dense_event_jepa",
+            features,
+            window,
+            {"hidden_dim": hidden, "latent_dim": latent},
+        )
+
+    def build_temporal(self, features=8, window=4, hidden=8, latent=4):
+        return build_model(
+            "temporal_jepa",
+            features,
+            window,
+            {"hidden_dim": hidden, "latent_dim": latent},
+        )
+
+    def test_causal_model_has_distinct_class_and_state_dict_namespace(self):
+        # rivet: verifies REQ-020
+        import torch
+        torch.manual_seed(0)
+        model = self.build_causal()
+        temporal = self.build_temporal()
+        self.assertEqual("CausalDenseEventJEPA", type(model).__name__)
+        self.assertEqual("TemporalJEPA", type(temporal).__name__)
+        self.assertIsNot(type(model), type(temporal))
+        causal_keys = set(model.state_dict())
+        self.assertTrue(causal_keys)
+        # No key collisions with the TemporalJEPA state-dict namespace.
+        self.assertEqual(set(), causal_keys & set(temporal.state_dict()))
+        # W (the past-context window) comes from data.sequence_length at build time.
+        self.assertEqual(4, model.context_window)
+        self.assertEqual(8, model.feature_count)
+        # Learned values are nn.Parameters, never buffers.
+        self.assertEqual([], list(model.buffers()))
+        named = dict(model.named_parameters())
+        self.assertIsInstance(named["null_context_logit"], torch.nn.Parameter)
+        for key in (
+            "context_encoder.0.weight",
+            "target_context_encoder.0.weight",
+            "latent_predictor.0.weight",
+            "score_detector.weight",
+            "null_context_logit",
+        ):
+            self.assertIn(key, named)
+        # The model consumes values only; event metadata is never required.
+        self.assertFalse(model.requires_event_metadata)
+
+    def test_causal_model_scores_every_position_with_documented_null_prior(self):
+        # rivet: verifies REQ-002
+        import torch
+        torch.manual_seed(0)
+        model = self.build_causal()
+        values = torch.randn(5, 4, 8)
+        with torch.no_grad():
+            dense = model.forward_dense(values)
+            row_logits = model(values)
+        # DENSE per-position outputs: one logit for EVERY position in the window.
+        self.assertEqual((5, 4), tuple(dense.shape))
+        self.assertTrue(torch.isfinite(dense).all())
+        # forward returns one logit per row: the target (last) position score.
+        self.assertEqual((5,), tuple(row_logits.shape))
+        np.testing.assert_allclose(row_logits.numpy(), dense[:, -1].numpy(), rtol=0, atol=1e-6)
+        # Null/prior policy: position 0 has no in-window past context and receives the
+        # learned prior logit (initialized to 0.0, i.e. a sigmoid prior of 0.5) — never
+        # future data.
+        self.assertEqual(0.0, float(model.null_context_logit.detach()))
+        self.assertEqual(0.5, float(torch.sigmoid(model.null_context_logit.detach())))
+        np.testing.assert_allclose(dense[:, 0].numpy(), np.zeros(5), rtol=0, atol=1e-6)
+
+    def test_causal_model_scores_are_invariant_to_future_positions(self):
+        # rivet: verifies REQ-002
+        import torch
+        torch.manual_seed(0)
+        model = self.build_causal()
+        values = torch.randn(6, 4, 8)
+        with torch.no_grad():
+            baseline = model.forward_dense(values)
+            for position in range(4):
+                permuted = values.clone()
+                if position + 1 < 4:
+                    permuted[:, position + 1:, :] = values[:, position + 1:, :].flip(dims=[1])
+                scores = model.forward_dense(permuted)
+                # Positions <= t never see positions > t: no future leakage.
+                np.testing.assert_allclose(
+                    scores[:, :position + 1].numpy(),
+                    baseline[:, :position + 1].numpy(),
+                    rtol=0,
+                    atol=1e-5,
+                    err_msg=f"score at position {position} changed when future positions were permuted",
+                )
+            # Negative controls: the past context and the scored event's own features DO
+            # influence its score (a constant model would vacuously pass the invariance
+            # above), while later positions still cannot move earlier scores.
+            shifted = values.clone()
+            shifted[:, 0, :] += 5.0
+            self.assertFalse(torch.allclose(model.forward_dense(shifted)[:, -1], baseline[:, -1]))
+            own = values.clone()
+            own[:, 2, :] += 5.0
+            scores = model.forward_dense(own)
+            self.assertFalse(torch.allclose(scores[:, 2], baseline[:, 2]))
+            np.testing.assert_allclose(scores[:, 1].numpy(), baseline[:, 1].numpy(), rtol=0, atol=1e-5)
+
+    def test_causal_model_pretext_loss_is_stop_gradient_latent_prediction(self):
+        # rivet: verifies REQ-020
+        # rivet: verifies REQ-016
+        import torch
+        torch.manual_seed(0)
+        model = self.build_causal()
+        values = torch.randn(7, 4, 8)
+        loss = model.pretext_loss(values, "latent")
+        self.assertEqual((), tuple(loss.shape))
+        self.assertTrue(torch.isfinite(loss.detach()))
+        loss.backward()
+        # Gradients flow to the context encoder and the predictor only.
+        for parameter in model.context_encoder.parameters():
+            self.assertIsNotNone(parameter.grad)
+        for parameter in model.latent_predictor.parameters():
+            self.assertIsNotNone(parameter.grad)
+        # Stop-gradient target encoder (DD-001): frozen and gradient-free.
+        for parameter in model.target_context_encoder.parameters():
+            self.assertIsNone(parameter.grad)
+            self.assertFalse(parameter.requires_grad)
+        # DD-001: reconstruction-style objectives fail closed.
+        for objective in ("value", "hybrid", "supervised_bce"):
+            with self.assertRaisesRegex(GateError, "latent objective"):
+                model.pretext_loss(values, objective)
+            with self.assertRaisesRegex(GateError, "latent objective"):
+                model.diagnostic_outputs(values, objective)
+        # Temporal-path interface shapes (the runner dispatch slice may reuse
+        # _train_temporal_jepa via the encoder/predictor/detector aliases).
+        with torch.no_grad():
+            encoded = model.encode(values)
+            self.assertEqual((7, 4), tuple(encoded.shape))
+            self.assertEqual((7,), tuple(model.detector(encoded).squeeze(-1).shape))
+            target, predicted = model.diagnostic_outputs(values, "latent")
+            self.assertEqual((7, 4), tuple(target.shape))
+            self.assertEqual((7, 4), tuple(predicted.shape))
+        # Momentum target-encoder update moves target weights toward the encoder.
+        before = [parameter.detach().clone() for parameter in model.target_context_encoder.parameters()]
+        source = [parameter.detach().clone() for parameter in model.context_encoder.parameters()]
+        model.update_target_encoder(momentum=0.5)
+        for old, new, src in zip(before, model.target_context_encoder.parameters(), source):
+            np.testing.assert_allclose(new.detach().numpy(), (0.5 * old + 0.5 * src).numpy(), rtol=1e-5, atol=1e-6)
+
+    def test_causal_model_checkpoint_roundtrip_and_cross_load_fail_closed(self):
+        # rivet: verifies REQ-020
+        # rivet: verifies REQ-016
+        import torch
+        torch.manual_seed(0)
+        model = self.build_causal()
+        values = torch.randn(3, 4, 8)
+        with torch.no_grad():
+            expected = model(values).numpy()
+        state = state_dict_json(model)
+        self.assertIn("null_context_logit", state)
+        restored = self.build_causal()
+        load_state_dict_json(restored, state)
+        with torch.no_grad():
+            np.testing.assert_allclose(restored(values).numpy(), expected, rtol=0, atol=1e-6)
+        # Total vs trainable parameters: the stop-gradient target encoder is frozen.
+        total = parameter_count(model)
+        trainable = trainable_parameter_count(model)
+        self.assertGreater(total, trainable)
+        frozen = sum(parameter.numel() for parameter in model.target_context_encoder.parameters())
+        self.assertEqual(total - frozen, trainable)
+        # Distinct namespace: TemporalJEPA checkpoints do not load into this model and
+        # vice versa (legacy reload contracts stay intact on both sides).
+        temporal = self.build_temporal()
+        with self.assertRaisesRegex(GateError, "state keys do not match"):
+            load_state_dict_json(model, state_dict_json(temporal))
+        with self.assertRaisesRegex(GateError, "state keys do not match"):
+            load_state_dict_json(temporal, state)
+
+    def test_causal_model_rejects_invalid_inputs_and_metadata(self):
+        # rivet: verifies REQ-016
+        import torch
+        torch.manual_seed(0)
+        model = self.build_causal()
+        values = torch.randn(2, 4, 8)
+        metadata = {"campaign_label": np.zeros(2, dtype=np.int64)}
+        # Evaluation-only metadata must never reach the model (inference-safe allowlist
+        # is empty: values only).
+        with self.assertRaisesRegex(GateError, "must never be passed"):
+            model(values, metadata)
+        with self.assertRaisesRegex(GateError, "must never be passed"):
+            model.forward_dense(values, metadata)
+        with self.assertRaisesRegex(GateError, "context window"):
+            model(torch.randn(2, 3, 8))
+        with self.assertRaisesRegex(GateError, "context window"):
+            model.pretext_loss(torch.randn(2, 5, 8), "latent")
+        with self.assertRaisesRegex(GateError, "feature count"):
+            model(torch.randn(2, 4, 6))
+        with self.assertRaisesRegex(GateError, "shape"):
+            model(torch.randn(2, 8))
+        with self.assertRaisesRegex(GateError, "shape"):
+            model(np.zeros((2, 4, 8), dtype=np.float32))
+
+    def test_causal_model_runner_training_still_fails_closed(self):
+        # rivet: verifies REQ-016
+        # Runner dispatch is the next slice: the arm builds, but training dense_event
+        # must keep failing with a clear error, not silent misbehavior. This test pins
+        # that contract and must be updated consciously by the dispatch slice.
+        config = focused_phase_c_config()
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "run"
+            with self.assertRaisesRegex(GateError, "Unsupported training arm: causal_dense_event_jepa"):
+                run_training(config, ROOT, output, device_override="cpu")
 
 
 if __name__ == "__main__":
