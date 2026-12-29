@@ -1,0 +1,186 @@
+{
+  "arm": "supervised_linear_train_threshold",
+  "base_arm": "supervised_linear",
+  "control_kind": "train_threshold",
+  "control_report": null,
+  "data_config": {
+    "calibration_sequences": 32,
+    "capture_groups": 6,
+    "features": 8,
+    "kind": "synthetic",
+    "max_rows_per_source_label": 32,
+    "max_sequences_per_split": null,
+    "quality_gate": "smoke",
+    "reference_path": null,
+    "reference_sha256": null,
+    "sequence_length": 4,
+    "test_sequences": 32,
+    "train_sequences": 96,
+    "validation_sequences": 32,
+    "window_label_policy": "mixed"
+  },
+  "data_sha256": "14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa",
+  "feature_names": [
+    "synthetic_0",
+    "synthetic_1",
+    "synthetic_2",
+    "synthetic_3",
+    "synthetic_4",
+    "synthetic_5",
+    "synthetic_6",
+    "synthetic_7"
+  ],
+  "format": "jepa-ids-json-checkpoint-v1",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "x86_64",
+    "mps_available": false,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "Linux-6.18.62-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "requested_device": "cpu",
+    "torch": "2.16.0+cpu"
+  },
+  "limitations": "Simplified smoke prototype; not a full I-JEPA/V-JEPA implementation or a frozen experiment.",
+  "losses": {
+    "epochs": [
+      0.6222710361083349,
+      0.4155921886364619,
+      0.28774088621139526,
+      0.20254008968671164
+    ],
+    "objective": "supervised_bce",
+    "plateau": {
+      "best_epoch": 3,
+      "best_loss": 0.20254008968671164,
+      "completed_epochs": 4,
+      "enabled": true,
+      "epochs_without_improvement": 0,
+      "min_delta": 0.0001,
+      "patience": 3,
+      "plateaued": false,
+      "status": "completed_without_plateau_stop",
+      "stopped_early": false
+    }
+  },
+  "model_config": {
+    "baseline_epochs": 4,
+    "batch_size": 16,
+    "detector_epochs": 3,
+    "hidden_dim": 16,
+    "latent_dim": 8,
+    "learning_rate": 0.01,
+    "plateau_min_delta": 0.0001,
+    "plateau_patience": 3,
+    "pretrain_epochs": 12
+  },
+  "objective": "supervised_bce",
+  "plateau": {
+    "best_epoch": 3,
+    "best_loss": 0.20254008968671164,
+    "completed_epochs": 4,
+    "enabled": true,
+    "epochs_without_improvement": 0,
+    "min_delta": 0.0001,
+    "patience": 3,
+    "plateaued": false,
+    "status": "completed_without_plateau_stop",
+    "stopped_early": false
+  },
+  "preprocessing": {
+    "fit_split": "train",
+    "mean": [
+      0.1697645251030432,
+      0.5437639551172803,
+      0.20129143987901443,
+      0.0024969836130613507,
+      -0.008500117830180898,
+      -0.004273687765172933,
+      -0.016989309334273155,
+      0.16636010645500696
+    ],
+    "median": [
+      0.17456850409507751,
+      0.5004519075155258,
+      0.13749132305383682,
+      0.007899157702922821,
+      -0.0023460822994820774,
+      -0.0038922784151509404,
+      -0.015037499368190765,
+      0.18571708351373672
+    ],
+    "nonfinite_policy": "median imputation using training rows only",
+    "scale": [
+      0.285284345249005,
+      0.6259986759605525,
+      0.3896667168099224,
+      0.25777947049159217,
+      0.2547553172800007,
+      0.25364985600768863,
+      0.24082637426790593,
+      0.29460447176831295
+    ],
+    "scaling_policy": "training mean/std; zero variance scale set to 1; clipped to [-10, 10]"
+  },
+  "representation_diagnostics": null,
+  "seed": 44,
+  "split_manifest_sha256": "14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa",
+  "state_dict": {
+    "network.1.bias": {
+      "dtype": "torch.float32",
+      "shape": [
+        1
+      ],
+      "values": [
+        0.07115358114242554
+      ]
+    },
+    "network.1.weight": {
+      "dtype": "torch.float32",
+      "shape": [
+        1,
+        32
+      ],
+      "values": [
+        -0.07530638575553894,
+        0.29720428586006165,
+        -0.01852203533053398,
+        -0.03303162381052971,
+        -0.042076628655195236,
+        0.09501023590564728,
+        -0.03742433711886406,
+        0.10918963700532913,
+        0.08449753373861313,
+        0.34749636054039,
+        0.35386306047439575,
+        0.0279115978628397,
+        -0.030017541721463203,
+        -0.16071172058582306,
+        -0.022390561178326607,
+        0.14366982877254486,
+        -0.13661512732505798,
+        0.29110196232795715,
+        0.31036376953125,
+        -0.05581492930650711,
+        0.12134091556072235,
+        0.05285476893186569,
+        0.11935894936323166,
+        0.18720711767673492,
+        -0.096918985247612,
+        0.1620817482471466,
+        0.05410147085785866,
+        0.03622639179229736,
+        0.027950290590524673,
+        0.014871788211166859,
+        -0.0402582548558712,
+        0.3067788779735565
+      ]
+    }
+  },
+  "threshold": 0.7048391699790955,
+  "threshold_selection": "training",
+  "training_seconds": 0.006998533999649226
+}

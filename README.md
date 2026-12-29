@@ -99,7 +99,7 @@ rivet stats
 
 ## Verification
 
-`scripts/check.sh` runs the effective config/hardware/data check, all unit and project-contract tests, verification of all three committed evidence directories, and:
+`scripts/check.sh` runs the effective config/hardware/data check, all unit and project-contract tests, verification of all four committed evidence directories, and:
 
 ```bash
 "$RIVET" validate

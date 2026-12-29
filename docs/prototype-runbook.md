@@ -190,7 +190,8 @@ Committed measured runs (summarized in `evidence/README.md`) can be verified wit
 "$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
 "$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
 "$PY" -m jepa_ids evaluate --run-dir evidence/reference-smoke
-"$PY" -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke --output "${TMPDIR:-/tmp}/jepa-ids-evidence-comparison.md"
+"$PY" -m jepa_ids evaluate --run-dir evidence/p0-controls
+"$PY" -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls --output "${TMPDIR:-/tmp}/jepa-ids-evidence-comparison.md"
 ```
 
 ## Approval-only external work

@@ -18,8 +18,9 @@ export PYTHONDONTWRITEBYTECODE=1
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/reference-smoke
+"$PYTHON" -m jepa_ids evaluate --run-dir evidence/p0-controls
 "$PYTHON" -m jepa_ids compare \
-  --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke \
+  --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls \
   --output "${TMPDIR:-/tmp}/jepa-ids-committed-evidence-comparison.md"
 if [[ -n "${RIVET:-}" ]]; then
   RIVET_BIN="$RIVET"
