@@ -73,6 +73,15 @@ def split_manifest(dataset):
             result[name]["event_metadata"] = {
                 key: _array_hash(value) for key, value in sorted(split.metadata.items())
             }
+            if split.x.shape[1] > 1:
+                # dense_event carries per-position metadata over a past-context window
+                # (W >= 2); unit=event keeps sequence_length 1 and unit=window has no
+                # metadata, so existing units' manifest output is unchanged.
+                result[name]["dense_event"] = {
+                    "context_window": int(split.x.shape[1]),
+                    "target_position": "last",
+                    "metadata_per_position": True,
+                }
     return result
 
 
@@ -142,6 +151,90 @@ def _validate_splits(splits):
             raise GateError(f"Split {name} contains non-finite transformed features")
 
 
+def _dense_event_split(config, split_name, count, row_offset, campaign_offset, capture_groups, rng):
+    """Build one split of past-context windows over a consecutive synthetic event stream.
+
+    The stream holds count + W - 1 events (W = data.sequence_length) so that exactly
+    `count` sliding windows exist; window i covers stream events [i, i + W) and its
+    prediction target is the LAST event (stream position i + W - 1). Earlier positions
+    are context only. Per-position metadata keeps the unit=event field semantics (built
+    with build_event_metadata) with shape (count, W); row-level labels, families,
+    sources, and row_ids describe the target event. Returns the raw split tuple, the
+    stream-level event audit, the stream length, and the stream campaign count.
+    """
+    data_config = config["data"]
+    features = data_config["features"]
+    window = data_config["sequence_length"]
+    stream_count = count + window - 1
+    stream_source_indices = np.arange(stream_count, dtype=np.int64) % capture_groups
+    stream_labels = synthetic_event_labels(stream_count, stream_source_indices, data_config["event"])
+    if len(np.unique(stream_labels[window - 1:])) == 1:
+        # Splits must contain both classes among the window targets; flip the first
+        # target deterministically before metadata is derived from the stream labels.
+        stream_labels[window - 1] = 1 - stream_labels[window - 1]
+    stream_metadata = build_event_metadata(
+        config,
+        stream_count,
+        stream_labels,
+        row_offset,
+        campaign_offset,
+        sources=stream_source_indices,
+    )
+    stream_families = np.array([
+        "benign" if label == 0 else f"synthetic_attack_{split_name}"
+        for label in stream_labels
+    ])
+    if capture_groups == 1:
+        stream_sources = np.array([f"synthetic_{split_name}"] * stream_count)
+    else:
+        stream_sources = np.array([f"capture_{index:02d}" for index in stream_source_indices])
+    stream_row_ids = row_offset + np.arange(stream_count, dtype=np.int64)
+    stream_x = rng.normal(0, 0.25, size=(stream_count, features)).astype(np.float32)
+    time = np.linspace(0, 1, stream_count, dtype=np.float32)
+    stream_x[:, 0] += time * 0.35
+    attack = stream_labels == 1
+    family_offset = {"train": 0.0, "validation": 0.15, "calibration": 0.2, "test": 0.3}[split_name]
+    stream_x[attack, 1] += 1.1 + family_offset
+    stream_x[attack, 2 % features] += time[attack] * (0.8 + family_offset)
+    stream_x[attack, -1] += 0.35
+    # Fail closed on the unit=event metadata semantics before windowing: the consecutive
+    # stream is validated with the existing validator, then sliced into per-position windows.
+    stream_audit = validate_event_metadata(SplitData(
+        split_name,
+        stream_x.reshape(stream_count, 1, features),
+        stream_labels,
+        stream_families,
+        stream_sources,
+        stream_row_ids,
+        stream_metadata,
+    ))
+    stream_audit.update({
+        "unit": "dense_event",
+        "context_window": int(window),
+        "target_position": "last",
+        "context_positions": "input only; never scored",
+        "windows": int(count),
+        "audit_scope": "consecutive event stream before windowing and any row capping",
+    })
+    positions = [slice(index, index + window) for index in range(count)]
+    x = np.stack([stream_x[position] for position in positions])
+    metadata = {
+        key: np.stack([value[position] for position in positions])
+        for key, value in stream_metadata.items()
+    }
+    target = slice(window - 1, stream_count)
+    raw = (
+        x,
+        stream_labels[target],
+        stream_families[target],
+        stream_sources[target],
+        stream_row_ids[target],
+        metadata,
+    )
+    campaigns = int(len(np.unique(stream_metadata["campaign_id"])))
+    return raw, stream_audit, stream_count, campaigns
+
+
 def _synthetic_dataset(config):
     data_config = config["data"]
     unit = data_config.get("unit", "window")
@@ -151,6 +244,7 @@ def _synthetic_dataset(config):
     feature_names = [f"synthetic_{index}" for index in range(features)]
     splits = {}
     raw_splits = {}
+    dense_audits = {}
     split_specs = [("train", "train_sequences"), ("validation", "validation_sequences")]
     if data_config.get("calibration_sequences") is not None:
         split_specs.append(("calibration", "calibration_sequences"))
@@ -160,6 +254,15 @@ def _synthetic_dataset(config):
     campaign_offset = 0
     for split_name, count_key in split_specs:
         count = data_config[count_key]
+        if unit == "dense_event":
+            raw, stream_audit, stream_count, stream_campaigns = _dense_event_split(
+                config, split_name, count, row_offset, campaign_offset, capture_groups, rng,
+            )
+            dense_audits[split_name] = stream_audit
+            raw_splits[split_name] = raw
+            row_offset += stream_count
+            campaign_offset += stream_campaigns
+            continue
         labels = np.arange(count, dtype=np.int64) % 2
         if capture_groups == 1:
             rng.shuffle(labels)
@@ -208,7 +311,12 @@ def _synthetic_dataset(config):
         split = SplitData(split_name, transformed, labels, families, sources, row_ids, metadata)
         split = _cap_split(split, data_config.get("max_sequences_per_split"))
         if split.metadata is not None:
-            event_splits[split_name] = validate_event_metadata(split)
+            if unit == "dense_event":
+                # Per-position metadata is 2D (count, W); the consecutive stream was
+                # already validated with the unit=event validator before windowing.
+                event_splits[split_name] = dense_audits[split_name]
+            else:
+                event_splits[split_name] = validate_event_metadata(split)
         splits[split_name] = split
     _validate_splits(splits)
     dataset = Dataset(
@@ -220,7 +328,11 @@ def _synthetic_dataset(config):
             "seed": config["seed"],
             "rows": {name: int(len(split.y)) for name, split in splits.items()},
             "nonfinite_values": 0,
-            "window_construction": "independent synthetic sequences",
+            "window_construction": (
+                f"sliding past-context windows (W={sequence_length}) over a consecutive synthetic event stream; target is the last event of each window; earlier positions are context only"
+                if unit == "dense_event"
+                else "independent synthetic sequences"
+            ),
             "capture_groups": capture_groups,
             **({"event_splits": event_splits} if event_splits else {}),
             "limitations": [

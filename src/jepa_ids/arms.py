@@ -23,6 +23,7 @@ SUPPORTED_BASE_ARMS = {
     "pca_control",
     "dependency_control",
     *TEMPORAL_OBJECTIVE_ARMS,
+    "causal_dense_event_jepa",
 }
 
 EVENT_UNIT_ARMS = {
@@ -32,6 +33,11 @@ EVENT_UNIT_ARMS = {
     "frequency_control",
     "pca_control",
     "dependency_control",
+}
+
+# Phase C dense-event unit compatibility (EVENT_UNIT_ARMS above stays Event-P1's six arms).
+DENSE_EVENT_UNIT_ARMS = {
+    "causal_dense_event_jepa",
 }
 
 CONTROL_SUFFIXES = {

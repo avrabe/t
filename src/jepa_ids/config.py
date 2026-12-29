@@ -3,7 +3,15 @@ import json
 import math
 from pathlib import Path
 
-from .arms import CONTROLLED_TEMPORAL_ARMS, EVENT_UNIT_ARMS, SUPPORTED_BASE_ARMS, TEMPORAL_OBJECTIVE_ARMS, base_arm_name, control_kind
+from .arms import (
+    CONTROLLED_TEMPORAL_ARMS,
+    DENSE_EVENT_UNIT_ARMS,
+    EVENT_UNIT_ARMS,
+    SUPPORTED_BASE_ARMS,
+    TEMPORAL_OBJECTIVE_ARMS,
+    base_arm_name,
+    control_kind,
+)
 from .errors import GateError
 
 
@@ -112,13 +120,18 @@ def validate_config(config):
     if data.get("kind") not in {"synthetic", "reference"}:
         raise GateError("data.kind must be synthetic or reference")
     unit = data.get("unit", "window")
-    if unit not in {"window", "event"}:
-        raise GateError("data.unit must be window or event")
+    if unit not in {"window", "event", "dense_event"}:
+        raise GateError("data.unit must be window, event, or dense_event")
     if unit == "event":
         if data["kind"] != "synthetic":
             raise GateError("event-unit loading currently requires an approved synthetic event fixture")
         if any(base_arm_name(arm) not in EVENT_UNIT_ARMS for arm in arms):
             raise GateError("event-unit configs support only event-compatible control arms")
+    if unit == "dense_event":
+        if data["kind"] != "synthetic":
+            raise GateError("dense_event-unit loading currently requires an approved synthetic event fixture")
+        if any(base_arm_name(arm) not in DENSE_EVENT_UNIT_ARMS for arm in arms):
+            raise GateError("dense_event-unit configs support only dense-event-compatible arms")
     if any(base_arm_name(arm) in {"frequency_control", "pca_control", "dependency_control"} for arm in arms) and unit != "event":
         raise GateError("frequency, PCA, and dependency controls require data.unit: event")
     for key in ("features", "sequence_length", "max_rows_per_source_label"):
@@ -145,6 +158,8 @@ def validate_config(config):
         raise GateError("data.sequence_length must be at least 2 for window data")
     if unit == "event" and data["sequence_length"] != 1:
         raise GateError("data.sequence_length must be 1 for single-event data")
+    if unit == "dense_event" and data["sequence_length"] < 2:
+        raise GateError("data.sequence_length must be at least 2 for dense_event data (past-context window W)")
     event_config = data.get("event", {})
     for key in ("event_types", "source_groups", "destination_groups", "campaign_size"):
         value = event_config.get(key)
@@ -158,7 +173,7 @@ def validate_config(config):
     capture_groups = data.get("capture_groups", 1)
     if not isinstance(capture_groups, int) or isinstance(capture_groups, bool) or capture_groups <= 0:
         raise GateError("data.capture_groups must be a positive integer")
-    if unit == "event" and capture_groups > event_config["source_groups"]:
+    if unit in {"event", "dense_event"} and capture_groups > event_config["source_groups"]:
         raise GateError("data.capture_groups cannot exceed data.event.source_groups for event data")
     if capture_groups > 1:
         if data["kind"] != "synthetic":
