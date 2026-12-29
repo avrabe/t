@@ -56,7 +56,7 @@ A positive result at one level is not evidence for the others.
 - `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
 - `docs/improvement-plan.md`: literature-informed next improvements, implementation status, and remaining approval gates.
 - `docs/integrated-runtime-research-plan.md`: proposed Rust-only runtime, Zwinger adapter, device matrix, dataset/baseline/pattern-lab approvals, Apple/PR #6 holds, and layered falsification regime; no implementation or new approval is granted.
-- `docs/rust-runtime-contract.md`: draft crate, toolchain, dependency, model-bundle, numeric, and golden-parity decisions at base `404ac7d`; no Rust code or dependency installation is included.
+- `docs/rust-runtime-contract.md`: draft crate, toolchain, dependency, PulseEngine `rivet-yaml` artifact, numeric, and golden-parity decisions at base `404ac7d`; no Rust code, JSON runtime serializer, or dependency installation is included.
 - `docs/agent-handoff.md`: reusable GitHub issue/PR template and safety rules for local/remote agent collaboration.
 - `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
 - `configs/`: deterministic synthetic, five-arm calibration comparison, nine-arm P0 controls, six-arm Event-P1 controls, CPU representation controls, and gated reference smoke configurations.

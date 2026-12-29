@@ -624,8 +624,31 @@ class ProjectContractTests(unittest.TestCase):
             "create-new",
             "exit 78",
             "golden",
+            "rivet-yaml",
+            "v0.44.1",
+            "0ab5ee10ecdd3a6b9e92f1116a984f65e9c7cb7d",
+            "0.43.3",
+            "3422f42e8461b17ec08dcfb6be215535cc9ede38",
+            "deny_unknown_fields",
+            "multi-document",
+            "model-bundle.yaml",
+            "replay-approval.yaml",
+            "scores.yaml",
+            "alerts.yaml",
+            "replay-manifest.yaml",
+            "--format yaml",
+            "serde_json",
+            "52561326318",
         ):
             self.assertIn(term, contract)
+        for forbidden in (
+            "model-bundle.json",
+            "scores.jsonl",
+            "alerts.jsonl",
+            "replay-manifest.json",
+            "`--format json`: structured result output",
+        ):
+            self.assertNotIn(forbidden, contract)
         for artifact_id in (
             "REQ-026", "REQ-027",
             "DD-008", "DD-009", "DD-010", "DD-011",

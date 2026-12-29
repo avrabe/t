@@ -32,7 +32,7 @@ Orders 5–7 are planning and metadata work only. Their order does not authorize
 
 ### 3.1 Model bundle
 
-An offline export produces a hashed `model-bundle.json` containing:
+An offline export produces a hashed `model-bundle.yaml` containing, serialized with PulseEngine `rivet-yaml` rather than JSON:
 
 - bundle format and model architecture versions;
 - feature names/order, sequence length, and event-metadata schema where applicable;
@@ -56,7 +56,7 @@ The Rust binary shall:
 - fail closed on malformed, unapproved, hash-mismatched, or unsupported input;
 - reject PCAP until an exporter and dependencies are separately approved;
 - create a new output directory and never overwrite prior evidence;
-- write minimized `scores.jsonl`, `alerts.jsonl`, and `replay-manifest.json` files with restrictive permissions;
+- write minimized `scores.yaml`, `alerts.yaml`, and `replay-manifest.yaml` files with restrictive permissions;
 - record bundle/input/output hashes, software and hardware versions, counts, timing, and explicit claim level;
 - contain no training, optimizer, checkpoint-write, network-client, capture, listener, response, or automatic-learning path.
 
