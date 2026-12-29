@@ -482,6 +482,20 @@ class ProjectContractTests(unittest.TestCase):
         self.assertNotIn("temporal_jepa", config["arms"])
         self.assertTrue((ROOT / "scripts" / "event-controls.sh").is_file())
         self.assertIn("configs/event-controls.json", (ROOT / ".github" / "workflows" / "verify.yml").read_text())
+        # Phase C scripts/CI slice: additive contract pins for the new script and its
+        # separate check.sh/verify.yml invocations, following the per-slice pin pattern
+        # above. NO pre-existing pin was changed — every existing verify.yml/check.sh
+        # pin is an assertIn that these purely additive lines preserve, and no
+        # existing assertion was weakened or removed. Phase C config internals
+        # (arms, floors, seeds, data identity) are pinned in
+        # tests/test_event_jepa_causal_controls.py; EXP-005 card pins are below.
+        phasec_script = ROOT / "scripts" / "phasec-controls.sh"
+        self.assertTrue(phasec_script.is_file())
+        phasec_script_text = phasec_script.read_text()
+        self.assertIn("configs/exp-005/causal-dense-event-jepa.json", phasec_script_text)
+        self.assertIn("configs/exp-005/causal-dense-event-controls.json", phasec_script_text)
+        self.assertIn("phasec-controls.sh", (ROOT / "scripts" / "check.sh").read_text())
+        self.assertIn("phasec-controls.sh", (ROOT / ".github" / "workflows" / "verify.yml").read_text())
         self.assertEqual("draft", get_artifact("EXP-005")["status"])
         self.assertEqual("verified", get_artifact("REQ-024")["status"])
         self.assertEqual("implemented", get_artifact("FEAT-026")["status"])

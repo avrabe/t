@@ -301,6 +301,164 @@ def build_model(arm, feature_count, sequence_length, model_config, event_config=
                     target.mul_(momentum).add_(source, alpha=1.0 - momentum)
 
         return TemporalJEPA()
+    if arm == "causal_dense_event_jepa":
+        class CausalDenseEventJEPA(nn.Module):
+            """Phase C causal dense-event JEPA (draft EXP-005; DD-001: latent prediction, not reconstruction).
+
+            Causality contract: the score at window position t is a learned linear head on the
+            stop-gradient latent-prediction error at t. The prediction for position t comes from
+            a context that is the mean of the encoder latents at positions < t ONLY, so positions
+            > t never influence the score at t (no future leakage). The scored event's own
+            features enter only through the stop-gradient target encoder. W (the past-context
+            window) is data.sequence_length, fixed at build time and validated on every call.
+
+            Dense outputs: forward_dense(values) returns one logit per window position, shape
+            [batch, W]; forward(values) returns the target (last) position logit, one logit per
+            row, and the runner applies sigmoid.
+
+            Null/prior policy: position 0 has no in-window past context. It receives the learned
+            prior logit `null_context_logit` (an nn.Parameter initialized to 0.0, i.e. a sigmoid
+            prior of 0.5) and contributes nothing to the pretext loss. No position ever falls
+            back to future data.
+
+            Metadata policy: the model consumes event feature values only
+            (requires_event_metadata is False). Passing any event metadata — including
+            evaluation-only fields such as campaign_label or attack_start_timestamp — fails
+            closed with GateError.
+
+            Temporal-path interface: encoder/target_encoder/predictor/detector are read-only
+            aliases of the distinctly named modules below (state-dict keys keep the distinct
+            names, so TemporalJEPA checkpoints never collide with this model's), and encode(),
+            pretext_loss(values, objective), diagnostic_outputs(values, objective), and
+            update_target_encoder() mirror the TemporalJEPA interface so the runner dispatch
+            slice MAY reuse _train_temporal_jepa. Caveats for that slice: _objective_for must
+            return "latent" (only the latent objective is accepted; value/hybrid objectives
+            fail closed per DD-001), the reused detector stage trains only on target-position
+            error vectors, and null_context_logit stays at its initialized prior unless the
+            dispatch adds a dense-aware step that optimizes it.
+            """
+
+            requires_event_metadata = False
+
+            def __init__(self):
+                super().__init__()
+                self.feature_count = feature_count
+                self.context_window = sequence_length
+                self.latent_dim = latent
+                # Mirrors the TemporalJEPA default variance_weight; not config-exposed yet
+                # (model.arm_overrides is restricted to controlled temporal arms).
+                self.variance_weight = 0.01
+                self.context_encoder = nn.Sequential(
+                    nn.Linear(feature_count, hidden),
+                    nn.ReLU(),
+                    nn.Linear(hidden, latent),
+                )
+                self.target_context_encoder = copy.deepcopy(self.context_encoder)
+                for parameter in self.target_context_encoder.parameters():
+                    parameter.requires_grad_(False)
+                self.latent_predictor = nn.Sequential(
+                    nn.Linear(latent, hidden),
+                    nn.ReLU(),
+                    nn.Linear(hidden, latent),
+                )
+                self.score_detector = nn.Linear(latent, 1)
+                self.null_context_logit = nn.Parameter(torch.zeros(()))
+
+            # Read-only aliases for the temporal training path; the registered module
+            # names above keep this model's state-dict namespace distinct.
+            encoder = property(lambda self: self.context_encoder)
+            target_encoder = property(lambda self: self.target_context_encoder)
+            predictor = property(lambda self: self.latent_predictor)
+            detector = property(lambda self: self.score_detector)
+
+            def _validate_values(self, values):
+                if not torch.is_tensor(values) or values.ndim != 3:
+                    raise GateError(
+                        "causal_dense_event_jepa requires a torch tensor of shape [batch, window, features]"
+                    )
+                if values.shape[1] != self.context_window:
+                    raise GateError(
+                        f"causal_dense_event_jepa window {values.shape[1]} does not match the configured "
+                        f"data.sequence_length context window {self.context_window}"
+                    )
+                if values.shape[2] != self.feature_count:
+                    raise GateError(
+                        f"causal_dense_event_jepa feature count {values.shape[2]} does not match the "
+                        f"configured {self.feature_count}"
+                    )
+                return values
+
+            @staticmethod
+            def _reject_metadata(metadata):
+                if metadata is not None:
+                    raise GateError(
+                        "causal_dense_event_jepa consumes event feature values only; event metadata "
+                        "(including evaluation-only fields such as campaign_label and "
+                        "attack_start_timestamp) must never be passed to the model"
+                    )
+
+            def _causal_errors(self, values):
+                """Latent-prediction errors for positions 1..W-1 (index p-1 <-> position p).
+
+                Returns (errors, predicted, targets): errors and predicted have shape
+                [batch, W-1, latent]; targets has shape [batch, W, latent] and is computed
+                under no_grad (stop-gradient target encoder). The context for position p is
+                the mean of the encoder latents at positions < p only (causal cumsum).
+                """
+                latents = self.context_encoder(values)
+                past_sums = torch.cumsum(latents, dim=1)[:, :-1, :]
+                counts = torch.arange(1, values.shape[1], device=values.device, dtype=latents.dtype).view(1, -1, 1)
+                predicted = self.latent_predictor(past_sums / counts)
+                with torch.no_grad():
+                    targets = self.target_context_encoder(values)
+                return predicted - targets[:, 1:, :], predicted, targets
+
+            def encode(self, values):
+                """Stop-gradient prediction-error vector at each row's target (last) position."""
+                errors, _, _ = self._causal_errors(self._validate_values(values))
+                return errors[:, -1, :]
+
+            def forward_dense(self, values, metadata=None):
+                """One logit per window position; position 0 receives the null/prior logit."""
+                self._reject_metadata(metadata)
+                values = self._validate_values(values)
+                errors, _, _ = self._causal_errors(values)
+                logits = self.score_detector(errors).squeeze(-1)
+                null = self.null_context_logit.expand(values.shape[0], 1)
+                return torch.cat([null, logits], dim=1)
+
+            def forward(self, values, metadata=None):
+                """One logit per row: the target (last) position score; the runner applies sigmoid."""
+                return self.forward_dense(values, metadata)[:, -1]
+
+            def diagnostic_outputs(self, values, objective="latent"):
+                if objective != "latent":
+                    raise GateError(
+                        f"causal_dense_event_jepa supports only the latent objective (DD-001): {objective}"
+                    )
+                values = self._validate_values(values)
+                _, predicted, targets = self._causal_errors(values)
+                return targets[:, -1, :], predicted[:, -1, :]
+
+            def pretext_loss(self, values, objective="latent"):
+                if objective != "latent":
+                    raise GateError(
+                        f"causal_dense_event_jepa supports only the latent objective (DD-001): {objective}"
+                    )
+                values = self._validate_values(values)
+                errors, predicted, _ = self._causal_errors(values)
+                prediction_loss = errors.square().mean()
+                variance = torch.relu(1.0 - predicted.std(dim=0, unbiased=False)).mean()
+                return prediction_loss + self.variance_weight * variance
+
+            @torch.no_grad()
+            def update_target_encoder(self, momentum=0.95):
+                for target, source in zip(
+                    self.target_context_encoder.parameters(), self.context_encoder.parameters()
+                ):
+                    target.mul_(momentum).add_(source, alpha=1.0 - momentum)
+
+        return CausalDenseEventJEPA()
     raise GateError(f"Unknown model arm: {arm}")
 
 

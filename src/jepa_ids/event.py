@@ -172,3 +172,76 @@ def event_detection_metrics(labels, predicted, metadata):
         "event_to_alert_latency_reason": "Offline batch scoring does not measure streaming inference or alert-delivery latency",
         "caution": "Detection delays are synthetic timestamp differences to the first predicted attack event, not operational detection-delay measurements",
     }
+
+
+def first_event_detection_metrics(labels, predicted, metadata):
+    """First-event recall over the FIRST attack event of each declared attack campaign.
+
+    Phase C metrics slice (draft EXP-005 primary metric, together with campaign
+    detection rate). The first attack event of a campaign is identified by the
+    fixture's own attack_start_timestamp — the earliest arrival among the campaign's
+    attack-labeled events — never by row order, family name, or score. A campaign's
+    first event is scorable only when that event is itself one of the scored rows:
+    unit=event scores every event, while dense_event scores target (last) window
+    positions only, so a first attack event that falls in a context-only stream
+    position (before the first window target) or was removed by row capping has no
+    score. Such campaigns are reported as not_scorable and excluded from the recall
+    denominator — never counted as misses and never guessed. Inconsistent campaign
+    metadata fails closed.
+    """
+    required = {"arrival_timestamp", "campaign_id", "campaign_label", "attack_start_timestamp"}
+    missing = required - set(metadata)
+    if missing:
+        raise GateError(f"First-event metrics are missing metadata: {sorted(missing)}")
+    labels = np.asarray(labels, dtype=np.int64)
+    predicted = np.asarray(predicted, dtype=bool)
+    arrival = np.asarray(metadata["arrival_timestamp"], dtype=np.float64)
+    campaign_ids = np.asarray(metadata["campaign_id"], dtype=np.int64)
+    campaign_labels = np.asarray(metadata["campaign_label"], dtype=np.int64)
+    attack_starts = np.asarray(metadata["attack_start_timestamp"], dtype=np.float64)
+    arrays = (labels, predicted, arrival, campaign_ids, campaign_labels, attack_starts)
+    if any(array.ndim != 1 for array in arrays) or not len(labels) or any(len(array) != len(labels) for array in arrays[1:]):
+        raise GateError("First-event metrics require equally sized, non-empty 1D labels, predictions, and metadata")
+    if not np.isfinite(arrival).all():
+        raise GateError("First-event metrics require finite arrival timestamps")
+    campaigns = []
+    for campaign in np.unique(campaign_ids):
+        indices = np.flatnonzero(campaign_ids == campaign)
+        campaign_label = int(campaign_labels[indices][0])
+        attack_start = float(attack_starts[indices][0])
+        if np.any(campaign_labels[indices] != campaign_label) or np.any(attack_starts[indices] != attack_start):
+            raise GateError(f"First-event metrics require uniform campaign metadata in campaign {campaign}")
+        attack_indices = indices[labels[indices] == 1]
+        if campaign_label == 0:
+            if len(attack_indices) or attack_start != -1.0:
+                raise GateError(f"First-event metrics found attack rows or an attack start in benign campaign {campaign}")
+            continue
+        if not np.isfinite(attack_start) or attack_start == -1.0:
+            raise GateError(f"First-event metrics require a finite attack start for attack campaign {campaign}")
+        if len(attack_indices) and float(np.min(arrival[attack_indices])) < attack_start:
+            raise GateError(f"First-event metrics found an attack row before the declared attack start in campaign {campaign}")
+        first_rows = attack_indices[arrival[attack_indices] == attack_start]
+        if len(first_rows) > 1:
+            raise GateError(f"First-event metrics cannot identify a unique first attack event in campaign {campaign} (tied attack-start arrivals)")
+        scorable = bool(len(first_rows))
+        campaigns.append({
+            "campaign_id": int(campaign),
+            "attack_start_timestamp": attack_start,
+            "first_event_scorable": scorable,
+            "first_event_arrival_timestamp": float(arrival[first_rows[0]]) if scorable else None,
+            "detected": bool(predicted[first_rows[0]]) if scorable else None,
+        })
+    scorable_campaigns = [campaign for campaign in campaigns if campaign["first_event_scorable"]]
+    detected_campaigns = [campaign for campaign in scorable_campaigns if campaign["detected"]]
+    return {
+        "metric": "first_event_recall",
+        "definition": "Recall over the first attack-labeled event of each declared attack campaign (campaign_label == 1), identified by the fixture's attack_start_timestamp; never inferred from row order, family names, or per-event PR-AUC.",
+        "attack_campaigns": len(campaigns),
+        "first_events_scorable": len(scorable_campaigns),
+        "first_events_not_scorable": len(campaigns) - len(scorable_campaigns),
+        "not_scorable_reason": "The first attack event is not one of the scored rows (dense_event scores target window positions only, so a first attack event in a context-only stream position before the first window target, or a row removed by capping, has no score); not-scorable campaigns are excluded from the recall denominator and are not counted as misses.",
+        "first_events_detected": len(detected_campaigns),
+        "first_event_recall": len(detected_campaigns) / len(scorable_campaigns) if scorable_campaigns else None,
+        "campaigns": campaigns,
+        "caution": "Synthetic fixture metadata tests metric semantics only; it is not verified operational telemetry. Campaigns with no scored rows at all are not visible to this evaluator.",
+    }
