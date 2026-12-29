@@ -54,5 +54,6 @@ jobs:
       - name: Verify committed measured evidence
         run: |
           python3 -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
+          python3 -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
           python3 -m jepa_ids evaluate --run-dir evidence/reference-smoke
-          python3 -m jepa_ids compare --runs evidence/synthetic-smoke evidence/reference-smoke --output "$RUNNER_TEMP/committed-comparison.md"
+          python3 -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke --output "$RUNNER_TEMP/committed-comparison.md"

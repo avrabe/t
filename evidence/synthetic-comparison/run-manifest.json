@@ -1,0 +1,116 @@
+{
+  "approval": {
+    "note": "not required for synthetic data",
+    "real_data": false
+  },
+  "artifacts": {
+    "checkpoints/random_temporal-seed42.json": {
+      "bytes": 12057,
+      "sha256": "375c93e6e9a7b316be7c179b6434a154628c1977a8d20abbf36dbf2d47895598"
+    },
+    "checkpoints/supervised_linear-seed42.json": {
+      "bytes": 4034,
+      "sha256": "ff4033b908f6bec45491e785573c8a1c2028ec9cf8ddb265944ab169bac9fe8e"
+    },
+    "checkpoints/supervised_mlp-seed42.json": {
+      "bytes": 19365,
+      "sha256": "7775e7f322969dcf503d62c189949a977279dc573fc47b154eff560b0f77a026"
+    },
+    "checkpoints/supervised_temporal-seed42.json": {
+      "bytes": 12026,
+      "sha256": "ec67a42befd285af8ed79fe232430502ba0f25eec88fc9b555a19e942d9c57b3"
+    },
+    "checkpoints/temporal_jepa-seed42.json": {
+      "bytes": 29652,
+      "sha256": "20e668194f32ea1d1c8c65f87c02dbd7a312278bc656dc51dbe490a70e449799"
+    },
+    "comparison.md": {
+      "bytes": 1092,
+      "sha256": "38fae0cb20d8461999e30a8153494afdc854863baabd2fc2f4f810e8d71cecef"
+    },
+    "config.json": {
+      "bytes": 905,
+      "sha256": "4af0a366152c14b58beb9d539d044cbfed9951dc012347466631961aa32468ed"
+    },
+    "data-audit.json": {
+      "bytes": 606,
+      "sha256": "e3e43d6056273cfbdc65e8dbe92a8ab48f2953dbd0ba87b6cce2a2e1f17e822c"
+    },
+    "metrics.json": {
+      "bytes": 109429,
+      "sha256": "97f6c743b0fd174083fef8c7de615267fa775f03a68fbc6e7bdf29c0b9772551"
+    },
+    "predictions.csv": {
+      "bytes": 54578,
+      "sha256": "b0bd869de46da9382726107d270a2df684ff68ad7150473bcbffb952d1127104"
+    },
+    "preprocessing.json": {
+      "bytes": 845,
+      "sha256": "b9c93695abf97824befc74865da3cba30a39bde7f84f4384cb20d69f3ffc08d7"
+    },
+    "split-manifest.json": {
+      "bytes": 3101,
+      "sha256": "6ec56565741eec0788e8245ce71bcfd30ba355a012b11350d6265d07f07cefa4"
+    }
+  },
+  "claim_level": "software_smoke_only",
+  "code": {
+    "commit": "6b5b04e11f965e656b2017a779b4c65c70085752",
+    "dirty": false
+  },
+  "completed_at": "2026-12-29T08:12:54.685035+00:00",
+  "config_sha256": "66b3fa470a522a8d765052cce712e8e039a169e99423db5b0a647801b559ca8f",
+  "data_sha256": "74382ace3eb954b468a4c88664af5873b985b6adbc6380b9958352761f5148d5",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "format": "jepa-ids-run-manifest-v1",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "x86_64",
+    "mps_available": false,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "Linux-6.18.62-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "requested_device": "cpu",
+    "torch": "2.16.0+cpu"
+  },
+  "resource_usage": {
+    "cloud_cost": null,
+    "cloud_cost_reason": "Local batch only; no managed job, paid API call, or cloud spending was used.",
+    "parameter_counts": {
+      "random_temporal": 289,
+      "supervised_linear": 33,
+      "supervised_mlp": 545,
+      "supervised_temporal": 289,
+      "temporal_jepa": 849
+    },
+    "trainable_parameter_counts": {
+      "random_temporal": 9,
+      "supervised_linear": 33,
+      "supervised_mlp": 545,
+      "supervised_temporal": 289,
+      "temporal_jepa": 9
+    },
+    "training_seconds_total": 1.2705694789997324
+  },
+  "root_relative_output": "phase2-clean-6b5b04e",
+  "run_id": "014525625ef012e1",
+  "seeds": [
+    42
+  ],
+  "software": {
+    "numpy": "2.6.0",
+    "python": "3.12.16",
+    "torch": "2.16.0+cpu"
+  },
+  "split_counts": {
+    "calibration": 32,
+    "test": 32,
+    "train": 96,
+    "validation": 32
+  },
+  "split_manifest_sha256": "74382ace3eb954b468a4c88664af5873b985b6adbc6380b9958352761f5148d5",
+  "started_at": "2026-12-29T08:12:53.359025+00:00"
+}

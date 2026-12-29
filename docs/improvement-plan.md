@@ -45,7 +45,7 @@ Research loading also requires verified timestamp ordering. The current CIC CSV 
 
 Synthetic data supports `data.calibration_sequences`; reference manifests support an optional `calibration` source split. `evaluation.threshold_source` selects `validation` or `calibration`, and checkpoints record the actual choice.
 
-`evaluation.min_validation_recall` rejects thresholds that do not meet the configured recall floor before test evaluation. The default for new configs is `0.05`. Legacy files `configs/smoke.json`, `configs/reference-smoke.json`, and `configs/comparison.json` explicitly set `0.0` so weak smoke arms remain visible; these exceptions are not research approval.
+`evaluation.min_validation_recall` rejects thresholds that do not meet the configured recall floor before test evaluation. The default for new configs is `0.05`. The legacy files `configs/smoke.json` and `configs/reference-smoke.json` explicitly set `0.0` so weak smoke arms remain visible. `configs/comparison.json` also uses that smoke-only exception to keep the random frozen arm visible; none of these exceptions is research approval.
 
 ### 4. Family metrics and honest uncertainty
 
@@ -101,6 +101,8 @@ The following are **not** silently implemented or claimed complete:
 
 The phase-2 gates were informed by [Prior Shift in Disguise](https://www.alphaxiv.org/abs/2612.00810?utm_source=alphaxiv-mcp&utm_medium=mcp), [Unmasking Shortcut Learning](https://www.alphaxiv.org/abs/2609.28725?utm_source=alphaxiv-mcp&utm_medium=mcp), [Mitigating Feature Suppression in JEPA](https://www.alphaxiv.org/abs/2612.16728?utm_source=alphaxiv-mcp&utm_medium=mcp), [T-JEPA](https://www.alphaxiv.org/abs/2410.05016?utm_source=alphaxiv-mcp&utm_medium=mcp), [LeJEPA](https://www.alphaxiv.org/abs/2511.08544?utm_source=alphaxiv-mcp&utm_medium=mcp), and [V-JEPA 2.1](https://www.alphaxiv.org/abs/2603.14482?utm_source=alphaxiv-mcp&utm_medium=mcp). These are focused sources, not a systematic review or proof of NIDS state of the art.
 
-## Next review point
+## Clean phase-2 evidence and next review point
 
-Review the generated `evidence/reference-data-audit.json` and `evidence/synthetic-comparison/` before approving any further training. The next acceptable research step is a repaired data/split proposal and frozen `EXP-001` audit, not an enlarged model run on the current test set.
+`evidence/synthetic-comparison/` preserves clean run `014525625ef012e1`, produced at implementation commit `6b5b04e11f965e656b2017a779b4c65c70085752` with `dirty: false`. It includes all five arms and preserves the random encoder's zero-recall result. `evidence/reference-data-audit.json` records the read-only full-source audit and its blocked research gate; no new reference training was run.
+
+The next acceptable research step is a repaired data/split proposal and frozen `EXP-001` audit, not an enlarged model run on the current test set. Review both evidence artifacts and the remaining gates above before approving any further training.

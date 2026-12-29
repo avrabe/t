@@ -1,0 +1,43 @@
+{
+  "arms": [
+    "supervised_linear",
+    "supervised_mlp",
+    "supervised_temporal",
+    "random_temporal",
+    "temporal_jepa"
+  ],
+  "data": {
+    "calibration_sequences": 32,
+    "features": 8,
+    "kind": "synthetic",
+    "max_rows_per_source_label": 32,
+    "max_sequences_per_split": null,
+    "quality_gate": "research",
+    "reference_path": null,
+    "reference_sha256": null,
+    "sequence_length": 4,
+    "test_sequences": 32,
+    "train_sequences": 96,
+    "validation_sequences": 32,
+    "window_label_policy": "mixed"
+  },
+  "device": "cpu",
+  "evaluation": {
+    "min_validation_recall": 0.0,
+    "target_fpr": 0.05,
+    "threshold_source": "calibration"
+  },
+  "model": {
+    "baseline_epochs": 4,
+    "batch_size": 16,
+    "detector_epochs": 3,
+    "hidden_dim": 16,
+    "latent_dim": 8,
+    "learning_rate": 0.01,
+    "pretrain_epochs": 2
+  },
+  "seed": 42,
+  "seeds": [
+    42
+  ]
+}
