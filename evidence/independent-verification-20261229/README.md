@@ -1,11 +1,14 @@
 # Independent verification pass — 2026-12-29 (Apple Silicon macOS)
 
-An independent re-verification of the cloud agent branch `vibe/jepa-ids-tests-8d42d3`
-at commit `1155b164afcfb0a515fd02f7edb501243810d955`, executed from a different
-machine and OS than the original evidence environment (macOS 27.3.1 arm64 with MPS
-available, versus the committed runs' Linux x86_64 CPU-only host). Work was done on
-the separate branch `vibe/independent-verification-20261229`; the cloud agent's
-branch was not pushed to and is not this branch's upstream.
+An independent re-verification of the cloud agent branch `vibe/jepa-ids-tests-8d42d3`,
+executed from a different machine and OS than the original evidence environment
+(macOS 27.3.1 arm64 with MPS available, versus the committed runs' Linux x86_64
+CPU-only host). Work was done on the separate branch
+`vibe/independent-verification-20261229`; the cloud agent's branch was not pushed
+to and is not this branch's upstream. The base advanced during the session: the
+full gate suite was first run at `1155b164afcfb0a515fd02f7edb501243810d955` and
+re-run after rebasing onto `792478153c574504938a3ad38b1e4586967876e0` (`docs: add
+agent handoff protocol`); both runs are green — see the addendum at the end.
 
 No service, tunnel, listener, autonomous loop, or managed job was started. The
 pinned reference CSV was never downloaded and no reference-data training was run;
@@ -151,3 +154,25 @@ checked. All three runs record code commit `1155b16…` with `dirty: false`,
 Python 3.12.13, NumPy 2.6.0, PyTorch 2.16.0, macOS 27.3.1 arm64, seed 42, and
 `claim_level: software_smoke_only` — software smoke evidence only, not a research
 verdict.
+
+## Addendum — exact base SHAs (per `docs/agent-handoff.md`)
+
+The handoff protocol added in `7924781` requires recording the exact base commit.
+This session verified two tips of `vibe/jepa-ids-tests-8d42d3`:
+
+- **Base `1155b164afcfb0a515fd02f7edb501243810d955`** (initial tip): full
+  `scripts/check.sh` exit 0 — 22/22 tests, 21/21 requirements with test coverage,
+  all five pinned-Rivet oracles green, all three committed evidence runs
+  re-verified. Log: `logs/check-py312-cpu.log`. The fresh training runs in
+  `runs/` were executed at this code commit (recorded in their manifests).
+- **Base `792478153c574504938a3ad38b1e4586967876e0`** (`docs: add agent handoff
+  protocol`, pushed mid-session): this branch was rebased onto it and the full
+  suite re-run — `scripts/check.sh` exit 0, **23/23 tests** (new
+  `test_agent_handoff_contract` ok), **22/22 requirements** covered including the
+  new REQ-021, all oracles green, all three committed evidence runs re-verified,
+  and the three `runs/` directories re-verified with `evaluate` (PASS).
+  Log: `logs/check-py312-cpu-7924781.log`. `7924781` did not touch `src/`, so the
+  recorded training runs remain valid; `evaluate` re-verification at the new tip
+  passed.
+
+No negative results at either tip; nothing was hidden or tuned between runs.
