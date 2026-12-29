@@ -132,8 +132,18 @@ def validate_config(config):
             raise GateError("dense_event-unit loading currently requires an approved synthetic event fixture")
         if any(base_arm_name(arm) not in DENSE_EVENT_UNIT_ARMS for arm in arms):
             raise GateError("dense_event-unit configs support only dense-event-compatible arms")
-    if any(base_arm_name(arm) in {"frequency_control", "pca_control", "dependency_control"} for arm in arms) and unit != "event":
-        raise GateError("frequency, PCA, and dependency controls require data.unit: event")
+    # CONSCIOUS RULE EXTENSION (Phase C controls slice; see arms.py DENSE_EVENT_UNIT_ARMS):
+    # frequency/PCA/dependency controls are allowed for unit in {"event", "dense_event"}.
+    # dense_event carries per-position event metadata, and the runner feeds
+    # metadata-consuming controls the target-position row view
+    # (runner._target_position_metadata — the same view predictions.csv writes), so
+    # their metadata needs are well-defined on the identical Phase C data. The
+    # alternative (separate target-position event-unit views) was rejected: it would
+    # generate DIFFERENT data (different data_sha256), breaking the matched-control
+    # requirement (plan sections 9/12). unit=window still fails closed: it has no
+    # event metadata at all.
+    if any(base_arm_name(arm) in {"frequency_control", "pca_control", "dependency_control"} for arm in arms) and unit not in {"event", "dense_event"}:
+        raise GateError("frequency, PCA, and dependency controls require data.unit: event or dense_event")
     for key in ("features", "sequence_length", "max_rows_per_source_label"):
         value = data.get(key)
         if not isinstance(value, int) or isinstance(value, bool) or value <= 0:

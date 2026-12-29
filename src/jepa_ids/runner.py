@@ -258,6 +258,14 @@ def _predict(model, split, device, batch_size=256):
     requires_metadata = bool(getattr(model, "requires_event_metadata", False))
     if requires_metadata and split.metadata is None:
         raise GateError("This control requires event metadata for every prediction split")
+    # Phase C controls slice: metadata-consuming controls (frequency_control) receive
+    # the target-position ROW view of the split metadata. unit=event metadata is
+    # already 1D per row, so the view is value-identical there (existing arms
+    # unchanged); for dense_event the raw per-position (count, W) cells would break
+    # the control's batch-size contract, so the well-defined row view is the target
+    # (last) position — the same view predictions.csv writes
+    # (runner._target_position_metadata).
+    row_metadata = _target_position_metadata(split) if requires_metadata else None
     scores = []
     started = time.perf_counter()
     with torch.no_grad():
@@ -265,7 +273,7 @@ def _predict(model, split, device, batch_size=256):
             batch_values = values[start:start + batch_size]
             if requires_metadata:
                 batch_metadata = {
-                    key: _metadata_batch_tensor(torch, split.metadata[key][start:start + batch_size], device)
+                    key: _metadata_batch_tensor(torch, row_metadata[key][start:start + batch_size], device)
                     for key in sorted(EVENT_METADATA_FIELDS)
                 }
                 logits = model(batch_values, batch_metadata)
@@ -575,7 +583,12 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                 }
             elif arm in {"frequency_control", "pca_control", "dependency_control"}:
                 if arm == "frequency_control":
-                    model.fit(dataset.splits["train"].x, dataset.splits["train"].metadata)
+                    # Phase C controls slice: fit on the target-position row view of
+                    # the training metadata (see _predict). Value-identical for
+                    # unit=event (already 1D per row); well-defined for dense_event
+                    # per-position (count, W) metadata, where the raw 2D cells would
+                    # otherwise be counted at every window position.
+                    model.fit(dataset.splits["train"].x, _target_position_metadata(dataset.splits["train"]))
                 else:
                     model.fit(dataset.splits["train"].x)
                 losses = {

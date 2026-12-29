@@ -36,8 +36,26 @@ EVENT_UNIT_ARMS = {
 }
 
 # Phase C dense-event unit compatibility (EVENT_UNIT_ARMS above stays Event-P1's six arms).
+#
+# CONSCIOUS RULE EXTENSION (Phase C controls slice, plan section 13 open decision):
+# the foundation slice pinned this set to {causal_dense_event_jepa} only. The controls
+# slice deliberately extends it with the matched comparator/control arms below so the
+# EXP-005 controls run on the IDENTICAL Phase C data (same data_sha256) at the frozen
+# calibration-selected budget, instead of on separate target-position event views
+# (which would build different data and break the matched-control requirement).
+# frequency/PCA/dependency additionally pass the unit rule in config.py, extended to
+# unit in {"event", "dense_event"}; the runner feeds metadata-consuming controls the
+# target-position row view (runner._target_position_metadata). quantile_control is
+# deliberately NOT extended here (not in EXP-005's required control list) and stays
+# fail-closed on dense_event. This extension was decided and documented openly, never
+# silently bypassed.
 DENSE_EVENT_UNIT_ARMS = {
     "causal_dense_event_jepa",
+    "supervised_linear",
+    "supervised_mlp",
+    "frequency_control",
+    "pca_control",
+    "dependency_control",
 }
 
 CONTROL_SUFFIXES = {

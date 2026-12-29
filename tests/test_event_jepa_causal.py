@@ -89,7 +89,24 @@ class CausalDenseEventJepaFoundationTests(unittest.TestCase):
         self.assertEqual([42, 43, 44], config["seeds"])
         self.assertEqual(["causal_dense_event_jepa"], config["arms"])
         self.assertIn("causal_dense_event_jepa", SUPPORTED_BASE_ARMS)
-        self.assertEqual({"causal_dense_event_jepa"}, DENSE_EVENT_UNIT_ARMS)
+        # Conscious controls-slice rule extension (plan section 13 open decision,
+        # documented in arms.py/config.py and tests/test_event_jepa_causal_controls.py):
+        # DENSE_EVENT_UNIT_ARMS was pinned to the singleton {causal_dense_event_jepa}
+        # by the foundation slice; the controls slice deliberately extends it with the
+        # matched comparator/control arms so the EXP-005 controls run on identical
+        # Phase C data. The pin below is updated to the extended set — not weakened:
+        # it still pins the exact set, and EVENT_UNIT_ARMS below is unchanged.
+        self.assertEqual(
+            {
+                "causal_dense_event_jepa",
+                "supervised_linear",
+                "supervised_mlp",
+                "frequency_control",
+                "pca_control",
+                "dependency_control",
+            },
+            DENSE_EVENT_UNIT_ARMS,
+        )
         self.assertNotIn("causal_dense_event_jepa", EVENT_UNIT_ARMS)
         self.assertEqual(6, len(EVENT_UNIT_ARMS))
         self.assertEqual("calibration", config["evaluation"]["threshold_source"])
@@ -213,8 +230,12 @@ class CausalDenseEventJepaFoundationTests(unittest.TestCase):
         invalid["arms"] = ["temporal_jepa"]
         with self.assertRaisesRegex(GateError, "dense-event-compatible"):
             validate_config(invalid)
+        # Conscious controls-slice rule extension: supervised_linear is now a valid
+        # dense_event comparator (capacity-matched control, see arms.py), so this
+        # fail-closed pin moves to quantile_control — deliberately NOT extended to
+        # dense_event in this slice — preserving the rejection coverage.
         invalid = json.loads(json.dumps(config))
-        invalid["arms"] = ["supervised_linear"]
+        invalid["arms"] = ["quantile_control"]
         with self.assertRaisesRegex(GateError, "dense-event-compatible"):
             validate_config(invalid)
         invalid = json.loads(json.dumps(config))
