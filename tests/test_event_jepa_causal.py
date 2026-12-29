@@ -15,7 +15,12 @@ from jepa_ids.config import load_config, validate_config
 from jepa_ids.data import load_dataset, split_manifest
 from jepa_ids.errors import GateError
 from jepa_ids.evidence import verify_run
-from jepa_ids.event import EVENT_METADATA_FIELDS
+from jepa_ids.event import EVENT_METADATA_FIELDS, event_detection_metrics, first_event_detection_metrics
+from jepa_ids.metrics import (
+    aggregate_campaign_evaluation,
+    classification_metrics,
+    per_position_dense_event_metrics,
+)
 from jepa_ids.models import (
     build_model,
     load_state_dict_json,
@@ -23,9 +28,30 @@ from jepa_ids.models import (
     state_dict_json,
     trainable_parameter_count,
 )
-from jepa_ids.runner import run_training
+from jepa_ids.runner import _target_position_metadata, run_training
 
 PHASE_C_CONFIG = ROOT / "configs" / "exp-005" / "causal-dense-event-jepa.json"
+
+
+def _campaign_seed_record(seed, detected, attacks, recall, scorable, threshold):
+    """Minimal arm/seed record fixture for campaign-aggregation tests."""
+    return {
+        "arm": "causal_dense_event_jepa",
+        "seed": seed,
+        "threshold_selection": {"threshold": threshold, "selection_split": "calibration"},
+        "event_metrics": {"test": {
+            "attack_campaigns": attacks,
+            "detected_campaigns": detected,
+            "campaign_detection_rate": detected / attacks,
+        }},
+        "first_event_metrics": {"test": {
+            "attack_campaigns": attacks,
+            "first_events_scorable": scorable,
+            "first_events_not_scorable": attacks - scorable,
+            "first_events_detected": int(round(recall * scorable)),
+            "first_event_recall": recall,
+        }},
+    }
 
 
 
@@ -220,6 +246,280 @@ class CausalDenseEventJepaFoundationTests(unittest.TestCase):
         for name in event_manifest:
             self.assertNotIn("dense_event", event_manifest[name])
             self.assertIn("event_metadata", event_manifest[name])
+
+
+class CausalDenseEventJepaMetricsTests(unittest.TestCase):
+    """Phase C metrics slice: first-event recall, cross-seed campaign aggregation,
+    per-position fail-closed, and legacy metric key-set preservation."""
+
+    def test_first_event_recall_on_synthetic_fixture(self):
+        # rivet: verifies REQ-001
+        # rivet: verifies REQ-024
+        # Campaigns: 10 benign; 11 attack, scorable first event detected; 12 attack,
+        # scorable first event missed; 13 attack whose declared first attack event
+        # (arrival 6.5) is NOT among the scored rows (context-only position), while a
+        # LATER attack row of the same campaign is predicted — that must not count as
+        # a first-event detection.
+        labels = np.array([0, 0, 1, 1, 0, 1, 0, 1, 1, 0])
+        predicted = np.array([False, False, True, False, False, False, False, True, False, False])
+        metadata = {
+            "arrival_timestamp": np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]),
+            "campaign_id": np.array([10, 10, 11, 11, 12, 12, 12, 13, 13, 13]),
+            "campaign_label": np.array([0, 0, 1, 1, 1, 1, 1, 1, 1, 1]),
+            "attack_start_timestamp": np.array([-1.0, -1.0, 2.0, 2.0, 5.0, 5.0, 5.0, 6.5, 6.5, 6.5]),
+        }
+        result = first_event_detection_metrics(labels, predicted, metadata)
+        self.assertEqual("first_event_recall", result["metric"])
+        self.assertIn("attack_start_timestamp", result["definition"])
+        self.assertEqual(3, result["attack_campaigns"])
+        self.assertEqual(2, result["first_events_scorable"])
+        self.assertEqual(1, result["first_events_not_scorable"])
+        self.assertEqual(1, result["first_events_detected"])
+        self.assertEqual(0.5, result["first_event_recall"])
+        by_campaign = {campaign["campaign_id"]: campaign for campaign in result["campaigns"]}
+        self.assertEqual({11: True, 12: False, 13: None}, {key: by_campaign[key]["detected"] for key in (11, 12, 13)})
+        self.assertTrue(by_campaign[11]["first_event_scorable"])
+        self.assertEqual(2.0, by_campaign[11]["first_event_arrival_timestamp"])
+        self.assertFalse(by_campaign[13]["first_event_scorable"])
+        self.assertIsNone(by_campaign[13]["first_event_arrival_timestamp"])
+        self.assertEqual(6.5, by_campaign[13]["attack_start_timestamp"])
+        # Fail closed on inconsistent or ambiguous campaign metadata.
+        with self.assertRaisesRegex(GateError, "missing metadata"):
+            first_event_detection_metrics(labels, predicted, {"arrival_timestamp": metadata["arrival_timestamp"]})
+        inconsistent = dict(metadata)
+        inconsistent["attack_start_timestamp"] = np.array([-1.0, -1.0, 2.0, 2.0, 6.0, 6.0, 6.0, 6.5, 6.5, 6.5])
+        with self.assertRaisesRegex(GateError, "before the declared attack start"):
+            first_event_detection_metrics(labels, predicted, inconsistent)
+        nonuniform = dict(metadata)
+        nonuniform["campaign_label"] = np.array([0, 0, 1, 0, 1, 1, 1, 1, 1, 1])
+        with self.assertRaisesRegex(GateError, "uniform campaign metadata"):
+            first_event_detection_metrics(labels, predicted, nonuniform)
+        tied = dict(metadata)
+        tied["arrival_timestamp"] = np.array([0.0, 1.0, 2.0, 2.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0])
+        with self.assertRaisesRegex(GateError, "unique first attack event"):
+            first_event_detection_metrics(labels, predicted, tied)
+        benign_with_attack = dict(metadata)
+        benign_with_attack["campaign_label"] = np.array([0, 0, 0, 0, 1, 1, 1, 1, 1, 1])
+        with self.assertRaisesRegex(GateError, "benign campaign"):
+            first_event_detection_metrics(labels, predicted, benign_with_attack)
+        no_start = dict(metadata)
+        no_start["attack_start_timestamp"] = np.array([-1.0, -1.0, -1.0, -1.0, 5.0, 5.0, 5.0, 6.5, 6.5, 6.5])
+        with self.assertRaisesRegex(GateError, "finite attack start"):
+            first_event_detection_metrics(labels, predicted, no_start)
+
+    def test_first_event_recall_on_dense_event_target_view(self):
+        # rivet: verifies REQ-001
+        # rivet: verifies REQ-024
+        config = load_config(PHASE_C_CONFIG)
+        dataset = load_dataset(config, ROOT)
+        split = dataset.splits["test"]
+        metadata = _target_position_metadata(split)
+        # Independent re-derivation of the declared attack campaigns from the fixture.
+        declared = sorted({int(c) for c in metadata["campaign_id"][metadata["campaign_label"] == 1]})
+        all_detected = first_event_detection_metrics(split.y, np.ones(len(split.y), dtype=bool), metadata)
+        none_detected = first_event_detection_metrics(split.y, np.zeros(len(split.y), dtype=bool), metadata)
+        for result in (all_detected, none_detected):
+            self.assertEqual(len(declared), result["attack_campaigns"])
+            self.assertEqual(
+                result["attack_campaigns"],
+                result["first_events_scorable"] + result["first_events_not_scorable"],
+            )
+        self.assertEqual(all_detected["first_events_scorable"], all_detected["first_events_detected"])
+        self.assertEqual(1.0, all_detected["first_event_recall"])
+        self.assertEqual(0, none_detected["first_events_detected"])
+        self.assertEqual(0.0, none_detected["first_event_recall"])
+        # The pinned EXP-005 fixture (data_sha256-stable) has four declared attack
+        # campaigns in the test target view; exactly one has its first attack event in
+        # a context-only stream position and is therefore not scorable.
+        self.assertEqual(4, all_detected["attack_campaigns"])
+        self.assertEqual(3, all_detected["first_events_scorable"])
+        self.assertEqual(1, all_detected["first_events_not_scorable"])
+        not_scorable = [c for c in all_detected["campaigns"] if not c["first_event_scorable"]]
+        self.assertEqual(1, len(not_scorable))
+        campaign = not_scorable[0]
+        indices = np.flatnonzero(metadata["campaign_id"] == campaign["campaign_id"])
+        attack_rows = indices[split.y[indices] == 1]
+        # Precise limitation: the declared first attack event predates every scored
+        # attack row of that campaign (it sits in a context-only stream position).
+        self.assertLess(campaign["attack_start_timestamp"], float(np.min(metadata["arrival_timestamp"][attack_rows])))
+
+    def test_campaign_evaluation_aggregates_across_seeds(self):
+        # rivet: verifies REQ-001
+        # rivet: verifies REQ-019
+        # rivet: verifies REQ-024
+        records = [
+            _campaign_seed_record(42, 1, 4, 1.0 / 3.0, 3, 0.502),
+            _campaign_seed_record(43, 2, 4, 2.0 / 3.0, 3, 0.471),
+            _campaign_seed_record(44, 3, 4, 1.0, 3, 0.567),
+        ]
+        evaluation = {
+            "threshold_source": "calibration",
+            "target_fpr": 0.05,
+            "min_validation_recall": 0.05,
+            "threshold_source_overrides": {},
+        }
+        result = aggregate_campaign_evaluation(records, evaluation)
+        self.assertTrue(result["separate_evaluator"])
+        self.assertIn("PR-AUC", result["never_inferred_from"])
+        self.assertEqual("test", result["split"])
+        budget = result["budget"]
+        self.assertEqual("calibration", budget["threshold_source"])
+        self.assertEqual(0.05, budget["target_fpr"])
+        self.assertEqual(0.05, budget["min_validation_recall"])
+        self.assertTrue(budget["frozen_before_test_evaluation"])
+        arm = result["arms"]["causal_dense_event_jepa"]
+        self.assertEqual([42, 43, 44], arm["seeds"])
+        self.assertEqual(3, len(arm["per_seed"]))
+        self.assertEqual("calibration", arm["per_seed"][0]["threshold_source"])
+        self.assertEqual(0.502, arm["per_seed"][0]["threshold"])
+        rate = arm["campaign_detection_rate"]
+        self.assertEqual([0.25, 0.5, 0.75], rate["values"])
+        self.assertAlmostEqual(0.5, rate["mean"])
+        self.assertEqual(0.25, rate["min"])
+        self.assertEqual(0.75, rate["max"])
+        self.assertEqual(3, rate["seed_count"])
+        recall = arm["first_event_recall"]
+        self.assertEqual([1.0 / 3.0, 2.0 / 3.0, 1.0], recall["values"])
+        self.assertAlmostEqual(2.0 / 3.0, recall["mean"])
+        self.assertAlmostEqual(1.0 / 3.0, recall["min"])
+        self.assertEqual(1.0, recall["max"])
+        # Fail closed: never fall back to per-event scores when campaign blocks are absent.
+        with self.assertRaisesRegex(GateError, "at least one arm/seed record"):
+            aggregate_campaign_evaluation([], evaluation)
+        with self.assertRaisesRegex(GateError, "refusing to infer"):
+            aggregate_campaign_evaluation([{"arm": "a", "seed": 1, "threshold_selection": {}}], evaluation)
+        incomplete = _campaign_seed_record(42, 1, 4, 1.0, 3, 0.5)
+        del incomplete["first_event_metrics"]["test"]["first_event_recall"]
+        with self.assertRaisesRegex(GateError, "missing keys"):
+            aggregate_campaign_evaluation([incomplete], evaluation)
+
+    def test_per_position_metrics_fail_closed_without_labels(self):
+        # rivet: verifies REQ-016
+        with self.assertRaisesRegex(GateError, "target \\(last\\) window position only"):
+            per_position_dense_event_metrics(None, None, 0.5)
+        with self.assertRaisesRegex(GateError, "per-position scores"):
+            per_position_dense_event_metrics(np.zeros((2, 3), dtype=np.int64), None, 0.5)
+        with self.assertRaisesRegex(GateError, "2D"):
+            per_position_dense_event_metrics(np.zeros(4, dtype=np.int64), np.zeros(4), 0.5)
+        # Genuine per-position labels (a future data contract) compute per position;
+        # nothing is broadcast from the target position.
+        labels = np.array([[0, 1, 1], [1, 0, 0], [0, 1, 1], [1, 0, 0]])
+        scores = np.array([[0.1, 0.9, 0.8], [0.7, 0.2, 0.6], [0.3, 0.8, 0.4], [0.9, 0.1, 0.2]])
+        result = per_position_dense_event_metrics(labels, scores, 0.5)
+        self.assertEqual(3, result["positions"])
+        self.assertEqual("last", result["target_position"])
+        self.assertEqual(1.0, result["per_position"]["position_0"]["recall"])
+        self.assertEqual(1.0, result["per_position"]["position_1"]["recall"])
+        self.assertEqual(0.5, result["per_position"]["position_2"]["recall"])
+        self.assertEqual({"tp": 1, "fp": 1, "tn": 1, "fn": 1}, result["per_position"]["position_2"]["confusion"])
+
+    def test_existing_event_and_window_metrics_unchanged(self):
+        # rivet: verifies REQ-024
+        # Legacy key sets are pinned exactly: the Phase C slice adds new blocks only.
+        self.assertEqual(
+            {
+                "arrival_timestamp", "event_type", "source_group", "destination_group",
+                "campaign_id", "campaign_label", "attack_start_timestamp",
+            },
+            EVENT_METADATA_FIELDS,
+        )
+        labels = np.array([0, 1, 0, 1])
+        predicted = np.array([False, True, False, True])
+        event_result = event_detection_metrics(
+            labels,
+            predicted,
+            {"arrival_timestamp": np.array([0.0, 1.0, 2.0, 3.0]), "campaign_id": np.array([1, 1, 2, 2])},
+        )
+        self.assertEqual(
+            {
+                "arrival_unit", "scoring_unit", "buffering_delay_seconds", "streaming_status",
+                "attack_campaigns", "detected_campaigns", "campaign_detection_rate",
+                "detection_delay_seconds", "false_positives_before_first_true_positive",
+                "false_positives_in_undetected_campaigns", "undetected_campaign_ids",
+                "campaigns", "event_to_alert_latency_seconds", "event_to_alert_latency_reason",
+                "caution",
+            },
+            set(event_result),
+        )
+        self.assertEqual(2, event_result["attack_campaigns"])
+        self.assertEqual(2, event_result["detected_campaigns"])
+        classification = classification_metrics(labels, np.array([0.1, 0.9, 0.2, 0.8]), 0.5)
+        self.assertEqual(
+            {
+                "threshold", "support", "confusion", "accuracy", "precision", "recall",
+                "false_positive_rate", "false_positives_per_10k_benign", "recall_wilson95",
+                "false_positive_rate_wilson95", "f1", "pr_auc_average_precision", "roc_auc",
+                "brier_score", "expected_calibration_error", "calibration_bins",
+                "false_alerts_per_day", "detection_delay_seconds", "unavailable_metrics",
+                "uncertainty_caution", "operational_rate_caution",
+            },
+            set(classification),
+        )
+        # A unit=event run gains NO Phase C blocks: identical record/metrics shape.
+        event_config = load_config(ROOT / "configs" / "event-controls.json")
+        event_config["seed"] = 7
+        event_config["seeds"] = [7]
+        event_config["arms"] = ["supervised_linear"]
+        event_config["data"].update({
+            "train_sequences": 48,
+            "validation_sequences": 16,
+            "calibration_sequences": 16,
+            "test_sequences": 16,
+        })
+        event_config["model"].update({
+            "hidden_dim": 8,
+            "latent_dim": 4,
+            "pretrain_epochs": 1,
+            "detector_epochs": 1,
+            "baseline_epochs": 1,
+            "batch_size": 8,
+        })
+        event_config["controls"]["grouped_folds"] = 0
+        validate_config(event_config)
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "run"
+            run_training(event_config, ROOT, output, device_override="cpu")
+            metrics = json.loads((output / "metrics.json").read_text())
+            self.assertNotIn("campaign_evaluation", metrics)
+            record = metrics["records"][0]
+            self.assertNotIn("first_event_metrics", record)
+            self.assertIn("event_metrics", record)
+            self.assertEqual("event", record["test"]["scoring_unit"])
+            self.assertIn("latency_ms_per_event", record["test"])
+            self.assertNotIn("latency_ms_per_target_event", record["test"])
+            self.assertEqual("PASS", verify_run(output)["result"])
+        # A unit=window run likewise gains no Phase C blocks.
+        window_config = load_config(ROOT / "configs" / "smoke.json")
+        window_config["seed"] = 7
+        window_config["seeds"] = [7]
+        window_config["arms"] = ["supervised_mlp"]
+        window_config["data"].update({
+            "features": 6,
+            "sequence_length": 3,
+            "train_sequences": 24,
+            "validation_sequences": 12,
+            "test_sequences": 12,
+            "max_sequences_per_split": 24,
+        })
+        window_config["model"].update({
+            "hidden_dim": 8,
+            "latent_dim": 4,
+            "pretrain_epochs": 1,
+            "detector_epochs": 1,
+            "baseline_epochs": 1,
+            "batch_size": 8,
+        })
+        validate_config(window_config)
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "run"
+            run_training(window_config, ROOT, output, device_override="cpu")
+            metrics = json.loads((output / "metrics.json").read_text())
+            self.assertNotIn("campaign_evaluation", metrics)
+            record = metrics["records"][0]
+            self.assertNotIn("first_event_metrics", record)
+            self.assertNotIn("event_metrics", record)
+            self.assertNotIn("scoring_unit", record["test"])
+            self.assertEqual("PASS", verify_run(output)["result"])
 
 
 class CausalDenseEventJepaModelTests(unittest.TestCase):
@@ -481,9 +781,64 @@ class CausalDenseEventJepaModelTests(unittest.TestCase):
                 note = record["losses"]["dense_event_training"]
                 self.assertIn("target (last) position", note["detector_scope"])
                 self.assertIn("null_context_logit", note)
+                # Phase C metrics slice: the per-position metrics limitation is
+                # documented next to the dense-training record (fail-closed surface).
+                self.assertEqual("blocked_data_contract", note["per_position_metrics"]["status"])
+                self.assertIn("target (last) window position only", note["per_position_metrics"]["reason"])
+                # Phase C metrics slice: first-event recall on every saved split, and
+                # the dense_event-appropriate scoring-unit label (not "event").
+                self.assertEqual({"validation", "calibration", "test"}, set(record["first_event_metrics"]))
+                first_event = record["first_event_metrics"]["test"]
+                self.assertEqual(
+                    first_event["attack_campaigns"],
+                    first_event["first_events_scorable"] + first_event["first_events_not_scorable"],
+                )
+                self.assertEqual("dense_event_target_position", record["test"]["scoring_unit"])
+                self.assertIn("latency_ms_per_target_event", record["test"])
+                self.assertNotIn("latency_ms_per_event", record["test"])
                 # Frozen target encoder plus frozen encoder/predictor after training:
                 # trainable < total (REQ-020 parameter semantics).
                 self.assertLess(record["trainable_parameter_count"], record["parameter_count"])
+
+            # Phase C metrics slice: campaign-level evaluator aggregated across seeds
+            # at the frozen calibration-selected budget — a separate evaluator, never
+            # inferred from per-event PR-AUC.
+            campaign_evaluation = metrics["campaign_evaluation"]
+            self.assertTrue(campaign_evaluation["separate_evaluator"])
+            self.assertIn("PR-AUC", campaign_evaluation["never_inferred_from"])
+            budget = campaign_evaluation["budget"]
+            self.assertEqual("calibration", budget["threshold_source"])
+            self.assertEqual(0.05, budget["target_fpr"])
+            self.assertTrue(budget["frozen_before_test_evaluation"])
+            arm_summary = campaign_evaluation["arms"]["causal_dense_event_jepa"]
+            self.assertEqual(config["seeds"], arm_summary["seeds"])
+            self.assertEqual(len(config["seeds"]), len(arm_summary["per_seed"]))
+            by_seed = {entry["seed"]: entry for entry in arm_summary["per_seed"]}
+            rates = []
+            recalls = []
+            for record in metrics["records"]:
+                entry = by_seed[record["seed"]]
+                self.assertEqual("calibration", entry["threshold_source"])
+                self.assertIsNotNone(entry["threshold"])
+                # Per-seed campaign values come from the record's saved event metrics.
+                self.assertEqual(record["event_metrics"]["test"]["detected_campaigns"], entry["detected_campaigns"])
+                self.assertEqual(record["event_metrics"]["test"]["attack_campaigns"], entry["attack_campaigns"])
+                self.assertEqual(
+                    record["first_event_metrics"]["test"]["first_event_recall"], entry["first_event_recall"]
+                )
+                rates.append(entry["campaign_detection_rate"])
+                recalls.append(entry["first_event_recall"])
+            self.assertTrue(all(rate is not None for rate in rates))
+            self.assertTrue(all(recall is not None for recall in recalls))
+            rate_aggregate = arm_summary["campaign_detection_rate"]
+            self.assertEqual(rates, rate_aggregate["values"])
+            self.assertAlmostEqual(sum(rates) / len(rates), rate_aggregate["mean"])
+            self.assertEqual(min(rates), rate_aggregate["min"])
+            self.assertEqual(max(rates), rate_aggregate["max"])
+            recall_aggregate = arm_summary["first_event_recall"]
+            self.assertEqual(recalls, recall_aggregate["values"])
+            self.assertAlmostEqual(sum(recalls) / len(recalls), recall_aggregate["mean"])
+            self.assertEqual(min(recalls), recall_aggregate["min"])
 
             with (output / "predictions.csv").open(newline="") as handle:
                 reader = csv.DictReader(handle)

@@ -211,3 +211,134 @@ def aggregate_seed_metrics(records):
             "values": values,
         }
     return aggregate
+
+
+def per_position_dense_event_metrics(labels_per_position, scores_per_position, threshold):
+    """Per-position dense-event metrics — fail closed without genuine per-position labels.
+
+    Phase C metrics slice. The current dense_event data contract exposes row labels
+    for the TARGET (last) window position only (data.py `_dense_event_split`;
+    runner.py `_target_position_metadata`); context-position labels do not exist.
+    Per-position metrics must therefore never be fabricated by broadcasting the
+    target label to context positions. This function is the single request surface:
+    it raises GateError with the precise data-contract reason when per-position
+    labels are absent, and only computes when a future data slice supplies genuine
+    per-position labels.
+    """
+    if labels_per_position is None:
+        raise GateError(
+            "Per-position dense-event metrics require per-position labels, but the "
+            "dense_event data contract exposes row labels for the target (last) window "
+            "position only; context-position labels do not exist and must not be "
+            "fabricated from the target label (data-slice follow-up)"
+        )
+    if scores_per_position is None:
+        raise GateError("Per-position dense-event metrics require per-position scores as well as labels")
+    labels = np.asarray(labels_per_position, dtype=np.int64)
+    scores = np.asarray(scores_per_position, dtype=np.float64)
+    if labels.ndim != 2 or scores.shape != labels.shape or not labels.shape[0]:
+        raise GateError("Per-position metrics require equally shaped, non-empty 2D (rows, positions) labels and scores")
+    return {
+        "positions": int(labels.shape[1]),
+        "target_position": "last",
+        "per_position": {
+            f"position_{position}": classification_metrics(labels[:, position], scores[:, position], threshold)
+            for position in range(labels.shape[1])
+        },
+        "caution": "Computed only from genuine per-position labels supplied by the caller; the current dense_event data contract does not provide them for context positions.",
+    }
+
+
+def _seed_value_aggregate(values):
+    present = [float(value) for value in values if value is not None]
+    if not present:
+        return {
+            "mean": None,
+            "min": None,
+            "max": None,
+            "values": [],
+            "seed_count": 0,
+            "reason": "No seed produced a defined value for this metric",
+        }
+    return {
+        "mean": float(np.mean(present)),
+        "min": float(np.min(present)),
+        "max": float(np.max(present)),
+        "values": present,
+        "seed_count": len(present),
+        "reason": None,
+    }
+
+
+def aggregate_campaign_evaluation(records, evaluation, split="test"):
+    """Campaign-level evaluator aggregated across seeds (Phase C metrics slice).
+
+    A SEPARATE evaluator: per-seed campaign detection and first-event recall come from
+    each record's saved event_metrics / first_event_metrics — predicted labels at that
+    record's frozen, calibration-selected threshold — and are never inferred from
+    per-event PR-AUC or any per-event classification metric. Missing campaign blocks
+    fail closed rather than falling back to per-event scores.
+    """
+    if not records:
+        raise GateError("Campaign evaluation requires at least one arm/seed record")
+    required_event = ("attack_campaigns", "detected_campaigns", "campaign_detection_rate")
+    required_first = (
+        "attack_campaigns",
+        "first_events_scorable",
+        "first_events_not_scorable",
+        "first_events_detected",
+        "first_event_recall",
+    )
+    per_arm = {}
+    for record in records:
+        arm = record.get("arm")
+        seed = record.get("seed")
+        event = (record.get("event_metrics") or {}).get(split)
+        first = (record.get("first_event_metrics") or {}).get(split)
+        if event is None or first is None:
+            raise GateError(
+                f"Campaign evaluation requires saved event_metrics and first_event_metrics for {arm} seed {seed} "
+                f"split {split}; refusing to infer campaign metrics from per-event scores"
+            )
+        missing = [key for key in required_event if key not in event] + [key for key in required_first if key not in first]
+        if missing:
+            raise GateError(f"Campaign evaluation for {arm} seed {seed} split {split} is missing keys: {missing}")
+        selection = record.get("threshold_selection") or {}
+        per_arm.setdefault(arm, []).append({
+            "seed": seed,
+            "threshold": selection.get("threshold"),
+            "threshold_source": selection.get("selection_split"),
+            "attack_campaigns": event["attack_campaigns"],
+            "detected_campaigns": event["detected_campaigns"],
+            "campaign_detection_rate": event["campaign_detection_rate"],
+            "first_event_attack_campaigns": first["attack_campaigns"],
+            "first_events_scorable": first["first_events_scorable"],
+            "first_events_not_scorable": first["first_events_not_scorable"],
+            "first_events_detected": first["first_events_detected"],
+            "first_event_recall": first["first_event_recall"],
+        })
+    arms = {}
+    for arm, entries in per_arm.items():
+        entries.sort(key=lambda entry: entry["seed"])
+        arms[arm] = {
+            "seeds": [entry["seed"] for entry in entries],
+            "per_seed": entries,
+            "campaign_detection_rate": _seed_value_aggregate([entry["campaign_detection_rate"] for entry in entries]),
+            "first_event_recall": _seed_value_aggregate([entry["first_event_recall"] for entry in entries]),
+        }
+    return {
+        "evaluation_level": "campaign detection and first-event recall",
+        "separate_evaluator": True,
+        "never_inferred_from": "per-event PR-AUC or per-event classification metrics; per-seed values are computed from saved predicted labels at each record's frozen threshold",
+        "split": split,
+        "budget": {
+            "threshold_source": evaluation.get("threshold_source"),
+            "target_fpr": evaluation.get("target_fpr"),
+            "min_validation_recall": evaluation.get("min_validation_recall"),
+            "threshold_source_overrides": evaluation.get("threshold_source_overrides", {}),
+            "frozen_before_test_evaluation": True,
+            "caution": "The target FPR is a smoke configuration, not a pre-registered operational budget; the selection-split FPR does not guarantee the test FPR under shift; thresholds were selected without test-set tuning.",
+        },
+        "arms": arms,
+        "aggregation_caution": "Mean/min/max across seeds only; this is not grouped-split uncertainty. Campaign correlation is evaluated separately from per-event classification and is never inferred from per-event PR-AUC.",
+    }
