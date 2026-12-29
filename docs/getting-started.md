@@ -1,26 +1,55 @@
-# JEPA-IDS getting started
+# Getting started
 
-This repository is a Rivet-native research backlog for evaluating JEPA representations for network intrusion detection. It contains plans and evidence requirements, not a trained model or a completed experiment.
+This repository contains a Rivet-native JEPA-IDS research backlog and a local executable software-smoke prototype. The smoke prototype is not a trained operational detector or a completed research experiment.
 
 ## Read first
 
-1. `README.md` for the question, status, and non-goals.
-2. `docs/research-landscape.md` for the dated research snapshot and source limitations.
-3. `docs/experiment-plan.md` for the split, baseline, metric, and evidence protocol.
-4. `docs/idea-backlog.md` for prioritized follow-up hypotheses.
+1. `README.md` for the research question, current status, and non-goals.
+2. `docs/prototype-runbook.md` for exact next-agent bootstrap, training, reference-data, evidence, and comparison commands.
+3. `docs/improvement-plan.md` for implemented data-quality safeguards and deferred approval gates.
+4. `docs/research-landscape.md` for the dated research snapshot and source limitations.
+5. `docs/experiment-plan.md` for the proposed split, baseline, metric, and evidence protocol.
+6. `docs/idea-backlog.md` for prioritized follow-up hypotheses.
+
+## Fastest local check
+
+From the repository root, with Python 3.10+ and Bash available:
+
+```bash
+export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
+export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
+bash scripts/boot.sh
+bash scripts/install-rivet.sh
+export RIVET="$JEPA_IDS_TOOLS/rivet"
+bash scripts/check.sh
+bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+```
+
+The last command really trains both smoke arms on deterministic synthetic data, evaluates the hashed run, and writes a comparison. It does not download reference data or start a service. Output directories must be absent or empty. See the runbook for device selection, Apple Silicon MPS limitations, and the explicitly gated reference-data path. Preserved outputs are summarized in `evidence/README.md`.
 
 ## Validate the artifact graph
 
-Install Rivet 0.44.1 or use the verified binary from the original setup environment, then run from the repository root:
+The check script runs the config/hardware check, all unit and project-contract tests, committed-evidence verification, and:
 
 ```bash
-rivet validate
-rivet list
-rivet stats
-rivet list --orphans
+"$RIVET" validate
+"$RIVET" check bidirectional
+"$RIVET" check gaps-json
+"$RIVET" coverage --strict-empty
+"$RIVET" coverage --tests
 ```
 
-The expected baseline result is `PASS` with zero warnings, 73 artifacts, zero broken links, and zero orphans. The schemas are vendored under `schemas/`; do not replace them casually because validation rules are part of the baseline.
+Additional useful inspections are:
+
+```bash
+"$RIVET" list
+"$RIVET" stats
+"$RIVET" list --orphans
+```
+
+The schemas are vendored under `schemas/`; do not replace them casually because validation rules are part of the baseline. Rivet checks artifact shape, links, and graph integrity. It does not establish data quality, research value, safety, or model effectiveness.
+
+CI installs NumPy and CPU PyTorch, verifies the pinned Rivet 0.44.1 binary, runs the same checks, and executes both the legacy synthetic smoke and the five-arm calibration comparison. CI does not download, audit, or train on reference data.
 
 ## Work on an idea
 
@@ -28,10 +57,10 @@ The expected baseline result is `PASS` with zero warnings, 73 artifacts, zero br
 2. Add or refine a planned feature and verification activity in `artifacts/design.yaml`.
 3. Add supporting academic or technology records in `artifacts/research.yaml` with provenance and limitations.
 4. Create a new draft experiment card in `artifacts/experiments.yaml`; do not edit a frozen card.
-5. Run `rivet validate` after each meaningful batch and review the resulting graph with `rivet list` and `rivet stats`.
+5. Run `rivet validate` after each meaningful batch and review the graph with `rivet list` and `rivet stats`.
 
 ## Experiment safety and evidence gate
 
-All current cards are drafts. The files under `configs/` and the judge in `tools/judge.py` are not approved experimental implementations. Before freezing a card, commit and review its configurations, data and split hashes, judge logic, safety constraints, and evidence plan. Never connect a response experiment to live infrastructure.
+All experiment cards remain drafts. The smoke configs and `tools/judge.py` do not approve or complete those experiments. Before freezing a card, commit and review its configurations, representative approved data, duplicate/overlap audits, verified temporal windows, data and split hashes, judge logic, safety constraints, and evidence plan. Never connect a response experiment to live infrastructure.
 
-No dashboard, Git hooks, or public service is required for this baseline.
+No dashboard, Git hook, public service, autonomous work loop, or managed training job is required or enabled by this prototype.

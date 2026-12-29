@@ -1,0 +1,2766 @@
+{
+  "aggregates": {
+    "random_temporal": {
+      "brier_score": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.2501139635571754,
+        "std": 0.0,
+        "values": [
+          0.2501139635571754
+        ]
+      },
+      "confidence_interval_method": "normal approximation across seeds only; grouped split intervals are still required",
+      "expected_calibration_error": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.027049247175455093,
+        "std": 0.0,
+        "values": [
+          0.027049247175455093
+        ]
+      },
+      "f1": null,
+      "false_positive_rate": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "false_positives_per_10k_benign": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "latency_ms_per_sequence": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.006217093755367387,
+        "std": 0.0,
+        "values": [
+          0.006217093755367387
+        ]
+      },
+      "pr_auc_average_precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.5421216804029304,
+        "std": 0.0,
+        "values": [
+          0.5421216804029304
+        ]
+      },
+      "precision": null,
+      "recall": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "roc_auc": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.56640625,
+        "std": 0.0,
+        "values": [
+          0.56640625
+        ]
+      },
+      "seed_count": 1,
+      "throughput_sequences_per_second": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 160846.85857225052,
+        "std": 0.0,
+        "values": [
+          160846.85857225052
+        ]
+      }
+    },
+    "supervised_linear": {
+      "brier_score": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.04313476721554683,
+        "std": 0.0,
+        "values": [
+          0.04313476721554683
+        ]
+      },
+      "confidence_interval_method": "normal approximation across seeds only; grouped split intervals are still required",
+      "expected_calibration_error": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.16869257716462016,
+        "std": 0.0,
+        "values": [
+          0.16869257716462016
+        ]
+      },
+      "f1": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "false_positive_rate": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "false_positives_per_10k_benign": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "latency_ms_per_sequence": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0038703125113670467,
+        "std": 0.0,
+        "values": [
+          0.0038703125113670467
+        ]
+      },
+      "pr_auc_average_precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "recall": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "roc_auc": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "seed_count": 1,
+      "throughput_sequences_per_second": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 258377.06827627376,
+        "std": 0.0,
+        "values": [
+          258377.06827627376
+        ]
+      }
+    },
+    "supervised_mlp": {
+      "brier_score": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0008594429472190528,
+        "std": 0.0,
+        "values": [
+          0.0008594429472190528
+        ]
+      },
+      "confidence_interval_method": "normal approximation across seeds only; grouped split intervals are still required",
+      "expected_calibration_error": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.01763397507602349,
+        "std": 0.0,
+        "values": [
+          0.01763397507602349
+        ]
+      },
+      "f1": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "false_positive_rate": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "false_positives_per_10k_benign": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "latency_ms_per_sequence": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.004123750002804627,
+        "std": 0.0,
+        "values": [
+          0.004123750002804627
+        ]
+      },
+      "pr_auc_average_precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "recall": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "roc_auc": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "seed_count": 1,
+      "throughput_sequences_per_second": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 242497.72641888677,
+        "std": 0.0,
+        "values": [
+          242497.72641888677
+        ]
+      }
+    },
+    "supervised_temporal": {
+      "brier_score": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.005722894523440991,
+        "std": 0.0,
+        "values": [
+          0.005722894523440991
+        ]
+      },
+      "confidence_interval_method": "normal approximation across seeds only; grouped split intervals are still required",
+      "expected_calibration_error": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.06670057686278595,
+        "std": 0.0,
+        "values": [
+          0.06670057686278595
+        ]
+      },
+      "f1": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "false_positive_rate": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "false_positives_per_10k_benign": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "latency_ms_per_sequence": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.005384343751302367,
+        "std": 0.0,
+        "values": [
+          0.005384343751302367
+        ]
+      },
+      "pr_auc_average_precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "recall": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "roc_auc": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "seed_count": 1,
+      "throughput_sequences_per_second": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 185723.65476444917,
+        "std": 0.0,
+        "values": [
+          185723.65476444917
+        ]
+      }
+    },
+    "temporal_jepa": {
+      "brier_score": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.2282831118516717,
+        "std": 0.0,
+        "values": [
+          0.2282831118516717
+        ]
+      },
+      "confidence_interval_method": "normal approximation across seeds only; grouped split intervals are still required",
+      "expected_calibration_error": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.4677857859060168,
+        "std": 0.0,
+        "values": [
+          0.4677857859060168
+        ]
+      },
+      "f1": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "false_positive_rate": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "false_positives_per_10k_benign": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.0,
+        "std": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "latency_ms_per_sequence": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 0.005713718749689178,
+        "std": 0.0,
+        "values": [
+          0.005713718749689178
+        ]
+      },
+      "pr_auc_average_precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "precision": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "recall": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "roc_auc": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 1.0,
+        "std": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "seed_count": 1,
+      "throughput_sequences_per_second": {
+        "ci95_normal": null,
+        "ci95_reason": "At least two independent seeds are required; this is not grouped split uncertainty",
+        "mean": 175017.3650137048,
+        "std": 0.0,
+        "values": [
+          175017.3650137048
+        ]
+      }
+    }
+  },
+  "claim_level": "software_smoke_only",
+  "completed_at": "2026-12-29T08:12:54.685035+00:00",
+  "config_sha256": "66b3fa470a522a8d765052cce712e8e039a169e99423db5b0a647801b559ca8f",
+  "data_sha256": "74382ace3eb954b468a4c88664af5873b985b6adbc6380b9958352761f5148d5",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "x86_64",
+    "mps_available": false,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "Linux-6.18.62-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "requested_device": "cpu",
+    "torch": "2.16.0+cpu"
+  },
+  "limitations": [
+    "Synthetic data tests software execution only and is not IDS evidence.",
+    "Attack-family names are labels for audit output, not real attack observations.",
+    "The configured arms are not capacity- or compute-matched scientific ablations.",
+    "One small local run does not establish detection effectiveness, drift robustness, or deployment readiness."
+  ],
+  "records": [
+    {
+      "arm": "supervised_linear",
+      "calibration": {
+        "accuracy": 1.0,
+        "brier_score": 0.05036956114299423,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.19386606954503804,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.002376843752927016,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.6927545666694641,
+        "throughput_sequences_per_second": 420726.014812092,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "calibration_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.07385607784869995,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.2507932579610497,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6927545666694641,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_calibration": {
+          "accuracy": 1.0,
+          "brier_score": 0.026883044437288506,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.1369388811290264,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6927545666694641,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "checkpoint": {
+        "bytes": 4034,
+        "path": "checkpoints/supervised_linear-seed42.json",
+        "sha256": "ff4033b908f6bec45491e785573c8a1c2028ec9cf8ddb265944ab169bac9fe8e"
+      },
+      "losses": [
+        0.6891742746035258,
+        0.46909184257189435,
+        0.3278108487526576,
+        0.23362880696853003
+      ],
+      "parameter_count": 33,
+      "seed": 42,
+      "test": {
+        "accuracy": 1.0,
+        "brier_score": 0.04313476721554683,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.16869257716462016,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "fpr_caution": "The target and observed selection-split FPR do not guarantee the test FPR under distribution shift.",
+        "latency_ms_per_sequence": 0.0038703125113670467,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "selection_observed_fpr": 0.0,
+        "support": 32,
+        "threshold": 0.6927545666694641,
+        "threshold_min_recall": 0.0,
+        "threshold_selection_split": "calibration",
+        "throughput_sequences_per_second": 258377.06827627376,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals",
+        "validation_observed_fpr": 0.0,
+        "validation_target_fpr": 0.05
+      },
+      "test_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.07781537889470348,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.26095840614289045,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6927545666694641,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_test": {
+          "accuracy": 1.0,
+          "brier_score": 0.008454155536390173,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.07642674818634984,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6927545666694641,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "threshold_selection": {
+        "min_recall": 0.0,
+        "selection_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.05036956114299423,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.19386606954503804,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.002376843752927016,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.6927545666694641,
+          "throughput_sequences_per_second": 420726.014812092,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "selection_split": "calibration",
+        "target_fpr": 0.05,
+        "threshold": 0.6927545666694641,
+        "validation_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.029119199982728692,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.14799665426835418,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.022777281245112135,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.6927545666694641,
+          "throughput_sequences_per_second": 43903.39607430513,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "trainable_parameter_count": 33,
+      "training_seconds": 1.2150659049998467,
+      "validation": {
+        "accuracy": 1.0,
+        "brier_score": 0.029119199982728692,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.14799665426835418,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.022777281245112135,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.6927545666694641,
+        "throughput_sequences_per_second": 43903.39607430513,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "validation_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.04635629486787591,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.20037981774657965,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6927545666694641,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_validation": {
+          "accuracy": 1.0,
+          "brier_score": 0.011882105097581475,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.09561349079012874,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6927545666694641,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      }
+    },
+    {
+      "arm": "supervised_mlp",
+      "calibration": {
+        "accuracy": 1.0,
+        "brier_score": 0.003871797213490836,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.03075580579752568,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.0015524062604299615,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.962976336479187,
+        "throughput_sequences_per_second": 644161.2775531035,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "calibration_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.007627850229956247,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.055229103221790865,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.962976336479187,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_calibration": {
+          "accuracy": 1.0,
+          "brier_score": 0.00011574419702542471,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.006282508373260498,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.962976336479187,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "checkpoint": {
+        "bytes": 19365,
+        "path": "checkpoints/supervised_mlp-seed42.json",
+        "sha256": "7775e7f322969dcf503d62c189949a977279dc573fc47b154eff560b0f77a026"
+      },
+      "losses": [
+        0.5449290871620178,
+        0.29306259254614514,
+        0.10889158149560292,
+        0.03531952388584614
+      ],
+      "parameter_count": 545,
+      "seed": 42,
+      "test": {
+        "accuracy": 1.0,
+        "brier_score": 0.0008594429472190528,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.01763397507602349,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "fpr_caution": "The target and observed selection-split FPR do not guarantee the test FPR under distribution shift.",
+        "latency_ms_per_sequence": 0.004123750002804627,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "selection_observed_fpr": 0.0,
+        "support": 32,
+        "threshold": 0.962976336479187,
+        "threshold_min_recall": 0.0,
+        "threshold_selection_split": "calibration",
+        "throughput_sequences_per_second": 242497.72641888677,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals",
+        "validation_observed_fpr": 0.0,
+        "validation_target_fpr": 0.05
+      },
+      "test_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.001711280311657649,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.03334613249171525,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.962976336479187,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_test": {
+          "accuracy": 1.0,
+          "brier_score": 7.605582780456643e-06,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.001921817660331726,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.962976336479187,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "threshold_selection": {
+        "min_recall": 0.0,
+        "selection_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.003871797213490836,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.03075580579752568,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.0015524062604299615,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.962976336479187,
+          "throughput_sequences_per_second": 644161.2775531035,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "selection_split": "calibration",
+        "target_fpr": 0.05,
+        "threshold": 0.962976336479187,
+        "validation_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.00034959447022039734,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.01135287601937307,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.002487093752279179,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.962976336479187,
+          "throughput_sequences_per_second": 402075.71551478404,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "trainable_parameter_count": 545,
+      "training_seconds": 0.01402115800010506,
+      "validation": {
+        "accuracy": 1.0,
+        "brier_score": 0.00034959447022039734,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.01135287601937307,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.002487093752279179,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.962976336479187,
+        "throughput_sequences_per_second": 402075.71551478404,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "validation_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.0006346449063061,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.018041688585071824,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.962976336479187,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_validation": {
+          "accuracy": 1.0,
+          "brier_score": 6.454403413469478e-05,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.004664063453674316,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.962976336479187,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      }
+    },
+    {
+      "arm": "supervised_temporal",
+      "calibration": {
+        "accuracy": 1.0,
+        "brier_score": 0.01796762577126421,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.11429327202495189,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.005215093750621236,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.6303901672363281,
+        "throughput_sequences_per_second": 191751.10704019028,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "calibration_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.018335698928166673,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.11935984413139522,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6303901672363281,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_calibration": {
+          "accuracy": 1.0,
+          "brier_score": 0.017599552614361746,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.10922669991850854,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6303901672363281,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "checkpoint": {
+        "bytes": 12026,
+        "path": "checkpoints/supervised_temporal-seed42.json",
+        "sha256": "ec67a42befd285af8ed79fe232430502ba0f25eec88fc9b555a19e942d9c57b3"
+      },
+      "losses": [
+        0.7037578523159027,
+        0.5831555326779684,
+        0.41709307332833606,
+        0.21327557663122812
+      ],
+      "parameter_count": 289,
+      "seed": 42,
+      "test": {
+        "accuracy": 1.0,
+        "brier_score": 0.005722894523440991,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.06670057686278595,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "fpr_caution": "The target and observed selection-split FPR do not guarantee the test FPR under distribution shift.",
+        "latency_ms_per_sequence": 0.005384343751302367,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "selection_observed_fpr": 0.0,
+        "support": 32,
+        "threshold": 0.6303901672363281,
+        "threshold_min_recall": 0.0,
+        "threshold_selection_split": "calibration",
+        "throughput_sequences_per_second": 185723.65476444917,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals",
+        "validation_observed_fpr": 0.0,
+        "validation_target_fpr": 0.05
+      },
+      "test_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.007709426998384616,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.07904689584393054,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6303901672363281,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_test": {
+          "accuracy": 1.0,
+          "brier_score": 0.003736362048497366,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.05435425788164135,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6303901672363281,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "threshold_selection": {
+        "min_recall": 0.0,
+        "selection_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.01796762577126421,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.11429327202495189,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.005215093750621236,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.6303901672363281,
+          "throughput_sequences_per_second": 191751.10704019028,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "selection_split": "calibration",
+        "target_fpr": 0.05,
+        "threshold": 0.6303901672363281,
+        "validation_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.006832192200677009,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.07585335994372143,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.003487406246449609,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.6303901672363281,
+          "throughput_sequences_per_second": 286746.05977381056,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "trainable_parameter_count": 289,
+      "training_seconds": 0.016365356000278553,
+      "validation": {
+        "accuracy": 1.0,
+        "brier_score": 0.006832192200677009,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.07585335994372143,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.003487406246449609,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.6303901672363281,
+        "throughput_sequences_per_second": 286746.05977381056,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "validation_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.007392768721653548,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.07768881518859416,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6303901672363281,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_validation": {
+          "accuracy": 1.0,
+          "brier_score": 0.006271615679700471,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.0740179046988487,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.6303901672363281,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      }
+    },
+    {
+      "arm": "random_temporal",
+      "calibration": {
+        "accuracy": 0.5,
+        "brier_score": 0.25480216793946087,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 16,
+          "fp": 0,
+          "tn": 16,
+          "tp": 0
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.028598153963685036,
+        "f1": null,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.002222031255882939,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 0.38726020580589604,
+        "precision": null,
+        "recall": 0.0,
+        "recall_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "roc_auc": 0.27734375,
+        "support": 32,
+        "threshold": 0.5476047396659852,
+        "throughput_sequences_per_second": 450038.67400714994,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "calibration_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.2836538572817884,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.5325005576014519,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.5476047396659852,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_calibration": {
+          "accuracy": 0.0,
+          "brier_score": 0.22595047859713335,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 16,
+            "fp": 0,
+            "tn": 0,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.4753042496740818,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": null,
+          "recall": 0.0,
+          "recall_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.5476047396659852,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "checkpoint": {
+        "bytes": 12057,
+        "path": "checkpoints/random_temporal-seed42.json",
+        "sha256": "375c93e6e9a7b316be7c179b6434a154628c1977a8d20abbf36dbf2d47895598"
+      },
+      "losses": [
+        0.7486231923103333,
+        0.7239724099636078,
+        0.7035565872987112
+      ],
+      "parameter_count": 289,
+      "seed": 42,
+      "test": {
+        "accuracy": 0.5,
+        "brier_score": 0.2501139635571754,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 16,
+          "fp": 0,
+          "tn": 16,
+          "tp": 0
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.027049247175455093,
+        "f1": null,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "fpr_caution": "The target and observed selection-split FPR do not guarantee the test FPR under distribution shift.",
+        "latency_ms_per_sequence": 0.006217093755367387,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 0.5421216804029304,
+        "precision": null,
+        "recall": 0.0,
+        "recall_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "roc_auc": 0.56640625,
+        "selection_observed_fpr": 0.0,
+        "support": 32,
+        "threshold": 0.5476047396659852,
+        "threshold_min_recall": 0.0,
+        "threshold_selection_split": "calibration",
+        "throughput_sequences_per_second": 160846.85857225052,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals",
+        "validation_observed_fpr": 0.0,
+        "validation_target_fpr": 0.05
+      },
+      "test_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.2771385953604486,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.5264098830521107,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.5476047396659852,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_test": {
+          "accuracy": 0.0,
+          "brier_score": 0.22308933175390222,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 16,
+            "fp": 0,
+            "tn": 0,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.4723113887012005,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": null,
+          "recall": 0.0,
+          "recall_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.5476047396659852,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "threshold_selection": {
+        "min_recall": 0.0,
+        "selection_metrics": {
+          "accuracy": 0.5,
+          "brier_score": 0.25480216793946087,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 16,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.028598153963685036,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.002222031255882939,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 0.38726020580589604,
+          "precision": null,
+          "recall": 0.0,
+          "recall_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "roc_auc": 0.27734375,
+          "support": 32,
+          "threshold": 0.5476047396659852,
+          "throughput_sequences_per_second": 450038.67400714994,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "selection_split": "calibration",
+        "target_fpr": 0.05,
+        "threshold": 0.5476047396659852,
+        "validation_metrics": {
+          "accuracy": 0.5,
+          "brier_score": 0.25059890816870034,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 16,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.027130689471960068,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.0033093750033685865,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 0.5015890313998866,
+          "precision": null,
+          "recall": 0.0,
+          "recall_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "roc_auc": 0.546875,
+          "support": 32,
+          "threshold": 0.5476047396659852,
+          "throughput_sequences_per_second": 302171.8599379363,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "trainable_parameter_count": 9,
+      "training_seconds": 0.005911350999667775,
+      "validation": {
+        "accuracy": 0.5,
+        "brier_score": 0.25059890816870034,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 16,
+          "fp": 0,
+          "tn": 16,
+          "tp": 0
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.027130689471960068,
+        "f1": null,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.0033093750033685865,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 0.5015890313998866,
+        "precision": null,
+        "recall": 0.0,
+        "recall_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "roc_auc": 0.546875,
+        "support": 32,
+        "threshold": 0.5476047396659852,
+        "throughput_sequences_per_second": 302171.8599379363,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "validation_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.2777592821681627,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.5269230529665947,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.5476047396659852,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_validation": {
+          "accuracy": 0.0,
+          "brier_score": 0.22343853416923798,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 16,
+            "fp": 0,
+            "tn": 0,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.47266167402267456,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": null,
+          "recall": 0.0,
+          "recall_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.5476047396659852,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      }
+    },
+    {
+      "arm": "temporal_jepa",
+      "calibration": {
+        "accuracy": 1.0,
+        "brier_score": 0.23070765394327805,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.4706785501912236,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.0021923749926600067,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.41231486201286316,
+        "throughput_sequences_per_second": 456126.34852521325,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "calibration_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.14148191989241748,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.37580602057278156,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.41231486201286316,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_calibration": {
+          "accuracy": 1.0,
+          "brier_score": 0.3199333879941386,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.5655510798096657,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.41231486201286316,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "checkpoint": {
+        "bytes": 29652,
+        "path": "checkpoints/temporal_jepa-seed42.json",
+        "sha256": "20e668194f32ea1d1c8c65f87c02dbd7a312278bc656dc51dbe490a70e449799"
+      },
+      "losses": {
+        "detector": [
+          0.7527135709921519,
+          0.7122697035471598,
+          0.6733339230219523
+        ],
+        "pretrain": [
+          0.11601856102546056,
+          0.06576465380688508
+        ]
+      },
+      "parameter_count": 849,
+      "seed": 42,
+      "test": {
+        "accuracy": 1.0,
+        "brier_score": 0.2282831118516717,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.4677857859060168,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "fpr_caution": "The target and observed selection-split FPR do not guarantee the test FPR under distribution shift.",
+        "latency_ms_per_sequence": 0.005713718749689178,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "selection_observed_fpr": 0.0,
+        "support": 32,
+        "threshold": 0.41231486201286316,
+        "threshold_min_recall": 0.0,
+        "threshold_selection_split": "calibration",
+        "throughput_sequences_per_second": 175017.3650137048,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals",
+        "validation_observed_fpr": 0.0,
+        "validation_target_fpr": 0.05
+      },
+      "test_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.13830418662321253,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.3714793026447296,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.41231486201286316,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_test": {
+          "accuracy": 1.0,
+          "brier_score": 0.31826203708013084,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.564092269167304,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.41231486201286316,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "threshold_selection": {
+        "min_recall": 0.0,
+        "selection_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.23070765394327805,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.4706785501912236,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.0021923749926600067,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.41231486201286316,
+          "throughput_sequences_per_second": 456126.34852521325,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "selection_split": "calibration",
+        "target_fpr": 0.05,
+        "threshold": 0.41231486201286316,
+        "validation_metrics": {
+          "accuracy": 1.0,
+          "brier_score": 0.22894394455214384,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.46895857341587543,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "latency_ms_per_sequence": 0.003491249998432977,
+          "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": 1.0,
+          "support": 32,
+          "threshold": 0.41231486201286316,
+          "throughput_sequences_per_second": 286430.3617468938,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      },
+      "trainable_parameter_count": 9,
+      "training_seconds": 0.019205708999834314,
+      "validation": {
+        "accuracy": 1.0,
+        "brier_score": 0.22894394455214384,
+        "calibration_bins": 10,
+        "confusion": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 16,
+          "tp": 16
+        },
+        "detection_delay_seconds": null,
+        "expected_calibration_error": 0.46895857341587543,
+        "f1": 1.0,
+        "false_alerts_per_day": null,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson95": [
+          0.0,
+          0.19361341827271994
+        ],
+        "false_positives_per_10k_benign": 0.0,
+        "latency_ms_per_sequence": 0.003491249998432977,
+        "measurement": "single local inference pass; includes device transfer and synchronization; not a production benchmark",
+        "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+        "pr_auc_average_precision": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.8063865817272802,
+          1.0
+        ],
+        "roc_auc": 1.0,
+        "support": 32,
+        "threshold": 0.41231486201286316,
+        "throughput_sequences_per_second": 286430.3617468938,
+        "unavailable_metrics": {
+          "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+          "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+        },
+        "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+      },
+      "validation_by_family": {
+        "benign": {
+          "accuracy": 1.0,
+          "brier_score": 0.14042962490451605,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 16,
+            "tp": 0
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.3745259717106819,
+          "f1": null,
+          "false_alerts_per_day": null,
+          "false_positive_rate": 0.0,
+          "false_positive_rate_wilson95": [
+            0.0,
+            0.19361341827271994
+          ],
+          "false_positives_per_10k_benign": 0.0,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": null,
+          "precision": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.41231486201286316,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        },
+        "synthetic_attack_validation": {
+          "accuracy": 1.0,
+          "brier_score": 0.31745826419977163,
+          "calibration_bins": 10,
+          "confusion": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 16
+          },
+          "detection_delay_seconds": null,
+          "expected_calibration_error": 0.563391175121069,
+          "f1": 1.0,
+          "false_alerts_per_day": null,
+          "false_positive_rate": null,
+          "false_positive_rate_wilson95": null,
+          "false_positives_per_10k_benign": null,
+          "operational_rate_caution": "False positives per 10k benign is measured at the saved evaluation prior and is not an operational forecast",
+          "pr_auc_average_precision": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.8063865817272802,
+            1.0
+          ],
+          "roc_auc": null,
+          "support": 16,
+          "threshold": 0.41231486201286316,
+          "unavailable_metrics": {
+            "detection_delay_seconds": "No event timestamps or attack-start annotations are available in the smoke data.",
+            "false_alerts_per_day": "No timestamps or observation-window duration are available in the smoke data."
+          },
+          "uncertainty_caution": "Wilson intervals treat rows as independent; overlapping windows and grouped captures require group-aware intervals"
+        }
+      }
+    }
+  ],
+  "resource_usage": {
+    "cloud_cost": null,
+    "cloud_cost_reason": "Local batch only; no managed job, paid API call, or cloud spending was used.",
+    "parameter_counts": {
+      "random_temporal": 289,
+      "supervised_linear": 33,
+      "supervised_mlp": 545,
+      "supervised_temporal": 289,
+      "temporal_jepa": 849
+    },
+    "trainable_parameter_counts": {
+      "random_temporal": 9,
+      "supervised_linear": 33,
+      "supervised_mlp": 545,
+      "supervised_temporal": 289,
+      "temporal_jepa": 9
+    },
+    "training_seconds_total": 1.2705694789997324
+  },
+  "seeds": [
+    42
+  ],
+  "software": {
+    "numpy": "2.6.0",
+    "python": "3.12.16",
+    "torch": "2.16.0+cpu"
+  },
+  "split_manifest_sha256": "74382ace3eb954b468a4c88664af5873b985b6adbc6380b9958352761f5148d5",
+  "started_at": "2026-12-29T08:12:53.359025+00:00",
+  "unavailable_operational_metrics": {
+    "detection_delay_seconds": "No event timestamps or attack-start annotations are available.",
+    "false_alerts_per_day": "No timestamps or observation-window duration are available."
+  }
+}

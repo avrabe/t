@@ -322,8 +322,8 @@ artifacts:
     tags: [verification, exp-001, exp-002]
     fields:
       method: analysis
-      test-name: primary_detection_evidence
-      test-location: tools/judge.py
+      test-name: test_primary_detection_and_baseline_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-001
@@ -341,8 +341,8 @@ artifacts:
     tags: [verification, leakage, drift]
     fields:
       method: automated-test
-      test-name: split_and_drift_audit
-      test-location: tools/judge.py
+      test-name: test_temporal_holdout_and_drift_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-002
@@ -358,8 +358,8 @@ artifacts:
     tags: [verification, provenance, reproducibility]
     fields:
       method: review
-      test-name: claim_and_provenance_review
-      test-location: docs/experiment-plan.md
+      test-name: test_claim_separation_and_evidence_provenance
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-006
@@ -377,8 +377,8 @@ artifacts:
     tags: [verification, streaming, calibration]
     fields:
       method: test
-      test-name: streaming_cost_and_calibration
-      test-location: tools/judge.py
+      test-name: test_primary_detection_and_baseline_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-007
@@ -392,8 +392,8 @@ artifacts:
     tags: [verification, robustness, backlog]
     fields:
       method: review
-      test-name: robustness_hypothesis_review
-      test-location: docs/idea-backlog.md
+      test-name: test_followup_and_deployment_safety_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-010
@@ -407,10 +407,504 @@ artifacts:
     tags: [verification, safety, deployment]
     fields:
       method: review
-      test-name: simulator_and_deployment_gate
-      test-location: docs/experiment-plan.md
+      test-name: test_followup_and_deployment_safety_contract
+      test-location: tests/test_project.py
     links:
       - type: verifies
         target: REQ-011
       - type: verifies
         target: REQ-012
+
+  - id: FEAT-015
+    type: feature
+    title: Local CPU and Apple Silicon bootstrap runner
+    status: draft
+    description: >
+      Isolated boot and check scripts plus hardware detection for a small local prototype. MPS is supported when PyTorch reports it available, but is not claimed as tested on this Linux sandbox.
+    tags: [prototype, apple-silicon, bootstrap]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given a fresh checkout, when the boot and check scripts run, then an isolated environment and an honest hardware report are produced.
+        - Given an unsupported explicit device, when the runner starts, then it exits nonzero before fitting a model.
+    links:
+      - type: satisfies
+        target: REQ-013
+
+  - id: FEAT-016
+    type: feature
+    title: Minimal temporal-JEPA and supervised smoke comparison
+    status: draft
+    description: >
+      A deliberately small sequence classifier and stop-gradient latent-prediction arm with deterministic synthetic data and an approved reference-data path. This is a software smoke test, not the full primary comparison.
+    tags: [prototype, jepa, baseline, smoke]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given the default configuration, when the smoke command runs, then both arms train and emit per-seed predictions and metrics.
+        - Given reference data without explicit approval or a valid pinned hash, when training is requested, then no model fitting occurs.
+    links:
+      - type: satisfies
+        target: REQ-014
+      - type: satisfies
+        target: REQ-016
+
+  - id: FEAT-017
+    type: feature
+    title: Portable run evidence and comparison reports
+    status: draft
+    description: >
+      JSON run manifests, configuration and input hashes, checkpoint hashes, per-seed metrics, resource timings, and a Markdown comparison generator with explicit unavailable-metric reasons.
+    tags: [evidence, comparison, reproducibility]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given a completed smoke run, when evidence is inspected, then its config, data, split, checkpoint, and metrics records are present and hash-checked where files are retained.
+        - Given no timestamps or operational alert window, when metrics are reported, then false-alerts/day and detection delay are null with reasons rather than invented values.
+    links:
+      - type: satisfies
+        target: REQ-015
+
+  - id: FEAT-018
+    type: feature
+    title: Fail-closed local data and device gates
+    status: draft
+    description: >
+      Explicit real-data approval, pinned reference manifests, label and schema checks, finite-value cleaning audit, and device validation. The prototype has no live-response or public-server command.
+    tags: [safety, data-gate, local-only]
+    fields:
+      phase: phase-1
+      acceptance-criteria:
+        - Given unapproved real data, when the CLI is invoked, then it exits nonzero before training.
+        - Given malformed labels or sources, or an unavailable requested device, when validation runs, then the failure is explicit and auditable.
+        - Given non-finite numeric features, when preprocessing runs, then the audit counts them and only training rows fit the median-imputation and scaling statistics.
+    links:
+      - type: satisfies
+        target: REQ-016
+
+  - id: VER-007
+    type: verification
+    title: Bootstrap and hardware selection tests
+    status: draft
+    description: >
+      Automated checks for isolated imports, hardware reporting, CPU execution, and unsupported-device failure. Apple Silicon MPS requires a separate on-device run.
+    tags: [verification, prototype, hardware]
+    fields:
+      method: automated-test
+      test-name: test_hardware_report_and_device_gate
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-013
+      - type: verifies
+        target: REQ-016
+
+  - id: VER-008
+    type: verification
+    title: Real smoke training and validation-only threshold tests
+    status: draft
+    description: >
+      Executes a tiny end-to-end batch and checks both arms, deterministic outputs, prediction files, and threshold isolation. It does not verify the full research hypothesis.
+    tags: [verification, training, smoke]
+    fields:
+      method: automated-test
+      test-name: test_synthetic_smoke_trains_both_arms
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-014
+
+  - id: VER-009
+    type: verification
+    title: Run manifest and comparison evidence audit
+    status: draft
+    description: >
+      Checks required evidence fields, hashes, per-arm metrics, and honest null operational measurements.
+    tags: [verification, evidence, comparison]
+    fields:
+      method: automated-test
+      test-name: test_run_evidence_and_comparison_audit
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-015
+
+  - id: VER-010
+    type: verification
+    title: Negative data and approval gate tests
+    status: draft
+    description: >
+      Proves that missing approval, hash mismatch, malformed labels, and invalid device requests stop before model fitting.
+    tags: [verification, safety, negative-tests]
+    fields:
+      method: automated-test
+      test-name: test_real_data_and_device_gates_fail_closed
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-016
+
+  - id: FEAT-019
+    type: feature
+    title: Reference data-quality and window-context audits
+    status: draft
+    description: >
+      A read-only reference audit command and loader-integrated measurements for exact vector duplicates, per-label distinct counts, priors, conflicting labels, cross-split overlap, and oracle context rules. Research mode blocks objective quality failures and unverified temporal ordering before fitting.
+    tags: [data-quality, leakage-audit, window-context]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given duplicate, conflicting, or overlapping vectors, when their audit runs, then counts and research-gate reasons are reproduced exactly.
+        - Given mixed or homogeneous windows, when context is audited, then transition counts and oracle context metrics expose ordering leakage.
+    links:
+      - type: satisfies
+        target: REQ-017
+
+  - id: FEAT-020
+    type: feature
+    title: Calibration split and degenerate-threshold gate
+    status: draft
+    description: >
+      Optional calibration sequences and reference sources support threshold selection separate from validation. Minimum-recall validation rejects degenerate operating points before test evaluation, with explicit legacy smoke exceptions.
+    tags: [calibration, threshold, fail-closed]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given a calibration split, when threshold selection runs, then calibration predictions and checkpoint metadata identify that split.
+        - Given zero-recall or missing calibration data, when strict selection is requested, then the run fails before test evaluation.
+    links:
+      - type: satisfies
+        target: REQ-018
+
+  - id: FEAT-021
+    type: feature
+    title: Family metrics and dependence-aware uncertainty labels
+    status: draft
+    description: >
+      Overall and per-family metrics include false positives per 10,000 benign flows and Wilson intervals with explicit dependence and prior cautions. One-seed normal intervals are null rather than zero-width.
+    tags: [metrics, per-family, uncertainty]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given saved predictions, when evidence is verified, then overall and per-family metrics and operational rates are recomputed.
+        - Given one seed, when aggregates are written, then normal confidence intervals are null with a reason.
+    links:
+      - type: satisfies
+        target: REQ-019
+
+  - id: FEAT-022
+    type: feature
+    title: Local supervised and frozen-encoder comparison arms
+    status: draft
+    description: >
+      Dependency-free linear, flattened MLP, supervised temporal, random frozen temporal, and temporal latent-prediction arms support a broader synthetic software comparison with total and trainable parameter counts.
+    tags: [baselines, frozen-encoder, supervised]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given the comparison config, when all arms train, then predictions, family metrics, and calibration evidence are emitted for each arm.
+        - Given frozen encoders, when checkpoints are inspected, then trainable counts are lower and every state dict reloads.
+    links:
+      - type: satisfies
+        target: REQ-020
+
+  - id: VER-011
+    type: verification
+    title: Reference audit and window-context regression tests
+    status: draft
+    description: >
+      Exercises the read-only audit command, loader-integrated quality gates, homogeneous-window cautions, and research refusal on unverified temporal ordering.
+    tags: [verification, data-quality, leakage-audit]
+    fields:
+      method: automated-test
+      test-name: test_audit_reference_command and test_window_policy_and_research_quality_gate
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-017
+
+  - id: VER-012
+    type: verification
+    title: Calibration and degenerate-threshold regression tests
+    status: draft
+    description: >
+      Checks calibration metadata and predictions, missing-split refusal, invalid policies, and zero-recall threshold rejection.
+    tags: [verification, calibration, threshold]
+    fields:
+      method: automated-test
+      test-name: test_calibration_and_local_baseline_arms and test_degenerate_threshold_and_invalid_config_fail_closed
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-018
+
+  - id: VER-013
+    type: verification
+    title: Family metric and uncertainty regression tests
+    status: draft
+    description: >
+      Recomputes family metrics and operational rates from predictions and checks Wilson fields and null one-seed intervals.
+    tags: [verification, metrics, uncertainty]
+    fields:
+      method: automated-test
+      test-name: test_calibration_and_local_baseline_arms and test_deterministic_data_and_validation_threshold
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-019
+
+  - id: VER-014
+    type: verification
+    title: Local baseline and checkpoint regression tests
+    status: draft
+    description: >
+      Trains every local arm and verifies frozen parameter counts, calibration records, and checkpoint state loading.
+    tags: [verification, baselines, checkpoints]
+    fields:
+      method: automated-test
+      test-name: test_calibration_and_local_baseline_arms
+      test-location: tests/test_training.py
+    links:
+      - type: verifies
+        target: REQ-020
+
+  - id: FEAT-023
+    type: feature
+    title: GitHub agent-handoff protocol and reusable template
+    status: draft
+    description: >
+      A documented issue/PR workflow lets local and remote agents exchange goals, exact base revisions, evidence, risks, and review responses without sharing credentials or writing the same branch concurrently.
+    tags: [agent-collaboration, handoff, safety]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given a new collaboration task, when an agent uses the template, then the goal, base SHA, scope, verification, evidence, risks, and receiving-agent questions are explicit.
+        - Given two agents, when work is handed off, then separate branches, one writer per branch, human-triggered messages, and existing approval gates are preserved.
+    links:
+      - type: satisfies
+        target: REQ-021
+
+  - id: VER-015
+    type: verification
+    title: Agent-handoff documentation contract test
+    status: draft
+    description: >
+      Checks the reusable handoff fields, branch and messaging rules, safety boundaries, README discoverability, and Rivet links.
+    tags: [verification, agent-collaboration, handoff]
+    fields:
+      method: automated-test
+      test-name: test_agent_handoff_contract
+      test-location: tests/test_project.py
+    links:
+      - type: verifies
+        target: REQ-021
+
+  - id: DD-005
+    type: design-decision
+    title: Prioritize evaluation controls before larger JEPA variants
+    status: implemented
+    description: >
+      Use the focused 2026-12-29 evidence to order data repair, trivial controls, collapse diagnostics, strong tabular baselines, and only then larger JEPA variants.
+    release: v0.2.0-event-p1
+    tags: [evaluation, baselines, collapse, data-protocol]
+    fields:
+      decision: >
+        Require capture/group-aware de-duplicated chronological splits, a separate calibration partition, a sealed final holdout, trivial and threshold controls, and matched value-only/latent-zero comparisons before external large-model work.
+      rationale: >
+        Recent NIDS and tabular studies show that leakage, prior shift, simple baselines, collapse, and compute can dominate apparent model gains.
+      alternatives: >
+        Model-first expansion on the inspected CIC test split, random-flow splits, latent-loss-only model selection, or unlicensed checkpoint/API use.
+    links:
+      - type: satisfies
+        target: REQ-002
+      - type: satisfies
+        target: REQ-005
+      - type: satisfies
+        target: REQ-009
+
+  - id: VER-016
+    type: verification
+    title: Focused research memo and data-protocol contract test
+    status: draft
+    description: >
+      Checks that the memo preserves source-version and license limitations, includes modern baselines and collapse controls, and defines a capture-grouped sealed-holdout protocol.
+    tags: [verification, research, data-protocol, citations]
+    fields:
+      method: automated-test
+      test-name: test_focused_research_plan_contract
+      test-location: tests/test_project.py
+    links:
+      - type: verifies
+        target: REQ-009
+
+  - id: FEAT-024
+    type: feature
+    title: Synthetic trivial, threshold, resampling, and grouped-split controls
+    status: implemented
+    description: >
+      A separate P0 configuration adds training-only quantile fitting, an explicit training-threshold control, class weighting, random oversampling, and rolling capture-group fixtures while preserving existing smoke configs and evidence.
+    release: v0.2.0-event-p1
+    tags: [evaluation, controls, synthetic, grouped-splits]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given the P0 config, when all controls run, then nine arm/seed records and the expected row-wise predictions are emitted with loadable checkpoints.
+        - Given grouped fixtures, when folds are audited, then train/validation/calibration/holdout group and row overlaps are zero and the repeated final fixture holdout caution remains explicit.
+    links:
+      - type: satisfies
+        target: REQ-022
+
+  - id: FEAT-025
+    type: feature
+    title: Validation-only collapse diagnostics and matched objective arms
+    status: implemented
+    description: >
+      Temporal value-only, latent-weight-zero, and latent-prediction arms share the existing architecture and state keys, with target/predictor diagnostics and plateau records stored in metrics and checkpoints.
+    release: v0.2.0-event-p1
+    tags: [jepa, collapse, matched-controls, diagnostics]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given temporal control arms, when metrics are inspected, then target/predictor effective rank, cosine, variance, objective, and plateau fields are present and computed only on validation data.
+        - Given existing temporal-JEPA checkpoints, when models are rebuilt, then state-dict keys and loading remain compatible.
+    links:
+      - type: satisfies
+        target: REQ-023
+
+  - id: VER-017
+    type: verification
+    title: P0 trivial and resampling control regression tests
+    status: implemented
+    description: >
+      Exercises training-only quantile and resampling behavior, threshold overrides, grouped folds, exact prediction counts, evidence verification, and checkpoint reloads.
+    release: v0.2.0-event-p1
+    tags: [verification, controls, grouped-splits]
+    fields:
+      method: automated-test
+      test-name: test_class_weight_and_oversampling_are_training_only and test_grouped_fixture_and_invalid_controls_fail_closed and test_p0_end_to_end_controls_and_evidence
+      test-location: tests/test_controls.py
+    links:
+      - type: verifies
+        target: REQ-022
+
+  - id: VER-018
+    type: verification
+    title: P0 collapse diagnostic and matched-arm regression tests
+    status: implemented
+    description: >
+      Checks constant/random diagnostics, matched temporal parameter counts, value and latent-zero objectives, plateau records, validation-only reports, and compatible checkpoint states.
+    release: v0.2.0-event-p1
+    tags: [verification, collapse, matched-controls]
+    fields:
+      method: automated-test
+      test-name: test_quantile_and_representation_diagnostics and test_legacy_temporal_checkpoint_remains_loadable and test_p0_end_to_end_controls_and_evidence
+      test-location: tests/test_controls.py
+    links:
+      - type: verifies
+        target: REQ-023
+
+  - id: DD-006
+    type: design-decision
+    title: Separate detection unit from arrival unit and label semantics
+    status: implemented
+    description: >
+      Evaluate event anomaly, single-event attack classification, contextual entity risk, and campaign detection as distinct claims; offline event scoring is not streaming proof.
+    release: v0.2.0-event-p1
+    tags: [event-detection, evaluation, campaign, streaming-caution]
+    fields:
+      decision: >
+        Add explicit event metadata and campaign-level metrics before causal dense-event JEPA, while keeping operational latency null for offline batches.
+      rationale: >
+        PIDSBench, GIDS-Eval, and contextual NIDS evidence show that lookup shortcuts, buffering, preprocessing, and label granularity can dominate apparent detector gains.
+      alternatives: >
+        Treating window classification as single-event detection, inferring streaming latency from batch scoring, or using one aggregate accuracy for every label level.
+    links:
+      - type: satisfies
+        target: REQ-024
+
+  - id: FEAT-026
+    type: feature
+    title: Synthetic Event-P1 frequency, PCA, and dependency controls
+    status: implemented
+    description: >
+      A single-event synthetic package adds hashed event metadata, training-only frequency shortcut, PCA reconstruction, and dependency-residual controls with event/campaign metrics and no new dependencies.
+    release: v0.2.0-event-p1
+    tags: [event-detection, controls, synthetic, pca, dependency]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given the Event-P1 config, when all six compatible arms run, then event metadata, predictions, checkpoints, and separate campaign metrics are emitted.
+        - Given saved event predictions, when evidence is verified, then campaign metrics are recomputed and offline event-to-alert latency remains null with a reason.
+    links:
+      - type: satisfies
+        target: REQ-024
+
+  - id: VER-019
+    type: verification
+    title: Event-P1 metadata, controls, and campaign-metric regression tests
+    status: implemented
+    description: >
+      Exercises frequency shortcut behavior, training-only PCA/dependency fitting, metadata subsetting and oversampling, invalid configs, known-answer campaign metrics, checkpoint reloads, legacy hashes, and event-evidence tamper detection.
+    release: v0.2.0-event-p1
+    tags: [verification, event-detection, controls, campaign]
+    fields:
+      method: automated-test
+      test-name: test_event_metadata_propagation_and_legacy_hash and test_frequency_shortcut_is_training_only_and_reloadable and test_pca_and_dependency_controls_fit_training_only and test_invalid_event_configs_fail_closed and test_known_answer_campaign_metrics_are_not_streaming_latency and test_event_end_to_end_checkpoint_and_evidence_tamper_detection
+      test-location: tests/test_event_controls.py
+    links:
+      - type: verifies
+        target: REQ-024
+
+  - id: DD-007
+    type: design-decision
+    title: Use biology and chemistry results as falsifiable controls rather than IDS proof
+    status: implemented
+    description: >
+      Separate shift types and compare hybrid/target-layer objectives and robustness only through small synthetic controls with explicit negative and inconclusive outcomes.
+    tags: [research, biology, chemistry, shift, hybrid, robustness]
+    fields:
+      decision: >
+        Audit pretraining/evaluation overlap and family granularity; compare value-only, pure-latent, hybrid, and target-layer arms with shared keys; recompute operational metrics and embedding drift independently at frozen thresholds.
+      rationale: >
+        ProteinJEPA showed that latent prediction can complement rather than replace token prediction, RetroOOD separated covariate and label shift, and medical JEPA work showed that embedding stability does not guarantee task robustness.
+      alternatives: >
+        Pure-JEPA-only model selection, latent-loss-only claims, random-split transfer claims, assumed invariance or discretization robustness, and Phase C expansion without separate approval.
+    links:
+      - type: satisfies
+        target: REQ-002
+      - type: satisfies
+        target: REQ-009
+      - type: satisfies
+        target: REQ-025
+
+  - id: FEAT-027
+    type: feature
+    title: CPU synthetic shift, hybrid objective, target-layer, and robustness controls
+    status: implemented
+    description: >
+      An opt-in representation package adds shift audits, hybrid and target-layer temporal objectives with shared checkpoint keys, and independent clean/perturbed prediction and embedding recomputation using existing dependencies.
+    tags: [representation, synthetic, cpu, hybrid, target-layer, robustness]
+    fields:
+      phase: phase-2
+      acceptance-criteria:
+        - Given the representation config, when eight arms run over three seeds, then controlled temporal parameter counts and state keys match while latent-zero and context arms remain explicitly unmatched.
+        - Given saved checkpoints, when the CPU audit runs, then clean evidence reloads and clean/noise/drift/suppression predictions, family metrics, and embedding drift recompute with tamper detection.
+        - Given the current fixture, when shift is audited, then exact overlap, source overlap, fine/coarse family overlap, and concept-shift `not_evaluated` status are explicit and confirmatory remains false.
+    links:
+      - type: satisfies
+        target: REQ-025
+
+  - id: VER-020
+    type: verification
+    title: Representation shift, objective, robustness, and tamper regression tests
+    status: implemented
+    description: >
+      Exercises duplicate/granularity audits, concept-shift refusal, hybrid and target-layer loss math, shared state keys, deterministic perturbations, invalid configs, checkpoint reloads, independent evidence recomputation, and tamper failure.
+    tags: [verification, representation, shift, robustness, checkpoints]
+    fields:
+      method: automated-test
+      test-name: test_shift_audit_dedup_granularity_and_concept_gate and test_objective_and_target_layer_controls_share_checkpoint_keys and test_perturbations_are_deterministic_and_do_not_mutate_training and test_invalid_representation_configs_fail_closed and test_representation_end_to_end_and_tamper_detection and test_representation_research_and_controls_contract
+      test-location: tests/test_representation_controls.py and tests/test_project.py
+    links:
+      - type: verifies
+        target: REQ-025

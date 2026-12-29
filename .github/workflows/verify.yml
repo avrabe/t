@@ -1,0 +1,80 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/src
+  PYTHONDONTWRITEBYTECODE: 1
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --disable-pip-version-check --upgrade pip
+          python3 -m pip install --disable-pip-version-check 'numpy>=1.26'
+          python3 -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install the pinned Rivet binary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/rivet"
+          gh release download v0.44.1 \
+            --repo pulseengine/rivet \
+            --pattern 'rivet-v0.44.1-x86_64-unknown-linux-gnu.tar.gz' \
+            --dir "$RUNNER_TEMP/rivet"
+          cd "$RUNNER_TEMP/rivet"
+          echo '917bc604257c3b9d3b7abd57199e2f369b1e2a89364330d65e87c42056547cc6  rivet-v0.44.1-x86_64-unknown-linux-gnu.tar.gz' | sha256sum -c -
+          tar -xzf rivet-v0.44.1-x86_64-unknown-linux-gnu.tar.gz
+          ./rivet --version
+          echo "RIVET=$RUNNER_TEMP/rivet/rivet" >> "$GITHUB_ENV"
+      - name: Run config, tests, and Rivet oracles
+        run: JEPA_IDS_PYTHON=python3 scripts/check.sh
+      - name: Run synthetic training and evidence smoke
+        run: |
+          python3 -m jepa_ids train --config configs/smoke.json --device cpu --output "$RUNNER_TEMP/synthetic-smoke"
+          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-smoke"
+          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-smoke" --output "$RUNNER_TEMP/comparison.md"
+      - name: Run calibration and local baseline comparison
+        run: |
+          python3 -m jepa_ids train --config configs/comparison.json --device cpu --output "$RUNNER_TEMP/synthetic-comparison"
+          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-comparison"
+          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-comparison" --output "$RUNNER_TEMP/local-baseline-comparison.md"
+      - name: Run synthetic P0 evaluation controls
+        run: |
+          python3 -m jepa_ids train --config configs/p0-controls.json --device cpu --output "$RUNNER_TEMP/p0-controls"
+          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/p0-controls"
+          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/p0-controls" --output "$RUNNER_TEMP/p0-controls-comparison.md"
+      - name: Run synthetic Event-P1 controls
+        run: |
+          python3 -m jepa_ids train --config configs/event-controls.json --device cpu --output "$RUNNER_TEMP/event-controls"
+          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/event-controls"
+          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/event-controls" --output "$RUNNER_TEMP/event-controls-comparison.md"
+      - name: Run synthetic representation controls
+        run: |
+          python3 -m jepa_ids train --config configs/representation-controls.json --device cpu --output "$RUNNER_TEMP/representation-controls"
+          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/representation-controls"
+          python3 -m jepa_ids representation-audit --run-dir "$RUNNER_TEMP/representation-controls" --repo-root "$GITHUB_WORKSPACE"
+          python3 -m jepa_ids representation-audit --run-dir "$RUNNER_TEMP/representation-controls" --repo-root "$GITHUB_WORKSPACE" --check
+          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/representation-controls" --output "$RUNNER_TEMP/representation-controls-comparison.md"
+      - name: Verify committed measured evidence
+        run: |
+          python3 -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
+          python3 -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
+          python3 -m jepa_ids evaluate --run-dir evidence/reference-smoke
+          python3 -m jepa_ids evaluate --run-dir evidence/p0-controls
+          python3 -m jepa_ids evaluate --run-dir evidence/event-controls
+          python3 -m jepa_ids evaluate --run-dir evidence/representation-controls
+          python3 -m jepa_ids representation-audit --run-dir evidence/representation-controls --repo-root "$GITHUB_WORKSPACE" --check
+          python3 -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls evidence/representation-controls --output "$RUNNER_TEMP/committed-comparison.md"

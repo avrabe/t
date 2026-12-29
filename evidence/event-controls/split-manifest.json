@@ -1,0 +1,374 @@
+{
+  "calibration": {
+    "class_counts": {
+      "0": 26,
+      "1": 6
+    },
+    "event_metadata": {
+      "arrival_timestamp": {
+        "dtype": "float64",
+        "sha256": "50c95636440ca786700de0fe91fb21a93c596898658634f8ce03782b8274fb98",
+        "shape": [
+          32
+        ]
+      },
+      "attack_start_timestamp": {
+        "dtype": "float64",
+        "sha256": "c127ec859e2c0814218aec88fcd6922a3818c0bb61222104c269698b0e7d7037",
+        "shape": [
+          32
+        ]
+      },
+      "campaign_id": {
+        "dtype": "int64",
+        "sha256": "a720c9551b872c00403ce5734c5342c641273827d16dc0b81896c4959a28908d",
+        "shape": [
+          32
+        ]
+      },
+      "campaign_label": {
+        "dtype": "int64",
+        "sha256": "c3dd137831528b5f9d52f054f26652fd0fa07b2f9687483870589233bb5f2c53",
+        "shape": [
+          32
+        ]
+      },
+      "destination_group": {
+        "dtype": "int64",
+        "sha256": "6dfb91dfab76d0db52dd2b59e5f8a6ebb6a2af9ad0b18806e64dbfe6008ed52f",
+        "shape": [
+          32
+        ]
+      },
+      "event_type": {
+        "dtype": "int64",
+        "sha256": "30924011a791cc3220ed7cd8ff904e7f37c9d401ce1df487ecd4d34aae2b5aa5",
+        "shape": [
+          32
+        ]
+      },
+      "source_group": {
+        "dtype": "int64",
+        "sha256": "252e04c4f80736a82254796838bc21d88f4df060fdcfed8f11f75dc008d921a4",
+        "shape": [
+          32
+        ]
+      }
+    },
+    "family_counts": {
+      "benign": 26,
+      "synthetic_attack_calibration": 6
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "97ab02ef8837853e51d0230ec5fd5eb9602a3b146b2737229e30292ff3543668",
+      "shape": [
+        32,
+        1,
+        8
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "ca10f67af46cebaf341571528cb5277326953cfecd7e26a4c724b5f8755fff7a",
+      "shape": [
+        32
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "ddc581ad5817452d2d42de5d175a82d7f8fc37812ae54a3579d7d3310d9e6e0c",
+      "shape": [
+        32
+      ]
+    },
+    "sequences": 32,
+    "source_counts": {
+      "capture_00": 6,
+      "capture_01": 6,
+      "capture_02": 5,
+      "capture_03": 5,
+      "capture_04": 5,
+      "capture_05": 5
+    }
+  },
+  "test": {
+    "class_counts": {
+      "0": 26,
+      "1": 6
+    },
+    "event_metadata": {
+      "arrival_timestamp": {
+        "dtype": "float64",
+        "sha256": "dfa8e994d67c7e06d8b66c7bf1cec9d49fb55b5391e964118ade549e8b407799",
+        "shape": [
+          32
+        ]
+      },
+      "attack_start_timestamp": {
+        "dtype": "float64",
+        "sha256": "4a6b57b44c4e589b7ceb13168259fd3eb714ad7eaf3facd9c55cd557759ae605",
+        "shape": [
+          32
+        ]
+      },
+      "campaign_id": {
+        "dtype": "int64",
+        "sha256": "dac5ad3811832e95c9914813102ee2bffaa3131bd9bee41bd271c83c24a75462",
+        "shape": [
+          32
+        ]
+      },
+      "campaign_label": {
+        "dtype": "int64",
+        "sha256": "c3dd137831528b5f9d52f054f26652fd0fa07b2f9687483870589233bb5f2c53",
+        "shape": [
+          32
+        ]
+      },
+      "destination_group": {
+        "dtype": "int64",
+        "sha256": "6dfb91dfab76d0db52dd2b59e5f8a6ebb6a2af9ad0b18806e64dbfe6008ed52f",
+        "shape": [
+          32
+        ]
+      },
+      "event_type": {
+        "dtype": "int64",
+        "sha256": "30924011a791cc3220ed7cd8ff904e7f37c9d401ce1df487ecd4d34aae2b5aa5",
+        "shape": [
+          32
+        ]
+      },
+      "source_group": {
+        "dtype": "int64",
+        "sha256": "252e04c4f80736a82254796838bc21d88f4df060fdcfed8f11f75dc008d921a4",
+        "shape": [
+          32
+        ]
+      }
+    },
+    "family_counts": {
+      "benign": 26,
+      "synthetic_attack_test": 6
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "6ecbf2dd94a5505cd2dca3fb5b1cca750a8bb624e264b53bf6cffcbafe93c179",
+      "shape": [
+        32,
+        1,
+        8
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "ca10f67af46cebaf341571528cb5277326953cfecd7e26a4c724b5f8755fff7a",
+      "shape": [
+        32
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "4cb4fab4eb5c374e950af06b6a430c8296908d810478fe05bf7909d1e3c7c46f",
+      "shape": [
+        32
+      ]
+    },
+    "sequences": 32,
+    "source_counts": {
+      "capture_00": 6,
+      "capture_01": 6,
+      "capture_02": 5,
+      "capture_03": 5,
+      "capture_04": 5,
+      "capture_05": 5
+    }
+  },
+  "train": {
+    "class_counts": {
+      "0": 80,
+      "1": 16
+    },
+    "event_metadata": {
+      "arrival_timestamp": {
+        "dtype": "float64",
+        "sha256": "00233f497908e49400509b9f3d466188119a01c8155b6d34772e9fad18411818",
+        "shape": [
+          96
+        ]
+      },
+      "attack_start_timestamp": {
+        "dtype": "float64",
+        "sha256": "24a2711031b87dd475a5e36a6f1c5a9fb75b33e1e2a0dbb92f819227350119f7",
+        "shape": [
+          96
+        ]
+      },
+      "campaign_id": {
+        "dtype": "int64",
+        "sha256": "90cf9c0bcf89d27fbccf3af88f70b9348c8b90fb2319c67924e25d976b3a2b8a",
+        "shape": [
+          96
+        ]
+      },
+      "campaign_label": {
+        "dtype": "int64",
+        "sha256": "f2634efc15bfb0f544c8b2d4f9ec74f6476472427d40961773bdfdaa10ad3c79",
+        "shape": [
+          96
+        ]
+      },
+      "destination_group": {
+        "dtype": "int64",
+        "sha256": "4ac442e1a96b76f70bf0bce8498c7b6dfb60cbf908dfb37b074854cc013834fd",
+        "shape": [
+          96
+        ]
+      },
+      "event_type": {
+        "dtype": "int64",
+        "sha256": "a569ff43c918b84772a439f698dbc0bafe4f3507a6117552cc02f3902b90a63e",
+        "shape": [
+          96
+        ]
+      },
+      "source_group": {
+        "dtype": "int64",
+        "sha256": "8f50893f10dcac247028a57a2ca8ee6b258de45362aac061b4fc2bc7202fc556",
+        "shape": [
+          96
+        ]
+      }
+    },
+    "family_counts": {
+      "benign": 80,
+      "synthetic_attack_train": 16
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "a4c563667533224a0ad69d5d996d275f81402ccb460bf75695de0a41330f4466",
+      "shape": [
+        96,
+        1,
+        8
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "77aeba4993fea9f61e3f3bbf928a048d38136775ef621c7acec7a58e95cb80b3",
+      "shape": [
+        96
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "89bec042b172bd3f39b6cc1b73dc1d6529d1510473e799fe9777b3aaacca8e65",
+      "shape": [
+        96
+      ]
+    },
+    "sequences": 96,
+    "source_counts": {
+      "capture_00": 16,
+      "capture_01": 16,
+      "capture_02": 16,
+      "capture_03": 16,
+      "capture_04": 16,
+      "capture_05": 16
+    }
+  },
+  "validation": {
+    "class_counts": {
+      "0": 26,
+      "1": 6
+    },
+    "event_metadata": {
+      "arrival_timestamp": {
+        "dtype": "float64",
+        "sha256": "7888427686f7c557b65744fb656179e0a36420859a82640552144fbdbbe907de",
+        "shape": [
+          32
+        ]
+      },
+      "attack_start_timestamp": {
+        "dtype": "float64",
+        "sha256": "e5c0bf935c6dba2fbaf66a2949c78b3612acec202311e3219b356caaa565b2f6",
+        "shape": [
+          32
+        ]
+      },
+      "campaign_id": {
+        "dtype": "int64",
+        "sha256": "ac21edf9a75a197db752e28daab352bb00adac1a4961e44ae9e0cb7079b3e2ab",
+        "shape": [
+          32
+        ]
+      },
+      "campaign_label": {
+        "dtype": "int64",
+        "sha256": "c3dd137831528b5f9d52f054f26652fd0fa07b2f9687483870589233bb5f2c53",
+        "shape": [
+          32
+        ]
+      },
+      "destination_group": {
+        "dtype": "int64",
+        "sha256": "6dfb91dfab76d0db52dd2b59e5f8a6ebb6a2af9ad0b18806e64dbfe6008ed52f",
+        "shape": [
+          32
+        ]
+      },
+      "event_type": {
+        "dtype": "int64",
+        "sha256": "30924011a791cc3220ed7cd8ff904e7f37c9d401ce1df487ecd4d34aae2b5aa5",
+        "shape": [
+          32
+        ]
+      },
+      "source_group": {
+        "dtype": "int64",
+        "sha256": "252e04c4f80736a82254796838bc21d88f4df060fdcfed8f11f75dc008d921a4",
+        "shape": [
+          32
+        ]
+      }
+    },
+    "family_counts": {
+      "benign": 26,
+      "synthetic_attack_validation": 6
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "280f597e536dbc08dbd5854c4ba9d7b1c8f7a461f1bcd5dec18f2e356ce3f3fc",
+      "shape": [
+        32,
+        1,
+        8
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "ca10f67af46cebaf341571528cb5277326953cfecd7e26a4c724b5f8755fff7a",
+      "shape": [
+        32
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "ad5f6196cbf9404e03c5e1b22c6e82c80ef15ad1b024dda2c16239da63d70b74",
+      "shape": [
+        32
+      ]
+    },
+    "sequences": 32,
+    "source_counts": {
+      "capture_00": 6,
+      "capture_01": 6,
+      "capture_02": 5,
+      "capture_03": 5,
+      "capture_04": 5,
+      "capture_05": 5
+    }
+  }
+}

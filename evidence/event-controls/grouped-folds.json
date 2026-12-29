@@ -1,0 +1,182 @@
+{
+  "capture_groups": [
+    "capture_00",
+    "capture_01",
+    "capture_02",
+    "capture_03",
+    "capture_04",
+    "capture_05"
+  ],
+  "caution": "Synthetic grouped-split fixture only. The final holdout repeats across development origins for fixture validation and is not a confirmatory test result; a real final holdout must be sealed and touched once.",
+  "event_campaign_caution": "Event campaigns can span capture groups. campaign_overlap is reported explicitly; these folds are not campaign-disjoint and must not be used for confirmatory campaign evaluation.",
+  "fold_count": 3,
+  "folds": [
+    {
+      "campaign_overlap": 144,
+      "group_overlap": 0,
+      "groups": {
+        "calibration": [
+          "capture_02"
+        ],
+        "holdout": [
+          "capture_05"
+        ],
+        "train": [
+          "capture_00"
+        ],
+        "validation": [
+          "capture_01"
+        ]
+      },
+      "origin": 0,
+      "partitions": {
+        "calibration": {
+          "class_counts": {
+            "0": 26,
+            "1": 5
+          },
+          "row_ids_sha256": "5d18a758d9c265b4f54e3d052e6b1cb1c69d0db501fb56cfb11421351b00f9dc",
+          "rows": 31
+        },
+        "holdout": {
+          "class_counts": {
+            "0": 26,
+            "1": 5
+          },
+          "row_ids_sha256": "a54c25ebb3e468f1a8a8f59ba623cb71e60943f8d3b965b5ac32ade21fa3d3c3",
+          "rows": 31
+        },
+        "train": {
+          "class_counts": {
+            "0": 29,
+            "1": 5
+          },
+          "row_ids_sha256": "49a2c4021e97a993cede00a6b1c890cb61fe24d75dcc08c63089a5c4e951fd67",
+          "rows": 34
+        },
+        "validation": {
+          "class_counts": {
+            "0": 28,
+            "1": 6
+          },
+          "row_ids_sha256": "a0defb190cf5e1f0192493fb2603c9ab2ace521c93b387f27a527965071b8192",
+          "rows": 34
+        }
+      },
+      "row_id_overlap": 0
+    },
+    {
+      "campaign_overlap": 144,
+      "group_overlap": 0,
+      "groups": {
+        "calibration": [
+          "capture_03"
+        ],
+        "holdout": [
+          "capture_05"
+        ],
+        "train": [
+          "capture_00",
+          "capture_01"
+        ],
+        "validation": [
+          "capture_02"
+        ]
+      },
+      "origin": 1,
+      "partitions": {
+        "calibration": {
+          "class_counts": {
+            "0": 25,
+            "1": 6
+          },
+          "row_ids_sha256": "e159b7420484c2d5626ee98d2bb979ad1b834cd6334b943beb72188cdcda3e62",
+          "rows": 31
+        },
+        "holdout": {
+          "class_counts": {
+            "0": 26,
+            "1": 5
+          },
+          "row_ids_sha256": "a54c25ebb3e468f1a8a8f59ba623cb71e60943f8d3b965b5ac32ade21fa3d3c3",
+          "rows": 31
+        },
+        "train": {
+          "class_counts": {
+            "0": 57,
+            "1": 11
+          },
+          "row_ids_sha256": "7066e4ec5a79bd024b2f3d30d2d00b391fd241441ba963e5eb95014e99a5e776",
+          "rows": 68
+        },
+        "validation": {
+          "class_counts": {
+            "0": 26,
+            "1": 5
+          },
+          "row_ids_sha256": "5d18a758d9c265b4f54e3d052e6b1cb1c69d0db501fb56cfb11421351b00f9dc",
+          "rows": 31
+        }
+      },
+      "row_id_overlap": 0
+    },
+    {
+      "campaign_overlap": 144,
+      "group_overlap": 0,
+      "groups": {
+        "calibration": [
+          "capture_04"
+        ],
+        "holdout": [
+          "capture_05"
+        ],
+        "train": [
+          "capture_00",
+          "capture_01",
+          "capture_02"
+        ],
+        "validation": [
+          "capture_03"
+        ]
+      },
+      "origin": 2,
+      "partitions": {
+        "calibration": {
+          "class_counts": {
+            "0": 24,
+            "1": 7
+          },
+          "row_ids_sha256": "350999c0c1021bad068c1134a2f37414975d34dcf7e8a27671b427f11b734e18",
+          "rows": 31
+        },
+        "holdout": {
+          "class_counts": {
+            "0": 26,
+            "1": 5
+          },
+          "row_ids_sha256": "a54c25ebb3e468f1a8a8f59ba623cb71e60943f8d3b965b5ac32ade21fa3d3c3",
+          "rows": 31
+        },
+        "train": {
+          "class_counts": {
+            "0": 83,
+            "1": 16
+          },
+          "row_ids_sha256": "600037ccaf9766093825147e6909882d9227cdb20ff7b18eb20c53f322f2660e",
+          "rows": 99
+        },
+        "validation": {
+          "class_counts": {
+            "0": 25,
+            "1": 6
+          },
+          "row_ids_sha256": "e159b7420484c2d5626ee98d2bb979ad1b834cd6334b943beb72188cdcda3e62",
+          "rows": 31
+        }
+      },
+      "row_id_overlap": 0
+    }
+  ],
+  "format": "jepa-ids-grouped-folds-v1",
+  "source_split": "all"
+}

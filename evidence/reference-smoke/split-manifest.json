@@ -1,0 +1,115 @@
+{
+  "test": {
+    "class_counts": {
+      "0": 23,
+      "1": 25
+    },
+    "family_counts": {
+      "benign": 23,
+      "port_scan": 25
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "82843757e01187f0626030925a7d596a65e39a5db3e466ab7dd62f518d555f98",
+      "shape": [
+        48,
+        4,
+        50
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "e10f55db781264a5ac3873470ab5251e0c0ac18d13c1c517496a00b743e866d4",
+      "shape": [
+        48
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "86e138c513dcb66460100f35223bc343575a56da5fafb8612638bad48847c394",
+      "shape": [
+        48
+      ]
+    },
+    "sequences": 48,
+    "source_counts": {
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": 48
+    }
+  },
+  "train": {
+    "class_counts": {
+      "0": 31,
+      "1": 17
+    },
+    "family_counts": {
+      "benign": 31,
+      "ssh_brute": 17
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "57043dd6657cd8cc67327c405d3cbcb4f237577ca68f89714fb432977a3b8390",
+      "shape": [
+        48,
+        4,
+        50
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "acb2410b33aa58fbee667d215c19971768b6a83d92fff389e5b4f27bb47f58a7",
+      "shape": [
+        48
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "27cf60e466cb9aa55b57c7bcab29fb1bc6107c079e008e6d9694b09dc2bcacc1",
+      "shape": [
+        48
+      ]
+    },
+    "sequences": 48,
+    "source_counts": {
+      "Monday-WorkingHours.pcap_ISCX.csv": 16,
+      "Tuesday-WorkingHours.pcap_ISCX.csv": 32
+    }
+  },
+  "validation": {
+    "class_counts": {
+      "0": 15,
+      "1": 33
+    },
+    "family_counts": {
+      "benign": 15,
+      "http_flood": 17,
+      "slow_dos": 16
+    },
+    "features": {
+      "dtype": "float32",
+      "sha256": "722d2498d5ec32ef3301805d8ae742d79e3feaea6d1c558208f6bd10de71c91a",
+      "shape": [
+        48,
+        4,
+        50
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "sha256": "11ee399ba1a439bd8a8e103560395a0301c6d2163c23ddf409b271134aab772e",
+      "shape": [
+        48
+      ]
+    },
+    "row_ids": {
+      "dtype": "int64",
+      "sha256": "0a9cdeecff85952c6c5d1f0403ce36a8b540cfd033c3cdb1c105b74d5b0b12a4",
+      "shape": [
+        48
+      ]
+    },
+    "sequences": 48,
+    "source_counts": {
+      "Wednesday-workingHours.pcap_ISCX.csv": 48
+    }
+  }
+}

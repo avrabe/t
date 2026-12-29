@@ -27,20 +27,30 @@ If labels cannot be reconciled, the result is a data-quality finding, not a mode
 
 ## Split protocol
 
-1. **Training:** earliest period and approved training entities/attack families.
-2. **Validation:** later period and/or held-out attack families for model selection and threshold selection.
-3. **Final test:** future period, unseen attack families, and unseen networks/entities, touched once for the reported comparison.
-4. **Stress tests:** separate future shifts, rare attacks, and entity transfer; never recycle the final test set for tuning.
+The source evidence and full protocol rationale are in the [2026-12-29 focused research memo](research-2026-12-29.md).
 
-All preprocessing, feature selection, class weighting, sequence construction, and threshold calibration must be fit only on the permitted training/validation partitions. The alert threshold and false-alert budget are frozen before final testing.
+1. **Rights and labels:** record raw-data, code, and checkpoint terms separately; preserve label semantics and uncertainty before any download or fitting.
+2. **Feature roles:** declare predictor, split-group, temporal-order, label, and audit-only columns. Host identifiers and absolute timestamps are excluded as predictors but may be retained in restricted audit metadata.
+3. **Clean before splitting:** de-duplicate raw detector features, resolve conflicting labels under a documented rule, and group repeated flow keys across capture points. Require zero exact cross-partition overlap.
+4. **Training:** use the earliest period and approved training entities/attack families. Fit preprocessing, feature selection, class weighting, and oversampling only on each training partition.
+5. **Validation:** use later disjoint captures and, where support permits, held-out families/entities for model selection. Use rolling origins with at least five repeats where support allows.
+6. **Calibration:** use a subsequent disjoint partition for threshold and alert-budget selection only; do not reuse validation predictions as an independent calibration set.
+7. **Final test:** seal the future period, unseen attack families, and unseen networks/entities in a hashed manifest and touch it once for the reported comparison. Never recycle the final test set for tuning.
+8. **Stress tests:** evaluate separate future shifts, rare attacks, deployment-prior changes, and common-exporter entity transfer without recycling the final test set for tuning.
+9. **Windows:** assign captures to partitions before constructing sequences; no window may cross partitions. Report ongoing-attack classification separately from onset detection and audit context-label oracles.
+
+The alert threshold and false-alert budget are frozen before final testing. Exact dates and durations are chosen from a metadata/support audit and pre-registered; unsupported family or entity claims are marked `not evaluated`.
 
 ## Baseline matrix
 
 Include the baselines appropriate to the data and claim; do not drop a strong baseline because it is inconvenient.
 
+- per-feature quantile/extreme-value and threshold-only controls;
+- class-weight and random-oversampling controls with identical detectors;
+- value-only/latent-weight-zero and random/frozen-encoder controls with matched probes;
 - XGBoost and Random Forest;
-- TabICL;
-- T-JEPA (`REF-004`);
+- separately versioned TabICL v1/v2 and licensed TabPFN variants where approved;
+- T-JEPA (`REF-004`) and LeJEPA/SIGReg after implementation and license review;
 - autoencoder/VAE and DeepSVDD;
 - CNN-BiLSTM;
 - DeepLog/LogBERT for sequence/log data where applicable;
@@ -54,9 +64,10 @@ For the optional response card only, use Dreamer/CyberWorld-style RSSM and model
 
 Report per-seed and aggregate results with confidence intervals:
 
+- per-class row/distinct-vector support, with classes below about 20 test examples flagged as unstable;
 - PR-AUC and, secondarily, ROC-AUC with class imbalance context;
-- recall at a fixed false-positive rate;
-- **false alerts per day** at the pre-registered operating point;
+- recall at a fixed false-positive rate and benign false positives per 10,000 flows;
+- **false alerts per day** at the pre-registered operating point when observation duration is known;
 - time-to-detection and detection delay distribution;
 - temporal degradation and performance-over-time curves;
 - calibration error and reliability diagrams;
@@ -85,7 +96,7 @@ Rivet can validate the shape and hashes of this package. It cannot establish tha
 
 ### `EXP-001`: baseline reproduction and data audit
 
-**Keep:** all planned baseline arms produce auditable per-seed outputs, the data/label report is complete, and no split leakage is found.
+**Keep:** all planned baseline arms produce auditable per-seed outputs, the data/label report is complete, raw-feature de-duplication and capture/group checks show zero exact cross-partition overlap, rolling development repeats are preserved, and no split leakage is found.
 **Invalid/kill:** unapproved data use, unreconciled labels, future leakage, or missing predictions.
 **Evidence:** data audit plus baseline reproduction report; no JEPA superiority claim.
 

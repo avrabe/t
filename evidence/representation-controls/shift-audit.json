@@ -1,0 +1,292 @@
+{
+  "concept": {
+    "reason": "No verified timestamps or independent concept-shift fixture are available; split names alone do not establish temporal or concept shift",
+    "status": "not_evaluated"
+  },
+  "confirmatory": false,
+  "confirmatory_reasons": [
+    "Synthetic software fixture only",
+    "Training and evaluation source groups overlap",
+    "Concept and verified temporal shift are not evaluated"
+  ],
+  "covariate": {
+    "caution": "Source names are synthetic fixtures, not verified hosts or network entities; disjoint names alone do not establish cross-network transfer.",
+    "evaluations": {
+      "calibration": {
+        "evaluation_rows_with_source_overlap": 32,
+        "row_id_overlap": 0,
+        "shared_sources": [
+          "capture_00",
+          "capture_01",
+          "capture_02",
+          "capture_03",
+          "capture_04",
+          "capture_05"
+        ],
+        "status": "overlap_not_entity_disjoint"
+      },
+      "test": {
+        "evaluation_rows_with_source_overlap": 32,
+        "row_id_overlap": 0,
+        "shared_sources": [
+          "capture_00",
+          "capture_01",
+          "capture_02",
+          "capture_03",
+          "capture_04",
+          "capture_05"
+        ],
+        "status": "overlap_not_entity_disjoint"
+      },
+      "validation": {
+        "evaluation_rows_with_source_overlap": 32,
+        "row_id_overlap": 0,
+        "shared_sources": [
+          "capture_00",
+          "capture_01",
+          "capture_02",
+          "capture_03",
+          "capture_04",
+          "capture_05"
+        ],
+        "status": "overlap_not_entity_disjoint"
+      }
+    }
+  },
+  "deduplication": {
+    "cross_split": {
+      "calibration->test": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      },
+      "train->calibration": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      },
+      "train->test": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      },
+      "train->validation": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      },
+      "validation->calibration": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      },
+      "validation->test": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      }
+    },
+    "cross_split_rows_with_overlap": 0,
+    "duplicate_rows_beyond_first": 0,
+    "method": "SHA-256 over dtype, shape, and raw transformed feature bytes",
+    "per_split": {
+      "calibration": {
+        "distinct_vectors": 32,
+        "duplicate_rows_beyond_first": 0,
+        "rows": 32
+      },
+      "test": {
+        "distinct_vectors": 32,
+        "duplicate_rows_beyond_first": 0,
+        "rows": 32
+      },
+      "train": {
+        "distinct_vectors": 96,
+        "duplicate_rows_beyond_first": 0,
+        "rows": 96
+      },
+      "validation": {
+        "distinct_vectors": 32,
+        "duplicate_rows_beyond_first": 0,
+        "rows": 32
+      }
+    },
+    "pretraining_to_evaluation": {
+      "train->calibration": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      },
+      "train->test": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      },
+      "train->validation": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 0,
+        "same_label_rows": 0,
+        "shared_distinct_vectors": 0
+      }
+    },
+    "status": "pass"
+  },
+  "format": "jepa-ids-shift-audit-v1",
+  "label": {
+    "caution": "Family overlap changes with taxonomy granularity; coarse and fine labels must be reported separately and never selected after seeing test results.",
+    "levels": {
+      "coarse": {
+        "evaluations": {
+          "calibration": {
+            "evaluation_only_attack_families": [],
+            "shared_attack_families_with_train": [
+              "attack"
+            ],
+            "train_only_attack_families": []
+          },
+          "test": {
+            "evaluation_only_attack_families": [],
+            "shared_attack_families_with_train": [
+              "attack"
+            ],
+            "train_only_attack_families": []
+          },
+          "validation": {
+            "evaluation_only_attack_families": [],
+            "shared_attack_families_with_train": [
+              "attack"
+            ],
+            "train_only_attack_families": []
+          }
+        },
+        "splits": {
+          "calibration": {
+            "attack_families": [
+              "attack"
+            ],
+            "attack_rows": 16,
+            "benign_families": [
+              "benign"
+            ],
+            "benign_rows": 16
+          },
+          "test": {
+            "attack_families": [
+              "attack"
+            ],
+            "attack_rows": 16,
+            "benign_families": [
+              "benign"
+            ],
+            "benign_rows": 16
+          },
+          "train": {
+            "attack_families": [
+              "attack"
+            ],
+            "attack_rows": 48,
+            "benign_families": [
+              "benign"
+            ],
+            "benign_rows": 48
+          },
+          "validation": {
+            "attack_families": [
+              "attack"
+            ],
+            "attack_rows": 16,
+            "benign_families": [
+              "benign"
+            ],
+            "benign_rows": 16
+          }
+        }
+      },
+      "fine": {
+        "evaluations": {
+          "calibration": {
+            "evaluation_only_attack_families": [
+              "attack_calibration"
+            ],
+            "shared_attack_families_with_train": [],
+            "train_only_attack_families": [
+              "attack_train"
+            ]
+          },
+          "test": {
+            "evaluation_only_attack_families": [
+              "attack_test"
+            ],
+            "shared_attack_families_with_train": [],
+            "train_only_attack_families": [
+              "attack_train"
+            ]
+          },
+          "validation": {
+            "evaluation_only_attack_families": [
+              "attack_validation"
+            ],
+            "shared_attack_families_with_train": [],
+            "train_only_attack_families": [
+              "attack_train"
+            ]
+          }
+        },
+        "splits": {
+          "calibration": {
+            "attack_families": [
+              "attack_calibration"
+            ],
+            "attack_rows": 16,
+            "benign_families": [
+              "benign"
+            ],
+            "benign_rows": 16
+          },
+          "test": {
+            "attack_families": [
+              "attack_test"
+            ],
+            "attack_rows": 16,
+            "benign_families": [
+              "benign"
+            ],
+            "benign_rows": 16
+          },
+          "train": {
+            "attack_families": [
+              "attack_train"
+            ],
+            "attack_rows": 48,
+            "benign_families": [
+              "benign"
+            ],
+            "benign_rows": 48
+          },
+          "validation": {
+            "attack_families": [
+              "attack_validation"
+            ],
+            "attack_rows": 16,
+            "benign_families": [
+              "benign"
+            ],
+            "benign_rows": 16
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "This audit reports fixture properties; it does not create representative data, a sealed holdout, or an operational shift claim.",
+    "Exact transformed-vector deduplication does not replace raw-flow, near-duplicate, campaign, or entity-level auditing."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "seed": 42,
+  "seeds": [42, 43, 44],
+  "device": "auto",
+  "data": {
+    "kind": "synthetic",
+    "features": 8,
+    "sequence_length": 4,
+    "train_sequences": 96,
+    "validation_sequences": 32,
+    "calibration_sequences": 32,
+    "test_sequences": 32,
+    "capture_groups": 6,
+    "quality_gate": "smoke"
+  },
+  "model": {
+    "hidden_dim": 16,
+    "latent_dim": 8,
+    "pretrain_epochs": 12,
+    "plateau_patience": 3,
+    "plateau_min_delta": 0.0001,
+    "detector_epochs": 3,
+    "baseline_epochs": 4,
+    "batch_size": 16
+  },
+  "evaluation": {
+    "target_fpr": 0.05,
+    "min_validation_recall": 0.0,
+    "threshold_source": "calibration",
+    "threshold_source_overrides": {
+      "supervised_linear_train_threshold": "training"
+    }
+  },
+  "controls": {
+    "grouped_folds": 3
+  },
+  "arms": [
+    "supervised_linear",
+    "supervised_linear_train_threshold",
+    "supervised_linear_class_weight",
+    "supervised_linear_ros",
+    "quantile_control",
+    "random_temporal",
+    "temporal_latent_zero",
+    "temporal_value_only",
+    "temporal_jepa"
+  ]
+}

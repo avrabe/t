@@ -1,0 +1,68 @@
+{
+  "by_status": {
+    "draft": 1,
+    "implemented": 8,
+    "verified": 3
+  },
+  "cuttable": false,
+  "external": [],
+  "not_verified": [
+    {
+      "id": "DD-005",
+      "missing_error_rules": [],
+      "status": "implemented",
+      "title": "Prioritize evaluation controls before larger JEPA variants"
+    },
+    {
+      "id": "DD-006",
+      "missing_error_rules": [],
+      "status": "implemented",
+      "title": "Separate detection unit from arrival unit and label semantics"
+    },
+    {
+      "id": "EXP-005",
+      "missing_error_rules": [],
+      "status": "draft",
+      "title": "Causal dense-event JEPA versus event and campaign controls"
+    },
+    {
+      "id": "FEAT-024",
+      "missing_error_rules": [],
+      "status": "implemented",
+      "title": "Synthetic trivial, threshold, resampling, and grouped-split controls"
+    },
+    {
+      "id": "FEAT-025",
+      "missing_error_rules": [],
+      "status": "implemented",
+      "title": "Validation-only collapse diagnostics and matched objective arms"
+    },
+    {
+      "id": "FEAT-026",
+      "missing_error_rules": [],
+      "status": "implemented",
+      "title": "Synthetic Event-P1 frequency, PCA, and dependency controls"
+    },
+    {
+      "id": "VER-017",
+      "missing_error_rules": [],
+      "status": "implemented",
+      "title": "P0 trivial and resampling control regression tests"
+    },
+    {
+      "id": "VER-018",
+      "missing_error_rules": [],
+      "status": "implemented",
+      "title": "P0 collapse diagnostic and matched-arm regression tests"
+    },
+    {
+      "id": "VER-019",
+      "missing_error_rules": [],
+      "status": "implemented",
+      "title": "Event-P1 metadata, controls, and campaign-metric regression tests"
+    }
+  ],
+  "release": "v0.2.0-event-p1",
+  "total": 12,
+  "unscoped_unstarted": 136
+}

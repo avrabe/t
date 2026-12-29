@@ -1,0 +1,114 @@
+{
+  "approval": {
+    "note": "User requested implementation of data-quality improvements; read-only audit only",
+    "provided": true
+  },
+  "audit": {
+    "conflicting_label_vectors": 3,
+    "cross_split": {
+      "train->test": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 17,
+        "same_label_rows": 17,
+        "shared_distinct_vectors": 14
+      },
+      "train->validation": {
+        "different_label_rows": 6,
+        "right_rows_with_overlap": 99,
+        "same_label_rows": 93,
+        "shared_distinct_vectors": 55
+      },
+      "validation->test": {
+        "different_label_rows": 0,
+        "right_rows_with_overlap": 35,
+        "same_label_rows": 35,
+        "shared_distinct_vectors": 27
+      }
+    },
+    "distinct_vectors": 49093,
+    "duplicate_rows_beyond_first": 28099,
+    "research_gate": {
+      "blocking_reasons": [
+        "28099 duplicate rows beyond the first distinct feature vector",
+        "151 cross-split rows share exact feature vectors",
+        "3 feature vectors have conflicting labels"
+      ],
+      "conflicting_label_vectors": 3,
+      "cross_split_rows_with_overlap": 151,
+      "duplicate_rows_beyond_first": 28099,
+      "review_reasons": [
+        "No timestamp columns detected; temporal ordering and detection delay are not validated"
+      ],
+      "status": "blocked"
+    },
+    "rows": 77192,
+    "splits": {
+      "test": {
+        "distinct_vectors": 2155,
+        "duplicate_rows_beyond_first": 19522,
+        "labels": {
+          "benign": {
+            "distinct_vectors": 1661,
+            "duplicate_rows_beyond_first": 16,
+            "rows": 1677
+          },
+          "port_scan": {
+            "distinct_vectors": 494,
+            "duplicate_rows_beyond_first": 19506,
+            "rows": 20000
+          }
+        },
+        "rows": 21677
+      },
+      "train": {
+        "distinct_vectors": 15446,
+        "duplicate_rows_beyond_first": 3011,
+        "labels": {
+          "benign": {
+            "distinct_vectors": 12227,
+            "duplicate_rows_beyond_first": 333,
+            "rows": 12560
+          },
+          "ssh_brute": {
+            "distinct_vectors": 3219,
+            "duplicate_rows_beyond_first": 2678,
+            "rows": 5897
+          }
+        },
+        "rows": 18457
+      },
+      "validation": {
+        "distinct_vectors": 31579,
+        "duplicate_rows_beyond_first": 5479,
+        "labels": {
+          "benign": {
+            "distinct_vectors": 5621,
+            "duplicate_rows_beyond_first": 142,
+            "rows": 5763
+          },
+          "http_flood": {
+            "distinct_vectors": 15348,
+            "duplicate_rows_beyond_first": 4652,
+            "rows": 20000
+          },
+          "slow_dos": {
+            "distinct_vectors": 10610,
+            "duplicate_rows_beyond_first": 685,
+            "rows": 11295
+          }
+        },
+        "rows": 37058
+      }
+    },
+    "vector_hash_method": "SHA-256 of the canonical JSON array of raw feature strings"
+  },
+  "claim_level": "data_quality_audit_only_not_model_evidence",
+  "data_sha256": "8f983e37d12b607da6b048a7927561ce0dadbcf66678e388d8e7f9db4bb67c6e",
+  "feature_count": 50,
+  "format": "jepa-ids-reference-audit-v1",
+  "identity_columns": [],
+  "reference_file": "cic.csv",
+  "reference_manifest_sha256": "9d57ce2e9318c4d8c882060acf7ef3608eec8a7ab62a9dd3db72451abd4d24bd",
+  "source_kind": "full",
+  "timestamp_columns": []
+}

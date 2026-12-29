@@ -1,0 +1,113 @@
+{
+  "format": "jepa-ids-reference-manifest-v1",
+  "name": "CIC-IDS2017 derived 256-row software smoke subset",
+  "approval_required": true,
+  "source": {
+    "repository": "Shrd7/Network_IDS_ML_workflow_TME_6015_project",
+    "repository_url": "https://github.com/Shrd7/Network_IDS_ML_workflow_TME_6015_project",
+    "commit": "aef4075a1cbab06fa26744a5fc3ff518d173e803",
+    "path": "dataset/cic.csv",
+    "url": "https://raw.githubusercontent.com/Shrd7/Network_IDS_ML_workflow_TME_6015_project/aef4075a1cbab06fa26744a5fc3ff518d173e803/dataset/cic.csv",
+    "sha256": "8f983e37d12b607da6b048a7927561ce0dadbcf66678e388d8e7f9db4bb67c6e",
+    "bytes": 22949328,
+    "rows": 77192,
+    "license": "MIT License, Copyright (c) 2026 Sharad Khurana, in the source repository",
+    "license_url": "https://github.com/Shrd7/Network_IDS_ML_workflow_TME_6015_project/blob/aef4075a1cbab06fa26744a5fc3ff518d173e803/LICENSE",
+    "upstream_dataset": "CIC-IDS2017, Canadian Institute for Cybersecurity",
+    "upstream_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
+    "provenance_note": "The source README describes this CSV as a 77,192-flow CIC-IDS2017 sample mapped to five classes. The repository MIT license and upstream CIC-IDS2017 terms are distinct; review upstream rights and citation requirements before redistribution or production use. This project does not commit the CSV."
+  },
+  "subset": {
+    "selection": "First 32 rows per (source_file, label) group in original CSV order; groups and rows retain their original relative order; CSV written with the original header and LF line endings.",
+    "max_rows_per_source_label": 32,
+    "rows": 256,
+    "bytes": 80919,
+    "sha256": "0e5eed85f9568eebbd06eef3d7787332a1e21bc2f63bb5cda40487faf94a2b09",
+    "label_counts": {
+      "benign": 128,
+      "http_flood": 32,
+      "port_scan": 32,
+      "slow_dos": 32,
+      "ssh_brute": 32
+    },
+    "limitations": "Label-stratified selection is intended only to exercise software paths. It is not representative sampling and must not be used as benchmark evidence."
+  },
+  "features": [
+    "flow_duration",
+    "tot_fwd_pkts",
+    "tot_bwd_pkts",
+    "totlen_fwd_pkts",
+    "totlen_bwd_pkts",
+    "fwd_pkt_len_max",
+    "fwd_pkt_len_min",
+    "fwd_pkt_len_mean",
+    "fwd_pkt_len_std",
+    "bwd_pkt_len_max",
+    "bwd_pkt_len_min",
+    "bwd_pkt_len_mean",
+    "bwd_pkt_len_std",
+    "flow_byts_s",
+    "flow_pkts_s",
+    "flow_iat_mean",
+    "flow_iat_std",
+    "flow_iat_max",
+    "flow_iat_min",
+    "fwd_iat_tot",
+    "fwd_iat_mean",
+    "fwd_iat_std",
+    "fwd_iat_max",
+    "fwd_iat_min",
+    "bwd_iat_tot",
+    "bwd_iat_mean",
+    "bwd_iat_std",
+    "bwd_iat_max",
+    "bwd_iat_min",
+    "fwd_psh_flags",
+    "fwd_pkts_s",
+    "bwd_pkts_s",
+    "pkt_len_min",
+    "pkt_len_max",
+    "pkt_len_mean",
+    "pkt_len_std",
+    "pkt_len_var",
+    "fin_flag_cnt",
+    "syn_flag_cnt",
+    "rst_flag_cnt",
+    "psh_flag_cnt",
+    "ack_flag_cnt",
+    "urg_flag_cnt",
+    "down_up_ratio",
+    "pkt_size_avg",
+    "fwd_seg_size_avg",
+    "bwd_seg_size_avg",
+    "init_fwd_win_byts",
+    "init_bwd_win_byts",
+    "fwd_act_data_pkts"
+  ],
+  "label_mapping": {
+    "benign": 0,
+    "http_flood": 1,
+    "port_scan": 1,
+    "slow_dos": 1,
+    "ssh_brute": 1
+  },
+  "source_splits": {
+    "train": [
+      "Monday-WorkingHours.pcap_ISCX.csv",
+      "Tuesday-WorkingHours.pcap_ISCX.csv"
+    ],
+    "validation": [
+      "Wednesday-workingHours.pcap_ISCX.csv"
+    ],
+    "test": [
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv"
+    ]
+  },
+  "evaluation_cautions": [
+    "Source-file periods are a proxy holdout, not a validated timestamp-based temporal split.",
+    "Training contains benign and ssh_brute; validation contains benign, http_flood, and slow_dos; testing contains benign and port_scan.",
+    "Row-order windows can cross label boundaries and are not validated temporal sequences.",
+    "The CSV has no usable event timestamps or observation-window duration for false-alerts/day or detection-delay metrics.",
+    "Non-finite rate values are counted and median-imputed using training rows only."
+  ]
+}

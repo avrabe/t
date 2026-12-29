@@ -1,0 +1,156 @@
+# Measured local smoke evidence
+
+These are complete outputs from six real local training runs. The two legacy runs were produced at implementation commit `9d915cb1d10df06c989e15fcd08db927c8e2a35d`; the five-arm comparison was produced at `6b5b04e11f965e656b2017a779b4c65c70085752`; the P0 control run was produced at `3ee70f4ce3f0d34106120711cb0c3296fc974a57`; the Event-P1 run was produced at `11926697659edee4c61ed22c0e9c99fc0996bfcb`; the representation-control run was produced at `9ccea6a21335a914bcdace87337e4a74b4efab72`. Every run manifest recorded `dirty: false`. They are **software smoke evidence only**, not a frozen experiment, operational IDS evaluation, state-of-the-art claim, or research verdict.
+
+- Legacy synthetic run: `synthetic-smoke/`, run ID `f43eaec363086c0d`, data SHA-256 `349c0a26b36066b9ec165c17a5dacb1d3dedb853ea52ee6ff0c548e4a4c04278`.
+- Five-arm synthetic comparison: `synthetic-comparison/`, run ID `014525625ef012e1`, data SHA-256 `74382ace3eb954b468a4c88664af5873b985b6adbc6380b9958352761f5148d5`.
+- Legacy reference run: `reference-smoke/`, run ID `6ea1c2c921f8718d`, data SHA-256 `0e5eed85f9568eebbd06eef3d7787332a1e21bc2f63bb5cda40487faf94a2b09`.
+- Nine-arm P0 synthetic controls: `p0-controls/`, run ID `7d4ffe3a8abe0fd0`, data SHA-256 `14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa`.
+- Six-arm Event-P1 synthetic controls: `event-controls/`, run ID `ea8fd40857427859`, data SHA-256 `083a0d671711e0d61181ab22911aa5b4184534eab1ae74ea63ccbac5a573cc0a`.
+- Eight-arm CPU representation controls: `representation-controls/`, run ID `1f1da98312d7b74f`, data SHA-256 `14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa`, config SHA-256 `a832453b3771f8d8a85fb93c0216bdaa0c0161c5dfd83b54a108cb380dc74fd7`.
+- Read-only full-source audit: `reference-data-audit.json`; it is data-quality evidence, not model evidence.
+- Cross-run inventory: `comparison.md`. Different data hashes are not scientifically comparable.
+- Rivet planning evidence: `rivet-release-status-v0.2.0-event-p1.json` and `rivet-release-notes-v0.2.0-event-p1.md`. The scope is non-cuttable; “delivered” in Rivet's generated note means ready-status artifacts, not a published release.
+
+The three legacy runs used seed 42; the P0, Event-P1, and representation-control runs used model seeds 42, 43, and 44 on one deterministic synthetic dataset per config. All runs used Linux x86_64 CPU with Python 3.12.16, NumPy 2.6.0, and PyTorch 2.16.0+cpu. CUDA and MPS were unavailable; `mps_tested` is false. No managed job, paid API call, cloud spending, public service, or live-network response was used. Cloud cost is null with that reason in each manifest.
+
+## Legacy observed metrics
+
+Legacy thresholds were selected on validation only. Validation recall/FPR and test metrics are shown together to make distribution shift visible; test results were not used to tune the models or thresholds.
+
+| Run | Arm | Parameters | Validation recall | Validation FPR | Test PR-AUC | Test ROC-AUC | Test recall | Test FPR | Test F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Synthetic | `supervised_mlp` | 545 | 1.000000 | 0.000000 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 1.000000 |
+| Synthetic | `temporal_jepa` | 849 | 1.000000 | 0.000000 | 1.000000 | 1.000000 | 0.875000 | 0.000000 | 0.933333 |
+| Reference | `supervised_mlp` | 3,233 | 0.000000 | 0.000000 | 0.852350 | 0.914783 | 0.960000 | 0.173913 | 0.905660 |
+| Reference | `temporal_jepa` | 2,193 | 0.000000 | 0.000000 | 0.545493 | 0.596522 | 0.000000 | 0.043478 | null |
+
+The reference temporal arm is a negative smoke result: it detected none of the 25 test attacks. Both reference arms selected thresholds with zero validation recall and zero validation FPR. The supervised arm's test FPR was 0.173913 despite validation FPR 0 and the smoke `target_fpr` of 0.05. This demonstrates why validation FPR is not an operational guarantee under shift; it is not a reason to tune on the test split.
+
+## Five-arm calibration comparison
+
+The phase-2 synthetic run uses 96 train, 32 validation, 32 calibration, and 32 test sequences. Thresholds were selected on calibration only, then applied unchanged to validation and test. The configured zero minimum-recall floor is an explicit software-smoke exception that keeps a degenerate arm visible; it is not a research operating point.
+
+| Arm | Total / trainable parameters | Calibration recall | Calibration FPR | Validation recall | Test PR-AUC | Test recall | Test FPR | Test FP / 10k benign |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `supervised_linear` | 33 / 33 | 1.000000 | 0.000000 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `supervised_mlp` | 545 / 545 | 1.000000 | 0.000000 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `supervised_temporal` | 289 / 289 | 1.000000 | 0.000000 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `random_temporal` | 289 / 9 | 0.000000 | 0.000000 | 0.000000 | 0.542122 | 0.000000 | 0.000000 | 0.000000 |
+| `temporal_jepa` | 849 / 9 | 1.000000 | 0.000000 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+
+The frozen random encoder's zero recall is preserved as a negative result. Perfect results on this deterministic synthetic signal do not establish detection effectiveness or JEPA superiority. The arms are not capacity- or compute-matched ablations. Full confusion matrices, per-family metrics, Wilson intervals, thresholds, losses, and timings are in `synthetic-comparison/metrics.json`; one-seed normal confidence intervals are null with a reason.
+
+## Nine-arm P0 synthetic controls
+
+Clean run `7d4ffe3a8abe0fd0` used 96 train, 32 validation, 32 calibration, and 32 test sequences, six synthetic capture groups, three rolling grouped fixtures, and model seeds 42/43/44 on one fixed dataset. The table reports arithmetic means across those three model seeds; it is not a grouped repeated-split uncertainty estimate. Thresholds were selected on calibration except for the explicit linear training-threshold control. The zero minimum-recall floor is a software-smoke exception.
+
+| Arm | Total / trainable parameters | Mean test PR-AUC | Mean test recall | Mean test FPR | Mean test FP / 10k benign |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `supervised_linear` | 33 / 33 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `supervised_linear_train_threshold` | 33 / 33 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `supervised_linear_class_weight` | 33 / 33 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `supervised_linear_ros` | 33 / 33 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `quantile_control` | 0 / 0 | 0.582238 | 0.250000 | 0.125000 | 1250.000000 |
+| `random_temporal` | 289 / 9 | 0.732131 | 0.437500 | 0.041667 | 416.666667 |
+| `temporal_latent_zero` | 849 / 9 | 0.907199 | 0.500000 | 0.020833 | 208.333333 |
+| `temporal_value_only` | 849 / 9 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `temporal_jepa` | 849 / 9 | 1.000000 | 0.979167 | 0.000000 | 0.000000 |
+
+The quantile and random-frozen controls preserve weak/negative results. The synthetic training labels are balanced, so class weighting and random oversampling do not create a prior shift in this config; their imbalanced behavior is covered separately by unit fixtures. Perfect or near-perfect synthetic results do not establish detection effectiveness or JEPA superiority. The value-only and latent-zero arms are software controls, not proof that feature suppression is absent or present on real networks.
+
+`grouped-folds.json` records three zero-overlap synthetic fixtures. Its final fixture holdout repeats across origins and is not a sealed confirmatory test. Validation-only target/predictor diagnostics and per-arm plateau records are in every temporal record and checkpoint. The legacy temporal checkpoint and legacy synthetic data hash remain unchanged and are covered by regression tests.
+
+Total recorded training time was 0.768842064 seconds for the legacy synthetic run, 1.270569479 seconds for the five-arm comparison, 0.848878511 seconds for the reference run, 1.693406105 seconds for the P0 run, 1.471060806994501 seconds for Event-P1, and 2.285750024002482 seconds for the representation controls. These tiny local timings and single-pass latency/throughput measurements are not production benchmarks or statistical evidence.
+
+For window runs, `false_alerts_per_day` and `detection_delay_seconds` are null with reasons because the inputs lack the required timestamps and observation window. Event runs keep operational false-alerts/day and event-to-alert latency null; only explicitly labeled synthetic campaign-delay differences are reported. No operational values are inferred.
+
+## Six-arm Event-P1 synthetic controls
+
+Clean run `ea8fd40857427859` was produced at `11926697659edee4c61ed22c0e9c99fc0996bfcb` with `dirty: false`. It used 96 train, 32 validation, 32 calibration, and 32 test single events, six synthetic capture groups, three grouped software fixtures, and model seeds 42/43/44 on one fixed dataset. Thresholds were selected on calibration with the explicit zero minimum-recall smoke exception. The table reports arithmetic means across model seeds, not grouped repeated-split uncertainty.
+
+| Arm | Total / trainable parameters | Mean test PR-AUC | Mean test recall | Mean test FPR | Mean test FP / 10k benign | Mean campaign detection rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `supervised_linear` | 9 / 9 | 0.737931 | 0.666667 | 0.012821 | 128.205128 | 0.666667 |
+| `supervised_mlp` | 161 / 161 | 0.962302 | 0.944444 | 0.089744 | 897.435897 | 1.000000 |
+| `quantile_control` | 0 / 0 | 0.958333 | 1.000000 | 0.076923 | 769.230769 | 1.000000 |
+| `frequency_control` | 0 / 0 | 0.187500 | 0.000000 | 0.000000 | 0.000000 | 0.000000 |
+| `pca_control` | 0 / 0 | 0.645751 | 0.333333 | 0.000000 | 0.000000 | 0.666667 |
+| `dependency_control` | 0 / 0 | 0.601984 | 0.166667 | 0.000000 | 0.000000 | 0.333333 |
+
+The frequency shortcut's zero recall and zero campaign detection are preserved as a negative control result. PCA and dependency controls are weak on this fixture. Quantile and MLP results must not be tuned on test: their test FPR exceeds the 0.05 calibration target, illustrating shift rather than an operational guarantee. These synthetic outcomes do not establish real attack detection or JEPA superiority.
+
+Event metadata and campaign metrics are recomputed from the 1,728 saved predictions. Offline `event_to_alert_latency_seconds` is null with a reason; campaign delays are synthetic timestamp differences only. `grouped-folds.json` reports campaign overlap explicitly and warns that capture-group folds are not campaign-disjoint or sealed confirmatory holdouts. Temporal JEPA/value/random arms are excluded from this single-event config; causal dense-event JEPA remains draft EXP-005 Phase C work for the exact-SHA Mac handoff.
+
+## Eight-arm CPU representation controls
+
+Clean run `1f1da98312d7b74f` was produced at `9ccea6a21335a914bcdace87337e4a74b4efab72` with `dirty: false`. It used 96 train, 32 validation, 32 calibration, and 32 test windows, six synthetic capture groups, three grouped software fixtures, and model seeds 42/43/44 on one fixed dataset. Thresholds were selected on calibration with the explicit zero minimum-recall smoke exception. Tables report arithmetic means across model seeds, not grouped repeated-split uncertainty. Controlled temporal objective arms share architecture and optimizer-step budgets; exact wall-clock/FLOP matching is not claimed. Latent-zero is an explicit skipped-pretext control, and supervised/random arms are context only.
+
+| Arm | Total / trainable parameters | Mean test PR-AUC | Mean test recall | Mean test FPR | Mean test FP / 10k benign |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `supervised_temporal` | 153 / 153 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `random_temporal` | 153 / 9 | 0.886269 | 0.583333 | 0.041667 | 416.666667 |
+| `temporal_latent_zero` | 441 / 9 | 0.881138 | 0.708333 | 0.083333 | 833.333333 |
+| `temporal_value_only` | 441 / 9 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `temporal_jepa` | 441 / 9 | 0.929493 | 0.666667 | 0.041667 | 416.666667 |
+| `temporal_hybrid` | 441 / 9 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `temporal_target_intermediate` | 441 / 9 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| `temporal_target_multidepth` | 441 / 9 | 0.838568 | 0.666667 | 0.000000 | 0.000000 |
+
+The independent CPU audit reloaded every checkpoint, reproduced clean evidence, and evaluated clean/noise/covariate-drift/signal-suppression conditions at unchanged thresholds. Each cell below reports **recall / FPR / mean embedding cosine** across the three seeds.
+
+| Arm | Noise recall / FPR / cosine | Drift recall / FPR / cosine | Suppression recall / FPR / cosine |
+| --- | ---: | ---: | ---: |
+| `supervised_temporal` | 1.000000 / 0.000000 / 0.999288 | 1.000000 / 0.000000 / 0.988097 | 0.062500 / 0.000000 / 0.897003 |
+| `random_temporal` | 0.541667 / 0.062500 / 0.998475 | 0.583333 / 0.125000 / 0.994370 | 0.333333 / 0.041667 / 0.964235 |
+| `temporal_latent_zero` | 0.687500 / 0.104167 / 0.998475 | 0.708333 / 0.041667 / 0.994370 | 0.000000 / 0.083333 / 0.964235 |
+| `temporal_value_only` | 1.000000 / 0.000000 / 0.998066 | 1.000000 / 0.000000 / 0.987603 | 0.000000 / 0.000000 / 0.913842 |
+| `temporal_jepa` | 0.708333 / 0.041667 / 0.998758 | 0.791667 / 0.041667 / 0.994059 | 0.020833 / 0.041667 / 0.903845 |
+| `temporal_hybrid` | 1.000000 / 0.000000 / 0.997797 | 1.000000 / 0.000000 / 0.984113 | 0.000000 / 0.000000 / 0.900967 |
+| `temporal_target_intermediate` | 1.000000 / 0.000000 / 0.998436 | 1.000000 / 0.000000 / 0.991429 | 0.000000 / 0.000000 / 0.948977 |
+| `temporal_target_multidepth` | 0.666667 / 0.000000 / 0.999153 | 0.666667 / 0.000000 / 0.994434 | 0.166667 / 0.000000 / 0.921035 |
+
+Value-only, hybrid, and intermediate-target arms are perfect on this clean fixture, while pure latent and multi-depth trail on PR-AUC/recall. The robustness result is deliberately negative: hybrid and intermediate drop to zero mean suppression recall, pure latent reaches only 0.020833, and multi-depth reaches 0.166667. High clean scores and high embedding cosine therefore do not establish rare-signal preservation or robustness. No arm was tuned after seeing these results. The suppression fixture is an offline synthetic interpolation toward a training-only benign centroid, not a realizable network attack or operational evaluation.
+
+`shift-audit.json` reports zero exact transformed-vector overlap, overlapping synthetic source names, disjoint fine-grained attack families but shared coarse `attack` labels, and concept shift as `not_evaluated`; `confirmatory` remains false. The source run contains 33 hashed artifacts, 24 arm/seed records, and 2,304 predictions. The independent representation manifest contains three hashed artifacts, 96 arm/seed/condition results, and 3,072 predictions. Full metrics, losses, thresholds, family breakdowns, embeddings, and negative results are under `representation-controls/`; this is software smoke evidence, not EXP-002, EXP-003, EXP-005, Phase C, or an IDS verdict.
+
+## Reference provenance and data-quality audits
+
+The reference run used the explicitly approved minimal local batch with approval note `User requested a minimal public-reference local training batch`. The pinned 256-row subset came from `Shrd7/Network_IDS_ML_workflow_TME_6015_project` at commit `aef4075a1cbab06fa26744a5fc3ff518d173e803`; full provenance and hashes are in `references/cic-ids2017-smoke.json`.
+
+The source repository states MIT License, Copyright (c) 2026 Sharad Khurana; upstream CIC-IDS2017 rights and citation terms are separate and must be reviewed before redistribution or production use. Neither the full source CSV nor the subset CSV is committed. The subset is label-stratified and non-representative. Source-file periods are proxy holdouts, row-order windows can cross labels, and the subset contains zero non-finite/invalid numeric values, so the legacy reference run did not exercise non-finite cleaning.
+
+The legacy reference audit records 90/93/61 source windows before capping and exactly 48 sequences after capping for train/validation/test. The subset has 11 duplicate rows beyond first occurrence. After capping, 24/25 test attack targets had attack context and no benign target had attack context; the non-deployable oracle context-label rule therefore achieved 96% recall and 0% FPR. This is an ongoing-attack classification/leakage finding, not detector evidence.
+
+The separate read-only full-source audit verified the pinned SHA-256 `8f983e37d12b607da6b048a7927561ce0dadbcf66678e388d8e7f9db4bb67c6e` and found:
+
+- 77,192 rows, 49,093 distinct raw feature vectors, and 28,099 duplicate rows beyond first occurrence;
+- 99 train→validation, 17 train→test, and 35 validation→test rows with exact cross-split overlap;
+- 3 conflicting-label vectors;
+- 21,677 test rows but only 2,155 distinct vectors, including 20,000 `port_scan` rows with only 494 distinct vectors;
+- no timestamp columns, so temporal ordering and detection delay are not validated.
+
+Its research gate is `blocked`. No new reference training was run. The current test split was inspected during development and is not an untouched confirmatory holdout.
+
+## Verify the committed evidence
+
+After `scripts/boot.sh`, run from the repository root:
+
+```bash
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+PY="${JEPA_IDS_VENV:-${TMPDIR:-/tmp}/jepa-ids-venv}/bin/python"
+"$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
+"$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
+"$PY" -m jepa_ids evaluate --run-dir evidence/reference-smoke
+"$PY" -m jepa_ids evaluate --run-dir evidence/p0-controls
+"$PY" -m jepa_ids evaluate --run-dir evidence/event-controls
+"$PY" -m jepa_ids evaluate --run-dir evidence/representation-controls
+"$PY" -m jepa_ids representation-audit --run-dir evidence/representation-controls --repo-root "$PWD" --check
+"$PY" -m jepa_ids compare \
+  --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls evidence/representation-controls \
+  --output "${TMPDIR:-/tmp}/jepa-ids-evidence-comparison.md"
+```
+
+Expected verification: 9 hashed artifacts and 2 arm/seed records for each legacy run, 12 hashed artifacts and 5 records for the comparison, 35 hashed artifacts and 27 records for P0, 26 hashed artifacts and 18 records for Event-P1, and 33 hashed artifacts and 24 records for representation controls. Saved prediction counts are 128 for legacy synthetic, 480 for the five-arm comparison, 192 for reference, 2,784 for P0, 1,728 for Event-P1, and 2,304 for representation controls. The independent representation audit additionally verifies three artifacts, 96 conditions, and 3,072 clean/perturbed predictions. Verification checks safe paths, hashes and byte counts, config/data/split consistency, audit counts, checkpoints, per-arm threshold-selection rules, grouped-fold records, control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. Event verification also recomputes campaign metrics from saved metadata and scores. Representation verification independently reloads checkpoints on CPU and recomputes clean/perturbed metrics and embedding drift. None of these checks independently retrains the models.
+
+See `docs/prototype-runbook.md` for reproduction commands and `docs/improvement-plan.md` for remaining approval gates. The temporal arm is a simplified stop-gradient latent-prediction prototype, not full I-JEPA/V-JEPA. All experiment cards remain draft and the draft judge has not produced a verdict.

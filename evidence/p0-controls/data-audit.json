@@ -1,0 +1,21 @@
+{
+  "capture_groups": 6,
+  "data_sha256": "14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa",
+  "kind": "synthetic",
+  "limitations": [
+    "Synthetic data tests software execution only and is not IDS evidence.",
+    "Attack-family names are labels for audit output, not real attack observations.",
+    "Capture names are synthetic grouping fixtures, not verified hosts, captures, or timestamps; rolling folds reuse the final fixture holdout across origins and are not confirmatory evidence."
+  ],
+  "nonfinite_values": 0,
+  "rows": {
+    "calibration": 32,
+    "test": 32,
+    "train": 96,
+    "validation": 32
+  },
+  "seed": 42,
+  "split_manifest_sha256": "14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa",
+  "synthetic": true,
+  "window_construction": "independent synthetic sequences"
+}

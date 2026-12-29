@@ -154,3 +154,175 @@ artifacts:
       category: constraint
       verification-criteria: >
         The deployment review records the operating budget, data approval, rollback trigger, reviewer, and residual risks.
+
+  - id: REQ-013
+    type: requirement
+    title: Provide a local CPU and Apple Silicon prototype runner
+    status: draft
+    description: >
+      The repository shall provide an isolated boot/check path and a small local training runner that selects CPU, CUDA, or Apple Silicon MPS when available. Hardware detection shall be reported honestly and unsupported explicit device requests shall fail closed.
+    tags: [prototype, apple-silicon, local-runner]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        hardware and device-selection tests pass, the boot script creates an isolated environment, and the runner reports the actual device and dependency versions without claiming untested MPS execution.
+
+  - id: REQ-014
+    type: requirement
+    title: Run a minimal reproducible training and comparison smoke batch
+    status: draft
+    description: >
+      The prototype shall execute a real, deterministic synthetic smoke batch by default and an explicitly approved reference-data batch with at least a temporal latent-prediction arm and a supervised comparator. The smoke batch shall not be represented as a frozen experiment or state-of-the-art evaluation.
+    tags: [prototype, training, comparison, smoke]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        the smoke command completes end to end, writes per-arm metrics and predictions, uses validation-only threshold selection, and labels synthetic and reference-data evidence distinctly.
+
+  - id: REQ-015
+    type: requirement
+    title: Capture checkpoint, metrics, configuration, and cost evidence
+    status: draft
+    description: >
+      Each prototype run shall write a run manifest with input and configuration hashes, seed, device, dependency versions, split counts, checkpoint hashes, metrics, resource measurements, and explicit unavailable-metric reasons.
+    tags: [evidence, reproducibility, metrics]
+    fields:
+      priority: must
+      category: non-functional
+      verification-criteria: >
+        the evidence audit recomputes hashes and checks required fields, and the comparison report distinguishes measured values from unavailable operational measurements.
+
+  - id: REQ-016
+    type: requirement
+    title: Fail closed on data, hardware, and real-data approval gates
+    status: draft
+    description: >
+      Synthetic data shall be the default. Reference-data training shall require an explicit approval flag and a pinned manifest with a verified hash; missing inputs, invalid labels, unsupported devices, and unapproved real-data use shall stop before training. No live-network response or public service shall be enabled.
+    tags: [safety, data-gate, fail-closed]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        negative tests prove that unapproved or malformed real-data runs exit nonzero before model fitting, and the CLI exposes no live-response or public-server mode.
+
+  - id: REQ-017
+    type: requirement
+    title: Audit reference data quality and window context
+    status: draft
+    description: >
+      The prototype shall measure exact feature-vector duplicates, per-label distinct counts, class priors, conflicting labels, and cross-split overlap before fitting. It shall audit context-label leakage and oracle context baselines for every sequence split and block research loading on objective data-quality failures or unverified temporal ordering.
+    tags: [data-quality, leakage-audit, window-context, fail-closed]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        fixture and pinned-data audits reproduce duplicate, overlap, prior, and context counts; research mode stops before fitting on blocked data; smoke mode remains explicitly labeled as non-research evidence.
+
+  - id: REQ-018
+    type: requirement
+    title: Separate calibration and reject degenerate operating points
+    status: draft
+    description: >
+      The runner shall support an optional calibration split distinct from model-selection validation and shall make the threshold-selection split explicit. A configurable minimum recall shall reject zero-positive or otherwise degenerate operating points before test evaluation, while explicitly labeled legacy smoke configs may retain their previous behavior.
+    tags: [calibration, threshold, degenerate-gate, evaluation]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        calibration predictions and checkpoints use the calibration split, missing calibration data fails closed, and zero-recall threshold cases are rejected unless an explicit smoke exception is configured.
+
+  - id: REQ-019
+    type: requirement
+    title: Report family-aware operational metrics and honest uncertainty
+    status: draft
+    description: >
+      Each evaluated arm shall report per-family metrics, false positives per 10,000 benign flows at the saved evaluation prior, and row-wise Wilson intervals with dependence cautions. One-seed normal confidence intervals shall be null, and unavailable operational metrics shall remain null with reasons.
+    tags: [metrics, per-family, uncertainty, operational-caution]
+    fields:
+      priority: must
+      category: non-functional
+      verification-criteria: >
+        saved predictions recompute overall and per-family metrics, operational rates match their confusion matrices, and one-seed aggregates do not present zero-width intervals as evidence.
+
+  - id: REQ-020
+    type: requirement
+    title: Compare local supervised and frozen representation baselines
+    status: draft
+    description: >
+      Without adding dependencies, the prototype shall provide linear, flattened MLP, supervised temporal, random frozen temporal, and temporal latent-prediction arms. Evidence shall distinguish total from trainable parameters and preserve loadable checkpoints without claiming a capacity-matched scientific ablation.
+    tags: [baselines, frozen-encoder, supervised, local-comparison]
+    fields:
+      priority: should
+      category: functional
+      verification-criteria: >
+        all local arms train in the synthetic comparison, frozen arms report fewer trainable than total parameters, and every checkpoint reloads successfully.
+
+  - id: REQ-021
+    type: requirement
+    title: Use explicit and isolated agent handoffs
+    status: draft
+    description: >
+      Collaboration between local and remote agents shall use reviewable GitHub issues or pull requests containing the goal, exact base SHA, scope, changes, verification, evidence, risks, and receiving-agent questions. Each branch shall have one writer at a time and a human shall trigger each handoff. Secrets, public endpoints or tunnels, autonomous loops, live response, and unapproved data use or training shall be excluded.
+    tags: [agent-collaboration, handoff, safety, traceability]
+    fields:
+      priority: must
+      category: constraint
+      verification-criteria: >
+        a project-contract test checks the reusable template, branch isolation, human-triggered handoffs, and safety boundaries; completed handoffs record the reviewed SHA and exact commands and results.
+
+  - id: REQ-022
+    type: requirement
+    title: Run trivial and resampling controls on grouped synthetic fixtures
+    status: verified
+    description: >
+      The synthetic P0 package shall include a training-only quantile control, a threshold-only control, class-weight and random-oversampling controls, and grouped repeated-split fixtures. These controls shall expose trivial gains and split sensitivity without using real data or presenting synthetic results as IDS evidence.
+    release: v0.2.0-event-p1
+    tags: [evaluation, controls, quantile, resampling, grouped-splits]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        focused tests prove training-only fitting, paired threshold behavior, resampling reports, zero group/row overlap, prediction counts, checkpoint reloads, and evidence recomputation.
+
+  - id: REQ-023
+    type: requirement
+    title: Diagnose collapse and compare matched representation objectives
+    status: verified
+    description: >
+      The synthetic P0 package shall record validation-only target and predictor effective rank, cosine, and variance diagnostics, plus matched value-only, latent-weight-zero, random/frozen-encoder, and latent-prediction arms with per-arm plateau records. Existing temporal-JEPA checkpoint keys shall remain loadable.
+    release: v0.2.0-event-p1
+    tags: [jepa, collapse, diagnostics, matched-controls, checkpoints]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        tests inspect constant and non-constant diagnostics, matched parameter counts, skipped latent pretraining, value objectives, plateau metadata, validation-only reports, and checkpoint state loading; no research verdict is inferred.
+
+  - id: REQ-024
+    type: requirement
+    title: Separate event, contextual, and campaign detection evidence
+    status: verified
+    description: >
+      The Event-P1 package shall evaluate synthetic single events with explicit arrival and campaign metadata, simple training-only controls, and separate event-versus-campaign metrics. Offline event scores shall not be represented as streaming detection, single-event attack-family classification, contextual risk, or operational latency evidence.
+    release: v0.2.0-event-p1
+    tags: [event-detection, campaign-evaluation, controls, streaming-caution]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        focused tests prove metadata propagation, training-only frequency/PCA/dependency fitting, checkpoint reloads, known-answer campaign metrics, null offline latency, evidence recomputation, invalid-config refusal, and preservation of the legacy window data hash.
+
+  - id: REQ-025
+    type: requirement
+    title: Audit shift and compare hybrid, target-layer, and robustness controls synthetically
+    status: verified
+    description: >
+      The CPU-only representation package shall audit exact pretraining/evaluation overlap, source overlap, fine/coarse family granularity, and unavailable concept shift; compare value-only, pure-latent, hybrid, and target-layer objectives with shared checkpoint keys; and recompute clean/perturbed detection metrics and embedding drift from reloaded checkpoints. Synthetic software controls shall not execute Phase C or claim exact compute matching, representative shift coverage, or operational robustness.
+    tags: [representation, shift-audit, hybrid-objective, target-layer, robustness, synthetic]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        focused tests prove duplicate and granularity detection, concept-shift fail-closed reporting, target-loss math, matched parameter counts and state keys, deterministic training-only perturbations, invalid-config refusal, checkpoint reloads, clean/perturbed evidence recomputation, and tamper detection; negative results remain visible.

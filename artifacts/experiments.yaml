@@ -10,8 +10,17 @@ artifacts:
       question: >
         Can the approved temporal IDS data and strong baselines be reproduced with auditable labels, leakage-free splits, and per-seed operational metrics?
       prediction: >
-        At least the pre-registered XGBoost, TabICL, CNN-BiLSTM, and autoencoder arms will produce valid per-seed outputs, and any label or metric inconsistency will be documented before model comparison.
+        At least the pre-registered trivial-control, Random Forest, XGBoost, TabICL, CNN-BiLSTM, and autoencoder arms will produce valid per-seed outputs, and any label or metric inconsistency will be documented before model comparison.
       arms:
+        - id: quantile-control
+          description: Per-feature extreme-value/quantile baseline for the declared anomaly scenario.
+          config: "planned:configs/exp-001/quantile-control.yaml"
+        - id: threshold-only
+          description: Operating-point-only control selected without test data or retraining.
+          config: "planned:configs/exp-001/threshold-only.yaml"
+        - id: random-forest
+          description: Random Forest tabular baseline on approved flow features.
+          config: "planned:configs/exp-001/random-forest.yaml"
         - id: xgboost
           description: Gradient-boosted tree baseline on approved flow features.
           config: "planned:configs/exp-001/xgboost.yaml"
@@ -56,6 +65,18 @@ artifacts:
       prediction: >
         Temporal JEPA will improve mean recall at the pre-registered false-alert budget on final unseen periods and attack families relative to the pre-registered comparators, with uncertainty intervals and no leakage; a null or negative result will be retained.
       arms:
+        - id: quantile-control
+          description: Trivial per-feature quantile baseline for the declared operational scenario.
+          config: "planned:configs/exp-002/quantile-control.yaml"
+        - id: threshold-only
+          description: Threshold-only control selected on the permitted calibration partition.
+          config: "planned:configs/exp-002/threshold-only.yaml"
+        - id: random-forest
+          description: Random Forest supervised tabular comparator.
+          config: "planned:configs/exp-002/random-forest.yaml"
+        - id: value-only
+          description: Matched value-only objective control for isolating the latent-prediction term.
+          config: "planned:configs/exp-002/value-only.yaml"
         - id: temporal-jepa
           description: Temporal encoder and latent predictor with a separately evaluated detector head.
           config: "planned:configs/exp-002/temporal-jepa.yaml"
@@ -66,8 +87,11 @@ artifacts:
           description: Strong supervised tabular comparator.
           config: "planned:configs/exp-002/xgboost.yaml"
         - id: tabicl
-          description: Strong tabular foundation-model comparator where supported.
+          description: Separately versioned TabICL v1/v2 comparators where supported.
           config: "planned:configs/exp-002/tabicl.yaml"
+        - id: tabpfn
+          description: Licensed TabPFN variant where approved, with group-ID settings kept separate from unseen-entity evaluation.
+          config: "planned:configs/exp-002/tabpfn.yaml"
         - id: cnn-bilstm
           description: Temporal neural comparator.
           config: "planned:configs/exp-002/cnn-bilstm.yaml"
@@ -105,7 +129,7 @@ artifacts:
     title: Temporal latent-prediction ablations and representation evidence
     status: draft
     description: >
-      Mechanism experiment to determine whether any detection gain is attributable to temporal latent prediction rather than model capacity or a supervised head.
+      Mechanism experiment to determine whether any detection gain is attributable to temporal latent prediction rather than model capacity or a supervised head. The representation-control package supplies synthetic software evidence only; it does not execute or freeze this card.
     tags: [ablation, representation, collapse, mechanism]
     fields:
       question: >
@@ -113,6 +137,24 @@ artifacts:
       prediction: >
         Removing temporal context or the latent predictor will reduce the proposed mechanism's advantage, while a random/frozen encoder and supervised Transformer will expose capacity- or supervision-only explanations.
       arms:
+        - id: value-only
+          description: Matched value-only/latent-weight-zero control with the same data stream and plateau rule.
+          config: "planned:configs/exp-003/value-only.yaml"
+        - id: hybrid-latent-value
+          description: Synthetic hybrid latent plus value-target objective with shared architecture and checkpoint keys.
+          config: "implemented:configs/representation-controls.json#temporal_hybrid"
+        - id: intermediate-target
+          description: Synthetic intermediate-layer latent target with hidden and latent dimensions matched.
+          config: "implemented:configs/representation-controls.json#temporal_target_intermediate"
+        - id: multi-depth-target
+          description: Synthetic multi-depth latent target with a single-layer control and no claimed exact compute match.
+          config: "implemented:configs/representation-controls.json#temporal_target_multidepth"
+        - id: robustness-stress
+          description: Checkpoint-reloaded clean/noise/covariate-drift/signal-suppression metrics and embedding drift at frozen thresholds.
+          config: "implemented:configs/representation-controls.json#representation-audit"
+        - id: lejepa-sigreg
+          description: SIGReg mechanism comparator only after implementation and CC BY-NC license review.
+          config: "planned:configs/exp-003/lejepa-sigreg.yaml"
         - id: full-temporal-jepa
           description: Full temporal context and latent predictor.
           config: "planned:configs/exp-003/full-temporal-jepa.yaml"
@@ -130,11 +172,11 @@ artifacts:
           config: "planned:configs/exp-003/supervised-transformer.yaml"
       seeds: [11, 22, 33]
       metric: >
-        Frozen linear-probe PR-AUC, detector recall at fixed false-alert budget, representation collapse diagnostics, temporal drift, and calibration; report each claim level separately.
+        Frozen linear-probe PR-AUC, per-family detector recall at fixed false-alert budget, target/predictor effective rank, pairwise cosine and per-dimension variance, per-arm plateau/compute records, clean/perturbed operational metrics, and embedding drift; report each claim level separately.
       acceptance-rule: >
-        Keep a mechanism claim only if the full model shows a reproducible advantage over the relevant ablations on both representation and operational measures, or explicitly narrow the claim to the level where the advantage appears.
+        Keep a mechanism claim only if the relevant arm shows a reproducible advantage over every applicable ablation on operational measures across grouped repeated splits and seeds under an exact compute budget, or explicitly narrow the claim to the level where the advantage appears. Hybrid and target-layer claims require both pure-latent and value-only controls.
       kill-rule: >
-        Stop if arms have uncontrolled capacity or training-budget differences, if collapse checks are missing, or if representation metrics are presented as operational detection evidence.
+        Stop if arms have uncontrolled capacity, supervision, or training-budget differences; if shift or collapse checks are missing; if embedding stability or latent loss is substituted for operational detection; or if synthetic software controls are presented as a frozen result.
       judge:
         path: tools/judge.py
     links:
@@ -146,6 +188,8 @@ artifacts:
         target: REQ-006
       - type: informs
         target: REQ-007
+      - type: informs
+        target: REQ-025
 
   - id: EXP-004
     type: experiment-card
@@ -183,3 +227,62 @@ artifacts:
         target: REQ-006
       - type: informs
         target: REQ-011
+
+  - id: EXP-005
+    type: experiment-card
+    title: Causal dense-event JEPA versus event and campaign controls
+    status: draft
+    description: >
+      Proposed Phase C experiment after Event-P1 controls and the repaired data protocol. This card is not frozen and does not authorize real data, new dependencies, external checkpoints, or live response.
+    release: v0.2.0-event-p1
+    tags: [jepa, event-detection, campaign, causal, draft]
+    fields:
+      question: >
+        Does causal dense-event JEPA improve first-event and campaign detection at a fixed alert budget over frequency, quantile, PCA, supervised, and temporal baselines under unseen attacks, entities, and benign shift?
+      prediction: >
+        Causal dense-event latent prediction will improve first-event and campaign detection over the pre-registered controls at the same alert budget, or the experiment will preserve a tie, negative, or inconclusive result.
+      arms:
+        - id: frequency-shortcut
+          description: Training-only event-triple frequency lookup used as a shortcut audit, not an inductive candidate.
+          config: "implemented:configs/event-controls.json#frequency_control"
+        - id: quantile-control
+          description: Training-only robust quantile control on the same event features.
+          config: "implemented:configs/event-controls.json#quantile_control"
+        - id: pca-control
+          description: Training-only PCA reconstruction-error comparator.
+          config: "implemented:configs/event-controls.json#pca_control"
+        - id: dependency-control
+          description: Training-only pairwise dependency-violation comparator.
+          config: "implemented:configs/event-controls.json#dependency_control"
+        - id: supervised-linear
+          description: Flattened supervised linear event comparator.
+          config: "implemented:configs/event-controls.json#supervised_linear"
+        - id: supervised-mlp
+          description: Flattened supervised MLP event comparator.
+          config: "implemented:configs/event-controls.json#supervised_mlp"
+        - id: temporal-baselines
+          description: Separately configured window temporal, value-only, and random/frozen comparators where compatible.
+          config: "planned:configs/exp-005/temporal-baselines.yaml"
+        - id: causal-dense-event-jepa
+          description: Phase C causal dense-event latent-prediction arm with matched capacity and compute controls.
+          config: "planned:configs/exp-005/causal-dense-event-jepa.yaml"
+      seeds: [42, 43, 44]
+      metric: >
+        Primary: first-event recall and campaign detection rate at the frozen alert budget. Secondary: per-family recall, PR-AUC, false positives per 10k benign events, synthetic versus operational detection-delay separation, calibration, grouped repeated-split uncertainty, inference cost, and explicit null streaming-latency fields for offline runs.
+      acceptance-rule: >
+        Keep the JEPA hypothesis only if the causal dense-event arm improves the pre-registered primary metrics over every applicable control at the same frozen budget on untouched unseen attacks, entities, and benign shift, with complete predictions, grouped uncertainty, and no test-set tuning; otherwise retain the tie, negative, or inconclusive evidence.
+      kill-rule: >
+        Stop and mark invalid for ambiguous event/campaign labels, entity or future leakage, test-set threshold tuning, missing per-seed predictions, unapproved data/dependencies/checkpoints, or any claim that offline batch scoring measures streaming latency.
+      judge:
+        path: tools/judge.py
+    links:
+      - type: informs
+        target: REQ-001
+      - type: informs
+        target: REQ-002
+      - type: informs
+        target: REQ-005
+      - type: informs
+        target: REQ-006
+      - type: informs
+        target: REQ-024

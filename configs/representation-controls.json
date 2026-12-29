@@ -1,0 +1,92 @@
+{
+  "seed": 42,
+  "seeds": [42, 43, 44],
+  "device": "cpu",
+  "data": {
+    "kind": "synthetic",
+    "unit": "window",
+    "features": 8,
+    "sequence_length": 4,
+    "train_sequences": 96,
+    "validation_sequences": 32,
+    "calibration_sequences": 32,
+    "test_sequences": 32,
+    "capture_groups": 6,
+    "quality_gate": "smoke"
+  },
+  "model": {
+    "hidden_dim": 8,
+    "latent_dim": 8,
+    "learning_rate": 0.01,
+    "pretrain_epochs": 12,
+    "plateau_patience": 3,
+    "plateau_min_delta": 0.0001,
+    "detector_epochs": 3,
+    "baseline_epochs": 4,
+    "batch_size": 16,
+    "arm_overrides": {
+      "temporal_hybrid": {
+        "hybrid_value_weight": 1.0,
+        "variance_weight": 0.01
+      },
+      "temporal_target_intermediate": {
+        "target_layer": "intermediate",
+        "variance_weight": 0.01
+      },
+      "temporal_target_multidepth": {
+        "target_layer": "multidepth",
+        "variance_weight": 0.01
+      }
+    }
+  },
+  "evaluation": {
+    "target_fpr": 0.05,
+    "min_validation_recall": 0.0,
+    "threshold_source": "calibration",
+    "threshold_source_overrides": {}
+  },
+  "controls": {
+    "grouped_folds": 3,
+    "representation": {
+      "enabled": true,
+      "seed": 9000,
+      "family_granularities": {
+        "fine": {
+          "benign": "benign",
+          "synthetic_attack_train": "attack_train",
+          "synthetic_attack_validation": "attack_validation",
+          "synthetic_attack_calibration": "attack_calibration",
+          "synthetic_attack_test": "attack_test"
+        },
+        "coarse": {
+          "benign": "benign",
+          "synthetic_attack_train": "attack",
+          "synthetic_attack_validation": "attack",
+          "synthetic_attack_calibration": "attack",
+          "synthetic_attack_test": "attack"
+        }
+      },
+      "conditions": {
+        "noise": {
+          "severity": 0.15
+        },
+        "covariate_drift": {
+          "severity": 0.5
+        },
+        "signal_suppression": {
+          "severity": 0.5
+        }
+      }
+    }
+  },
+  "arms": [
+    "supervised_temporal",
+    "random_temporal",
+    "temporal_latent_zero",
+    "temporal_value_only",
+    "temporal_jepa",
+    "temporal_hybrid",
+    "temporal_target_intermediate",
+    "temporal_target_multidepth"
+  ]
+}
