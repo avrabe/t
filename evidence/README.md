@@ -57,7 +57,7 @@ Clean run `7d4ffe3a8abe0fd0` used 96 train, 32 validation, 32 calibration, and 3
 | `temporal_value_only` | 849 / 9 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
 | `temporal_jepa` | 849 / 9 | 1.000000 | 0.979167 | 0.000000 | 0.000000 |
 
-The quantile and random-frozen controls preserve weak/negative results. The synthetic training labels are balanced, so class weighting and random oversampling do not create a prior shift in this config; their imbalanced behavior is covered separately by unit fixtures. Perfect or near-perfect synthetic results do not establish detection effectiveness or JEPA superiority. The value-only and latent-zero arms are software controls, not proof that feature suppression is absent or present on real networks.
+The quantile and random-frozen controls preserve weak/negative results. The synthetic training labels are balanced, so class weighting and random oversampling do not create a prior shift in this config; their imbalanced behavior is covered separately by unit fixtures. Perfect or near-perfect synthetic results do not establish detection effectiveness or JEPA superiority. The value-only and latent-zero arms are software controls, not proof that feature suppression is absent or present on real networks. The `temporal_jepa` predictor's effective rank is 1.09/1.13/1.02 (seeds 42/43/44) from a latent size of 8 (`p0-controls/metrics.json`); the fixture signal itself is near-one-dimensional, so low rank alone is not proof of collapse, but it conditions how the JEPA arms are read (chief issue #18).
 
 `grouped-folds.json` records three zero-overlap synthetic fixtures. Its final fixture holdout repeats across origins and is not a sealed confirmatory test. Validation-only target/predictor diagnostics and per-arm plateau records are in every temporal record and checkpoint. The legacy temporal checkpoint and legacy synthetic data hash remain unchanged and are covered by regression tests.
 
@@ -78,7 +78,7 @@ Clean run `ea8fd40857427859` was produced at `11926697659edee4c61ed22c0e9c99fc09
 | `pca_control` | 0 / 0 | 0.645751 | 0.333333 | 0.000000 | 0.000000 | 0.666667 |
 | `dependency_control` | 0 / 0 | 0.601984 | 0.166667 | 0.000000 | 0.000000 | 0.333333 |
 
-The frequency shortcut's zero recall and zero campaign detection are preserved as a negative control result. PCA and dependency controls are weak on this fixture. Quantile and MLP results must not be tuned on test: their test FPR exceeds the 0.05 calibration target, illustrating shift rather than an operational guarantee. These synthetic outcomes do not establish real attack detection or JEPA superiority.
+`frequency_control` is constant by construction on this fixture, not a negative control result: it produces exactly one distinct score (0.9746193289756775) across all 288 rows × seeds 42/43/44 × splits, so its test PR-AUC 0.1875 equals the attack share 6/32 exactly (a constant score yields PR-AUC = prevalence), and its recall and campaign detection rate are 0. The root cause is `src/jepa_ids/event.py`, which derives `event_type` and `destination_group` from the row index — label-independent metadata, so the fixture carries no frequency signal; on this fixture the control therefore cannot detect shortcuts (chief issue #15; PR #10 comment 8200519237). PCA and dependency controls are weak on this fixture. Per-seed test PR-AUC behind the means (seeds 42/43/44, from `event-controls/metrics.json`): `supervised_linear` 1.000/0.2138/1.000 with recall 1/0/1 — the 0.738 mean hides a fully failing seed (chief issue #18). Quantile and MLP results must not be tuned on test: their test FPR exceeds the 0.05 calibration target, illustrating shift rather than an operational guarantee. These synthetic outcomes do not establish real attack detection or JEPA superiority.
 
 Event metadata and campaign metrics are recomputed from the 1,728 saved predictions. Offline `event_to_alert_latency_seconds` is null with a reason; campaign delays are synthetic timestamp differences only. `grouped-folds.json` reports campaign overlap explicitly and warns that capture-group folds are not campaign-disjoint or sealed confirmatory holdouts. Temporal JEPA/value/random arms are excluded from this single-event config; causal dense-event JEPA remains draft EXP-005 Phase C work for the exact-SHA Mac handoff.
 
@@ -96,6 +96,18 @@ Clean run `1f1da98312d7b74f` was produced at `9ccea6a21335a914bcdace87337e4a74b4
 | `temporal_hybrid` | 441 / 9 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
 | `temporal_target_intermediate` | 441 / 9 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
 | `temporal_target_multidepth` | 441 / 9 | 0.838568 | 0.666667 | 0.000000 | 0.000000 |
+
+Only the maximum step budget is shared across the controlled arms: early stopping (`plateau_patience: 3`) ends each arm at a different epoch, so completed pretraining epochs — and therefore completed steps — differ per arm and seed (chief issue #16; Agent B verification comment 8213807068 on that issue). Completed pretrain epochs from `representation-controls/metrics.json` (maximum budget 12):
+
+| Arm | Seed 42 | Seed 43 | Seed 44 |
+| --- | ---: | ---: | ---: |
+| `temporal_value_only` | 12 | 12 | 12 |
+| `temporal_jepa` | 9 | 12 | 6 |
+| `temporal_hybrid` | 7 | 9 | 10 |
+| `temporal_target_intermediate` | 12 | 8 | 8 |
+| `temporal_target_multidepth` | 9 | 8 | 6 |
+
+All arms use the same data and batch size, so completed steps differ in the same ratio. Per-seed test PR-AUC behind the means (seeds 42/43/44, from `representation-controls/metrics.json`): `temporal_target_multidepth` 1.000/0.516/1.000 with recall 1/0/1 — the 0.839 mean hides a failing seed (chief issue #18). The `temporal_jepa` predictor's effective rank is 1.04/1.76/1.60 from a latent size of 8; the fixture signal itself is near-one-dimensional, so low rank alone is not proof of collapse, but it conditions how the JEPA arms are read (chief issue #18).
 
 The independent CPU audit reloaded every checkpoint, reproduced clean evidence, and evaluated clean/noise/covariate-drift/signal-suppression conditions at unchanged thresholds. Each cell below reports **recall / FPR / mean embedding cosine** across the three seeds.
 
