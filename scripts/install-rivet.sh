@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="0.44.1"
-TOOLS="${JEPA_IDS_TOOLS:-${TMPDIR:-/tmp}/jepa-ids-tools}"
+TOOLS="${JEPA_IDS_TOOLS:-$(bash "$ROOT/scripts/private-env.sh")/tools}"
 mkdir -p "$TOOLS"
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64)
@@ -29,7 +30,7 @@ esac
 ARCHIVE="$TOOLS/$ASSET"
 URL="https://github.com/pulseengine/rivet/releases/download/v${VERSION}/${ASSET}"
 if [[ ! -f "$ARCHIVE" ]]; then
-  curl --fail --location --retry 2 --output "$ARCHIVE" "$URL"
+  curl --fail --location --retry 2 --connect-timeout 30 --max-time 300 --output "$ARCHIVE" "$URL"
 fi
 if command -v sha256sum >/dev/null 2>&1; then
   printf '%s  %s\n' "$SHA256" "$ARCHIVE" | sha256sum -c -

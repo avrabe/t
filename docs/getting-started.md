@@ -13,17 +13,19 @@ This repository contains a Rivet-native JEPA-IDS research backlog and a local ex
 
 ## Fastest local check
 
-From the repository root, with Python 3.10+ and Bash available:
+From the repository root, with Python 3.12+ (supported range `>=3.12,<3.16`; CI tests 3.12, 3.13, 3.14, and 3.15) and Bash available:
 
 ```bash
-export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
-export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
+export JEPA_IDS_VENV="$(bash scripts/private-env.sh)/venv"
+export JEPA_IDS_TOOLS="$(bash scripts/private-env.sh)/tools"
 bash scripts/boot.sh
 bash scripts/install-rivet.sh
 export RIVET="$JEPA_IDS_TOOLS/rivet"
 bash scripts/check.sh
 bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 ```
+
+The `export` lines are optional overrides; by default the environment lives in a private per-UID root (`${TMPDIR:-/tmp}/jepa-ids-uid$(id -u)`, mode 0700). `boot.sh` installs NumPy and PyTorch from the hashed per-interpreter locks in `locks/` via `scripts/install-python.sh` (`pip --require-hashes --only-binary=:all:`); no source build or floating install remains. Torch 2.16.0 has no macOS x86_64 wheel, so Intel Macs fail closed with a clear message.
 
 The last command really trains both smoke arms on deterministic synthetic data, evaluates the hashed run, and writes a comparison. It does not download reference data or start a service. Output directories must be absent or empty. See the runbook for device selection, Apple Silicon MPS limitations, and the explicitly gated reference-data path. Preserved outputs are summarized in `evidence/README.md`.
 
@@ -49,7 +51,7 @@ Additional useful inspections are:
 
 The schemas are vendored under `schemas/`; do not replace them casually because validation rules are part of the baseline. Rivet checks artifact shape, links, and graph integrity. It does not establish data quality, research value, safety, or model effectiveness.
 
-CI installs NumPy and CPU PyTorch, verifies the pinned Rivet 0.44.1 binary, runs the same checks, and executes both the legacy synthetic smoke and the five-arm calibration comparison. CI does not download, audit, or train on reference data.
+CI runs shellcheck over the scripts, installs the locked hash-pinned NumPy and CPU PyTorch stack on each of Python 3.12, 3.13, 3.14, and 3.15, verifies the pinned Rivet 0.44.1 binary, runs the same checks, and executes both the legacy synthetic smoke and the five-arm calibration comparison. CI does not download, audit, or train on reference data.
 
 ## Work on an idea
 

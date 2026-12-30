@@ -17,13 +17,13 @@ Work locally. Do not start a public service, tunnel, broad listener, live-networ
 
 ## Bootstrap, check, and synthetic smoke
 
-Requirements: Bash, Git, Python 3.10 or newer, and network access for the initial Python/Rivet downloads. On macOS, set `PYTHON` to the desired Python 3 executable if `python3` is not on `PATH`.
+Requirements: Bash, Git, Python 3.12 or newer within the supported range `>=3.12,<3.16` (CI tests 3.12, 3.13, 3.14, and 3.15; no other interpreter version is claimed or tested), and network access for the initial Python/Rivet downloads. On macOS, set `PYTHON` to the desired Python 3 executable if `python3` is not on `PATH`.
 
 Run from the repository root:
 
 ```bash
-export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
-export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
+export JEPA_IDS_VENV="$(bash scripts/private-env.sh)/venv"
+export JEPA_IDS_TOOLS="$(bash scripts/private-env.sh)/tools"
 bash scripts/boot.sh
 bash scripts/install-rivet.sh
 export RIVET="$JEPA_IDS_TOOLS/rivet"
@@ -34,7 +34,7 @@ bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
 bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
 ```
 
-`boot.sh` creates an isolated virtual environment, installs NumPy and PyTorch, and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
+The two `export` lines are optional overrides. `boot.sh` creates an isolated virtual environment in the private per-UID default root (`${TMPDIR:-/tmp}/jepa-ids-uid$(id -u)`, created with umask 077/mode 0700 and refused when it is a symlink, not a directory, foreign-owned, or insecurely permissioned; this does not protect against a same-UID attacker), installs NumPy and PyTorch from the hashed per-interpreter locks in `locks/` through the shared `scripts/install-python.sh` (`pip --require-hashes --only-binary=:all:` with bounded network timeouts; no source build, floating install, or unlocked install remains), and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux and Windows locks select CPU PyTorch from the dedicated PyTorch CPU index; macOS selects the standard PyTorch package so PyTorch can report MPS availability. CI covers Ubuntu Linux only; other locked platform markers are not tested support claims. Torch 2.16.0 publishes no macOS x86_64 wheel, so boot fails closed with a clear unsupported-platform message on Intel Macs rather than silently resolving an older Torch. No service is started.
 
 `check.sh` validates the synthetic config and hardware, runs all unit/contract tests, verifies the committed evidence directories, and executes these Rivet oracles:
 

@@ -57,20 +57,21 @@ A positive result at one level is not evidence for the others.
 - `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
 - `configs/`: deterministic synthetic, five-arm calibration comparison, nine-arm P0 controls, six-arm Event-P1 controls, CPU representation controls, and gated reference smoke configurations.
 - `references/cic-ids2017-smoke.json`: pinned source, hashes, subset selection, features, labels, and source holdouts; CSV data is not committed.
-- `scripts/`: isolated bootstrap, Rivet installation, checks, and synthetic/reference smoke helpers.
+- `scripts/`: isolated bootstrap, locked Python installation, Rivet installation, checks, and synthetic/reference smoke helpers.
+- `locks/`: hashed per-interpreter Python locks and transitive constraints (pip, setuptools, NumPy, Torch, MarkupSafe) with regeneration commands and the index policy.
 - `evidence/`: complete measured smoke-run directories and descriptive comparisons, when present.
 - `tools/judge.py`: draft judge boundary; it is not an experiment result or an approved judge yet.
 - `schemas/`: vendored Rivet schema definitions pinned for repeatable validation.
 - `tests/`: standard-library project contracts plus requirement-linked training/evidence tests.
-- `.github/workflows/verify.yml`: Python/CPU-PyTorch setup, pinned Rivet verification, tests, oracles, and synthetic train/evaluate/compare smoke.
+- `.github/workflows/verify.yml`: pinned-action, four-version Python matrix (3.12/3.13/3.14/3.15) with locked hash-pinned CPU-PyTorch setup, shellcheck, pinned Rivet verification, tests, oracles, and synthetic train/evaluate/compare smoke.
 
 ## Quick start
 
-From the repository root with Python 3.10+ and Bash:
+From the repository root with Python 3.12+ (supported range `>=3.12,<3.16`; CI tests 3.12, 3.13, 3.14, and 3.15) and Bash:
 
 ```bash
-export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
-export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
+export JEPA_IDS_VENV="$(bash scripts/private-env.sh)/venv"
+export JEPA_IDS_TOOLS="$(bash scripts/private-env.sh)/tools"
 bash scripts/boot.sh
 bash scripts/install-rivet.sh
 export RIVET="$JEPA_IDS_TOOLS/rivet"
@@ -81,6 +82,8 @@ bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
 bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
 bash scripts/representation-controls.sh "${TMPDIR:-/tmp}/jepa-ids-representation-controls-output"
 ```
+
+The two `export` lines are optional overrides: by default the environment lives in a private per-UID root (`${TMPDIR:-/tmp}/jepa-ids-uid$(id -u)`, created mode 0700 and refused when it is a symlink, not a directory, foreign-owned, or insecurely permissioned). `boot.sh` installs every Python package from the hashed per-interpreter locks in `locks/` through the shared `scripts/install-python.sh` (`pip --require-hashes --only-binary=:all:` with bounded timeouts); no source build or floating install remains. CI covers Ubuntu Linux only; other locked platform markers are not tested support claims. Torch 2.16.0 publishes no macOS x86_64 wheel, so boot fails closed with a clear message on Intel Macs instead of silently resolving an older Torch.
 
 Read-only reference auditing is available through `scripts/audit-reference.sh`; it requires the pinned manifest, exact data hash, and explicit real-data approval. It never trains a model.
 
