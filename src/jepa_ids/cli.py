@@ -57,8 +57,9 @@ def _parser():
     train.add_argument("--approve-real-data", action="store_true")
     train.add_argument("--approval-note", default="")
 
-    evaluate = subparsers.add_parser("evaluate", help="Verify run hashes and recompute saved-prediction metrics")
+    evaluate = subparsers.add_parser("evaluate", help="Verify run evidence: hashes, split-manifest rows, and re-scored checkpoints")
     evaluate.add_argument("--run-dir", required=True)
+    evaluate.add_argument("--manifest-sha256", default=None, help="Externally recorded SHA-256 of run-manifest.json")
 
     representation = subparsers.add_parser("representation-audit", help="Recompute synthetic shift, robustness, and embedding evidence on CPU")
     representation.add_argument("--run-dir", required=True)
@@ -97,7 +98,7 @@ def main(argv=None):
             _print_json(result)
             return 0
         if args.command == "evaluate":
-            _print_json(verify_run(args.run_dir))
+            _print_json(verify_run(args.run_dir, expected_manifest_sha256=args.manifest_sha256))
             return 0
         if args.command == "compare":
             result = compare_runs(args.runs)

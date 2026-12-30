@@ -104,7 +104,7 @@ rivet stats
 
 ## Verification
 
-`scripts/check.sh` runs the effective config/hardware/data checks, all unit and project-contract tests, verification of all six committed evidence directories, independent representation-audit recomputation, and:
+`scripts/check.sh` runs the effective config/hardware/data checks, all unit and project-contract tests, verification of all six committed evidence directories against run-manifest SHA-256 pins recorded in `scripts/check.sh` (outside the evidence directories), checkpoint-reloaded representation-audit recomputation, and:
 
 ```bash
 "$RIVET" validate
@@ -114,7 +114,7 @@ rivet stats
 "$RIVET" coverage --tests
 ```
 
-Set `RIVET=/absolute/path/to/rivet` if the binary is not on `PATH`, and `JEPA_IDS_PYTHON=/path/to/python` if not using the boot environment. The suite checks artifact graph integrity, draft experiment-card contracts, temporal holdout plans, baseline and metric coverage, evidence cautions, safety gates, security traceability, fail-closed draft-judge behavior, real multi-arm training, deterministic data, validation/calibration-only thresholds, duplicate/overlap/window audits, per-family and false-alert metrics, checkpoint/evidence tamper detection, and real-data/device gates.
+Set `RIVET=/absolute/path/to/rivet` if the binary is not on `PATH`, and `JEPA_IDS_PYTHON=/path/to/python` if not using the boot environment. The suite checks artifact graph integrity, draft experiment-card contracts, temporal holdout plans, baseline and metric coverage, evidence cautions, safety gates, security traceability, fail-closed draft-judge behavior, real multi-arm training, deterministic data, validation/calibration-only thresholds, duplicate/overlap/window audits, per-family and false-alert metrics, evidence edit detection (artifact hashes and byte counts, prediction row/id/label identity against the split manifest, CPU re-scoring of every synthetic-run checkpoint, and run-manifest hashes pinned outside the evidence directories; these catch accidental corruption and casual edits, not a determined attacker who also rewrites the pinned record), and real-data/device gates.
 
 Rivet checks artifact shape, required fields, links, and graph integrity. It does **not** check whether a requirement is valuable, whether a dataset label is correct, whether an experiment is safe, or whether a linked test actually exists. Human review and real evidence remain necessary. CI runs the same gates plus a synthetic training/evidence smoke; it does not use reference data.
 
