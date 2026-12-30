@@ -1,0 +1,12 @@
+# evidence/ is deliberately NOT ignored: files under evidence/ are project evidence and must stay tracked.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+.DS_Store
