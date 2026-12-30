@@ -80,7 +80,7 @@ artifacts:
     title: Temporal latent-prediction detector with alert-budget policy
     status: draft
     description: >
-      Planned design concept only; no source implementation exists in this baseline.
+      Design concept with a source implementation under src/jepa_ids (temporal latent-prediction arms with a separately evaluated detector head and a threshold-based operating point); only software-smoke-level evidence exists so far (synthetic fixtures and a pinned 256-row reference smoke subset), and no approved real-data evaluation of this design has been executed.
     tags: [security, design, jepa]
     fields:
       mechanism: Temporal latent-prediction representation, separately evaluated detector head, and frozen alert-budget policy.

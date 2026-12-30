@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RIVET = os.environ.get("RIVET") or shutil.which("rivet") or "rivet"
 
 
-def run_command(arguments):
-    return subprocess.run(arguments, cwd=ROOT, text=True, capture_output=True)
+def run_command(arguments, cwd=ROOT):
+    return subprocess.run(arguments, cwd=cwd, text=True, capture_output=True)
 
 
 def rivet_json(*arguments):
@@ -85,10 +86,6 @@ class ProjectContractTests(unittest.TestCase):
         self.assertEqual(100.0, coverage["overall"]["percentage"])
 
     def test_primary_detection_and_baseline_contract(self):
-        # rivet: verifies REQ-001
-        # rivet: verifies REQ-003
-        # rivet: verifies REQ-005
-        # rivet: verifies REQ-007
         card = get_artifact("EXP-002")
         fields = card["fields"]
         question = fields["question"].lower()
@@ -138,8 +135,6 @@ class ProjectContractTests(unittest.TestCase):
         )
 
     def test_temporal_holdout_and_drift_contract(self):
-        # rivet: verifies REQ-002
-        # rivet: verifies REQ-004
         card_text = normalized(get_artifact("EXP-002"))
         for term in ("unseen", "future", "leakage", "attack families"):
             self.assertIn(term, card_text)
@@ -152,9 +147,6 @@ class ProjectContractTests(unittest.TestCase):
             self.assertIn(year, dataset_reference)
 
     def test_claim_separation_and_evidence_provenance(self):
-        # rivet: verifies REQ-006
-        # rivet: verifies REQ-008
-        # rivet: verifies REQ-009
         detector = get_artifact("EXP-002")
         response = get_artifact("EXP-004")
         self.assertNotIn("REQ-011", link_targets(detector, "informs"))
@@ -178,9 +170,6 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("inconsistencies", thesis)
 
     def test_followup_and_deployment_safety_contract(self):
-        # rivet: verifies REQ-010
-        # rivet: verifies REQ-011
-        # rivet: verifies REQ-012
         features = list_artifacts("feature")
         idea_ids = {
             feature["id"]
@@ -211,7 +200,6 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("human security review", deployment_requirement)
 
     def test_security_traceability_contract(self):
-        # rivet: verifies SECREQ-001
         requirement = get_artifact("SECREQ-001")
         design = get_artifact("SECDESIGN-001")
         verification = get_artifact("SECVER-001")
@@ -259,7 +247,75 @@ class ProjectContractTests(unittest.TestCase):
         coverage = rivet_json("coverage", "--tests", "--format", "json")
         self.assertGreater(coverage["total_markers"], 0)
         self.assertEqual([], coverage["broken_refs"])
-        self.assertEqual([], coverage["uncovered"])
+        # Chief issue #12: requirements whose only markers sat on word-matching
+        # document tests are intentionally uncovered until a real run produces
+        # their result; the drop from 26/26 is the intended outcome.
+        self.assertEqual(
+            {
+                "REQ-001",
+                "REQ-003",
+                "REQ-004",
+                "REQ-005",
+                "REQ-006",
+                "REQ-007",
+                "REQ-011",
+                "REQ-012",
+                "REQ-021",
+                "SECREQ-001",
+            },
+            set(coverage["uncovered"]),
+        )
+
+    def test_card_word_mutation_changes_no_coverage(self):
+        # Negative control for chief issue #12: adding the word "pr-auc" to the
+        # EXP-002 card must not change any requirement's test coverage.
+        with tempfile.TemporaryDirectory() as temporary:
+            copy = Path(temporary) / "repo"
+            copy.mkdir()
+            shutil.copy2(ROOT / "rivet.yaml", copy / "rivet.yaml")
+            for name in ("artifacts", "schemas", "src", "tests"):
+                shutil.copytree(
+                    ROOT / name,
+                    copy / name,
+                    ignore=shutil.ignore_patterns("__pycache__"),
+                )
+
+            def coverage_at(directory):
+                result = run_command(
+                    [RIVET, "--quiet", "coverage", "--tests", "--format", "json"],
+                    cwd=directory,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                return json.loads(result.stdout)
+
+            def exp002_question(directory):
+                result = run_command(
+                    [RIVET, "--quiet", "get", "EXP-002", "--format", "json"],
+                    cwd=directory,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                return json.loads(result.stdout)["fields"]["question"]
+
+            baseline = coverage_at(copy)
+            # The scratch copy must measure the same coverage as the repository.
+            self.assertEqual(
+                rivet_json("coverage", "--tests", "--format", "json"), baseline
+            )
+            # Pre-condition: the word is absent from the card's question field.
+            self.assertNotIn("pr-auc", exp002_question(copy).lower())
+
+            card = copy / "artifacts" / "experiments.yaml"
+            text = card.read_text()
+            anchor = "and temporal baselines?"
+            self.assertEqual(1, text.count(anchor))
+            card.write_text(text.replace(anchor, "and temporal baselines pr-auc?"))
+            # The mutation really took effect in the scratch copy.
+            self.assertIn("pr-auc", exp002_question(copy).lower())
+
+            # Control: no requirement's coverage changed.
+            self.assertEqual(baseline, coverage_at(copy))
+            # Teeth: the word-matching requirement from the issue stays uncovered.
+            self.assertIn("REQ-001", baseline["uncovered"])
 
     def test_python_sources_compile(self):
         # rivet: verifies REQ-008
@@ -267,7 +323,6 @@ class ProjectContractTests(unittest.TestCase):
             compile(path.read_text(), str(path), "exec")
 
     def test_agent_handoff_contract(self):
-        # rivet: verifies REQ-021
         handoff = (ROOT / "docs" / "agent-handoff.md").read_text()
         lowered = handoff.lower()
         for term in (
@@ -303,7 +358,6 @@ class ProjectContractTests(unittest.TestCase):
         )
 
     def test_focused_research_plan_contract(self):
-        # rivet: verifies REQ-009
         memo = (ROOT / "docs" / "research-2026-12-29.md").read_text()
         lowered = memo.lower()
         for term in (
@@ -372,11 +426,6 @@ class ProjectContractTests(unittest.TestCase):
         )
 
     def test_p0_and_approval_plan_contract(self):
-        # rivet: verifies REQ-022
-        # rivet: verifies REQ-023
-        # rivet: verifies REQ-016
-        # rivet: verifies REQ-005
-        # rivet: verifies REQ-009
         config = json.loads((ROOT / "configs" / "p0-controls.json").read_text())
         self.assertEqual(9, len(config["arms"]))
         self.assertEqual([42, 43, 44], config["seeds"])
@@ -418,8 +467,6 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("REQ-023", link_targets(get_artifact("VER-018"), "verifies"))
 
     def test_apple_silicon_handoff_status_contract(self):
-        # rivet: verifies REQ-013
-        # rivet: verifies REQ-021
         plan = (ROOT / "docs" / "improvement-plan.md").read_text().lower()
         for term in (
             "bc5318322f42c709",
@@ -440,8 +487,6 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("current p0 head remains cpu-verified only", (ROOT / "README.md").read_text().lower())
 
     def test_event_level_research_and_release_contract(self):
-        # rivet: verifies REQ-024
-        # rivet: verifies REQ-009
         memo = (ROOT / "docs" / "research-event-level-2026-12-29.md").read_text()
         lowered = memo.lower()
         for term in (
@@ -505,8 +550,6 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("docs/release-plan-event-p1.md", (ROOT / "README.md").read_text())
 
     def test_representation_research_and_controls_contract(self):
-        # rivet: verifies REQ-025
-        # rivet: verifies REQ-009
         memo = (ROOT / "docs" / "research-biology-chemistry-2026-12-29.md").read_text().lower()
         for term in (
             "proteinjepa",
