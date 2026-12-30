@@ -24,6 +24,7 @@ export PYTHONDONTWRITEBYTECODE=1
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/event-controls
 "$PYTHON" -m jepa_ids evaluate --run-dir evidence/representation-controls
 "$PYTHON" -m jepa_ids representation-audit --run-dir evidence/representation-controls --repo-root "$ROOT" --check
+JEPA_IDS_PYTHON="$PYTHON" scripts/learning-check.sh evidence/synthetic-comparison
 "$PYTHON" -m jepa_ids compare \
   --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls evidence/representation-controls \
   --output "${TMPDIR:-/tmp}/jepa-ids-committed-evidence-comparison.md"

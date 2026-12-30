@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -562,6 +564,92 @@ class ProjectContractTests(unittest.TestCase):
             self.assertIn("REQ-025", link_targets(reference, "traces-to"))
         self.assertIn("docs/research-biology-chemistry-2026-12-29.md", (ROOT / "README.md").read_text())
         self.assertTrue((ROOT / "evidence" / "representation-controls" / "representation-manifest.json").is_file())
+
+    def test_ci_learning_check_workflow_pinning(self):
+        # chief issue #13 done-when item 1: one CI step asserts a coarse learning
+        # result on the easy fixture. No "rivet: verifies" marker is added here:
+        # chief #12 removed the word-matching markers, and this test pins the
+        # step mechanically (presence, stated threshold, ordering) instead.
+        script = ROOT / "scripts" / "learning-check.sh"
+        self.assertTrue(script.is_file())
+        self.assertTrue(os.access(script, os.X_OK), "scripts/learning-check.sh must be executable like the other scripts/*.sh")
+        script_text = script.read_text()
+        match = re.search(r"^PR_AUC_THRESHOLD=([0-9.]+)$", script_text, re.MULTILINE)
+        self.assertIsNotNone(match, "scripts/learning-check.sh must state PR_AUC_THRESHOLD as a single coarse bound")
+        threshold = match.group(1)
+
+        workflow = (ROOT / ".github" / "workflows" / "verify.yml").read_text()
+        step_name = f"Assert coarse learning floor on the easy fixture (trained PR-AUC >= {threshold}, untrained < {threshold})"
+        self.assertIn(step_name, workflow)
+        self.assertIn('scripts/learning-check.sh "$RUNNER_TEMP/synthetic-comparison"', workflow)
+        train_step = workflow.index("Run calibration and local baseline comparison")
+        check_step = workflow.index(step_name)
+        following_step = workflow.index("Run synthetic P0 evaluation controls")
+        self.assertLess(train_step, check_step, "the learning check must run after the easy-fixture training step")
+        self.assertLess(check_step, following_step)
+
+        check_sh = (ROOT / "scripts" / "check.sh").read_text()
+        self.assertIn("scripts/learning-check.sh evidence/synthetic-comparison", check_sh)
+        self.assertLess(
+            check_sh.index("evaluate --run-dir evidence/synthetic-comparison"),
+            check_sh.index("scripts/learning-check.sh"),
+            "check.sh must evaluate the run directory before asserting the coarse floor on it",
+        )
+
+    def test_learning_check_script_green_and_red(self):
+        # Potency proof for the chief #13 CI step: the script passes on the
+        # committed easy-fixture evidence and goes red on doctored runs, so the
+        # gate is shown to be able to fail, not merely to exist.
+        script = ROOT / "scripts" / "learning-check.sh"
+
+        def run_check(run_dir):
+            env = dict(os.environ)
+            env["JEPA_IDS_PYTHON"] = sys.executable
+            return subprocess.run(
+                [str(script), str(run_dir)],
+                cwd=ROOT,
+                text=True,
+                capture_output=True,
+                env=env,
+            )
+
+        green = run_check(ROOT / "evidence" / "synthetic-comparison")
+        self.assertEqual(0, green.returncode, green.stdout + green.stderr)
+        self.assertIn("learning-check PASS", green.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            def write_metrics(name, records):
+                run_dir = tmp_path / name
+                run_dir.mkdir()
+                (run_dir / "metrics.json").write_text(json.dumps({"records": records}))
+                return run_dir
+
+            trained_below = write_metrics("trained-below", [
+                {"arm": "supervised_mlp", "seed": 42, "test": {"pr_auc_average_precision": 0.5}},
+                {"arm": "random_temporal", "seed": 42, "test": {"pr_auc_average_precision": 0.54}},
+            ])
+            red_trained = run_check(trained_below)
+            self.assertEqual(1, red_trained.returncode, red_trained.stdout + red_trained.stderr)
+            self.assertIn("below the stated coarse threshold", red_trained.stderr)
+
+            untrained_above = write_metrics("untrained-above", [
+                {"arm": "supervised_mlp", "seed": 42, "test": {"pr_auc_average_precision": 1.0}},
+                {"arm": "random_temporal", "seed": 42, "test": {"pr_auc_average_precision": 0.9}},
+            ])
+            red_untrained = run_check(untrained_above)
+            self.assertEqual(1, red_untrained.returncode, red_untrained.stdout + red_untrained.stderr)
+            self.assertIn("not below the stated coarse threshold", red_untrained.stderr)
+
+            no_untrained = write_metrics("no-untrained", [
+                {"arm": "supervised_mlp", "seed": 42, "test": {"pr_auc_average_precision": 1.0}},
+            ])
+            missing_arm = run_check(no_untrained)
+            self.assertEqual(2, missing_arm.returncode, missing_arm.stdout + missing_arm.stderr)
+
+            missing_file = run_check(tmp_path / "no-such-run")
+            self.assertEqual(2, missing_file.returncode, missing_file.stdout + missing_file.stderr)
 
 
 if __name__ == "__main__":

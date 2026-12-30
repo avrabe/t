@@ -51,6 +51,8 @@ jobs:
           python3 -m jepa_ids train --config configs/comparison.json --device cpu --output "$RUNNER_TEMP/synthetic-comparison"
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-comparison"
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-comparison" --output "$RUNNER_TEMP/local-baseline-comparison.md"
+      - name: "Assert coarse learning floor on the easy fixture (trained PR-AUC >= 0.75, untrained < 0.75)"
+        run: JEPA_IDS_PYTHON=python3 scripts/learning-check.sh "$RUNNER_TEMP/synthetic-comparison"
       - name: Run synthetic P0 evaluation controls
         run: |
           python3 -m jepa_ids train --config configs/p0-controls.json --device cpu --output "$RUNNER_TEMP/p0-controls"
