@@ -1,5 +1,6 @@
 import copy
 import csv
+import hashlib
 import json
 import sys
 import tempfile
@@ -16,7 +17,7 @@ from jepa_ids.data import load_dataset
 from jepa_ids.errors import GateError
 from jepa_ids.evidence import verify_run
 from jepa_ids.models import build_model, load_state_dict_json, parameter_count
-from jepa_ids.representation import check_representation_audit, write_representation_audit
+from jepa_ids.representation import build_representation_audit, check_representation_audit, measure_representation_audit, write_representation_audit
 from jepa_ids.runner import run_training
 from jepa_ids.shift import build_shift_report, embedding_drift, perturb_split
 
@@ -242,6 +243,58 @@ class RepresentationControlTests(unittest.TestCase):
                 writer.writerows(rows)
             with self.assertRaisesRegex(GateError, "predictions differ"):
                 check_representation_audit(output, ROOT)
+
+
+    def test_measurement_collects_errors_and_preserves_default_gate(self):
+        # rivet: verifies REQ-025
+        # rivet: verifies REQ-015
+        config = self.focused_config()
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "run"
+            run_training(config, ROOT, output, device_override="cpu")
+            write_representation_audit(output, ROOT)
+            baseline = measure_representation_audit(output, ROOT)
+            self.assertEqual("MEASURED", baseline["result"])
+            self.assertEqual(8, baseline["records_checked"])
+            self.assertEqual(32, baseline["conditions_checked"])
+            self.assertEqual(384, baseline["prediction_rows_compared"])
+            self.assertEqual([], baseline["clean_error_records"])
+            self.assertEqual([], baseline["comparison_errors"])
+            self.assertEqual(0.0, baseline["maxima"]["score"]["value"])
+
+            metrics_path = output / "metrics.json"
+            metrics = json.loads(metrics_path.read_text())
+            record = metrics["records"][0]
+            checkpoint_path = output / record["checkpoint"]["path"]
+            checkpoint = json.loads(checkpoint_path.read_text())
+            state_key = sorted(checkpoint["state_dict"])[0]
+            checkpoint["state_dict"][state_key]["values"][0] += 0.25
+            checkpoint_path.write_text(json.dumps(checkpoint, indent=2, sort_keys=True, allow_nan=False) + "\n")
+            record["checkpoint"]["sha256"] = hashlib.sha256(checkpoint_path.read_bytes()).hexdigest()
+            record["checkpoint"]["bytes"] = checkpoint_path.stat().st_size
+            metrics_path.write_text(json.dumps(metrics, indent=2, sort_keys=True, allow_nan=False) + "\n")
+
+            manifest_path = output / "run-manifest.json"
+            manifest = json.loads(manifest_path.read_text())
+            for relative in (record["checkpoint"]["path"], "metrics.json"):
+                artifact = output / relative
+                manifest["artifacts"][relative] = {
+                    "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+                    "bytes": artifact.stat().st_size,
+                }
+            manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n")
+            self.assertEqual(8, verify_run(output)["records_checked"])
+            with self.assertRaisesRegex(GateError, "Checkpoint reload changed clean evidence"):
+                build_representation_audit(output, ROOT)
+
+            measured = measure_representation_audit(output, ROOT)
+            self.assertEqual("MEASURED", measured["result"], json.dumps(measured["comparison_errors"], indent=2))
+            self.assertGreaterEqual(len(measured["clean_error_records"]), 1)
+            self.assertTrue(measured["value_differences"])
+            self.assertGreater(measured["maxima"]["score"]["value"], 0.0)
+            self.assertEqual(384, measured["prediction_rows_compared"])
+            self.assertEqual(32, measured["conditions_checked"])
+            self.assertEqual([], measured["comparison_errors"])
 
 
 if __name__ == "__main__":

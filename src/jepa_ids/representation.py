@@ -2,6 +2,7 @@ import csv
 import hashlib
 import io
 import json
+import platform
 from pathlib import Path
 
 import numpy as np
@@ -81,7 +82,7 @@ def _prediction_rows(record, condition, split, scores, threshold):
     return rows
 
 
-def build_representation_audit(run_dir, repo_root):
+def build_representation_audit(run_dir, repo_root, clean_error_records=None):
     root = Path(run_dir).resolve()
     repo_root = Path(repo_root).resolve()
     verify_run(root)
@@ -126,7 +127,13 @@ def build_representation_audit(run_dir, repo_root):
                 continue
             _compare_classification(clean_families[family], record["test_by_family"][family], f"reloaded clean family {family} for {record['arm']} seed {record['seed']}", errors)
         if errors:
-            raise GateError("Checkpoint reload changed clean evidence: " + "; ".join(errors))
+            if clean_error_records is None:
+                raise GateError("Checkpoint reload changed clean evidence: " + "; ".join(errors))
+            clean_error_records.append({
+                "arm": record["arm"],
+                "seed": int(record["seed"]),
+                "errors": errors,
+            })
         clean_embeddings = _embed(model, clean_split, device, config["model"]["batch_size"])
         condition_results = {}
         for condition_index, condition in enumerate(condition_names):
@@ -190,6 +197,168 @@ def build_representation_audit(run_dir, repo_root):
         "audit": audit,
         "prediction_rows": prediction_rows,
         "embedding_records": embedding_records,
+    }
+
+
+
+def _measurement_max(maxima, key, value, location):
+    value = abs(float(value))
+    if value > maxima[key]["value"]:
+        maxima[key] = {"value": value, "location": location}
+
+
+def _measurement_walk(left, right, path, maxima, errors, value_differences):
+    if isinstance(left, dict) and isinstance(right, dict):
+        if set(left) != set(right):
+            errors.append(f"structure differs at {path}")
+            return
+        for key in sorted(left):
+            _measurement_walk(left[key], right[key], f"{path}.{key}", maxima, errors, value_differences)
+        return
+    if isinstance(left, list) and isinstance(right, list):
+        if len(left) != len(right):
+            errors.append(f"length differs at {path}")
+            return
+        for index, (left_value, right_value) in enumerate(zip(left, right)):
+            _measurement_walk(left_value, right_value, f"{path}[{index}]", maxima, errors, value_differences)
+        return
+    numeric = (int, float)
+    if isinstance(left, numeric) and not isinstance(left, bool) and isinstance(right, numeric) and not isinstance(right, bool):
+        leaf = path.rsplit(".", 1)[-1]
+        if leaf in {"brier_score", "expected_calibration_error"}:
+            category = leaf
+        elif "embedding_drift" in path:
+            category = "embedding_drift"
+        else:
+            category = "other_metric"
+        _measurement_max(maxima, category, left - right, path)
+        return
+    if left != right:
+        value_differences.append({"path": path, "recomputed": left, "saved": right})
+
+
+def _prediction_key(row):
+    return str(row["arm"]), str(row["seed"]), str(row["condition"]), int(row["row_id"])
+
+
+def measure_representation_audit(run_dir, repo_root):
+    root = Path(run_dir).resolve()
+    clean_error_records = []
+    built = build_representation_audit(root, repo_root, clean_error_records)
+    saved_audit = _read_json(root / "representation-audit.json")
+    saved_embeddings = _read_json(root / "representation-embeddings.json")
+    with (root / "representation-predictions.csv").open(newline="") as handle:
+        saved_prediction_rows = list(csv.DictReader(handle))
+    errors = []
+    value_differences = []
+    maxima = {
+        key: {"value": 0.0, "location": None}
+        for key in ("score", "embedding", "brier_score", "expected_calibration_error", "embedding_drift", "other_metric")
+    }
+    built_predictions = {_prediction_key(row): row for row in built["prediction_rows"]}
+    saved_predictions = {_prediction_key(row): row for row in saved_prediction_rows}
+    if len(built_predictions) != len(built["prediction_rows"]) or len(saved_predictions) != len(saved_prediction_rows):
+        errors.append("duplicate prediction keys")
+    if set(built_predictions) != set(saved_predictions):
+        errors.append("prediction key sets differ")
+    non_score_mismatches = []
+    decision_changes = []
+    ranking_groups = {}
+    for key in sorted(set(built_predictions) & set(saved_predictions)):
+        built_row = built_predictions[key]
+        saved_row = saved_predictions[key]
+        for field in PREDICTION_FIELDS:
+            if field == "score":
+                continue
+            if field in {"row_id", "label"}:
+                equal = int(saved_row[field]) == built_row[field]
+            elif field == "threshold":
+                equal = float(saved_row[field]) == built_row[field]
+            elif field == "predicted":
+                equal = saved_row[field] in {"True", "False"} and (saved_row[field] == "True") == built_row[field]
+            else:
+                equal = saved_row[field] == str(built_row[field])
+            if not equal:
+                non_score_mismatches.append({"key": key, "field": field, "recomputed": built_row[field], "saved": saved_row[field]})
+        built_score = float(built_row["score"])
+        saved_score = float(saved_row["score"])
+        _measurement_max(maxima, "score", built_score - saved_score, key)
+        built_decision = bool(built_row["predicted"])
+        saved_decision = saved_row["predicted"] == "True"
+        saved_computed_decision = saved_score >= float(saved_row["threshold"])
+        if built_decision != saved_decision or built_decision != saved_computed_decision:
+            decision_changes.append({"key": key, "recomputed": built_decision, "saved": saved_decision, "saved_computed": saved_computed_decision})
+        ranking_groups.setdefault(key[:3], []).append((int(key[3]), built_score, saved_score))
+    ranking_changes = []
+    for key, rows in sorted(ranking_groups.items()):
+        built_order = [row_id for row_id, _, _ in sorted(rows, key=lambda row: (-row[1], row[0]))]
+        saved_order = [row_id for row_id, _, _ in sorted(rows, key=lambda row: (-row[2], row[0]))]
+        if built_order != saved_order:
+            ranking_changes.append({"key": key, "recomputed_order": built_order, "saved_order": saved_order})
+    predicted_rows_compared = len(set(built_predictions) & set(saved_predictions))
+    if not predicted_rows_compared:
+        errors.append("no prediction rows compared")
+
+    saved_audit_records = {(record["arm"], int(record["seed"])): record for record in saved_audit["records"]}
+    for record in built["audit"]["records"]:
+        key = (record["arm"], int(record["seed"]))
+        if key not in saved_audit_records:
+            errors.append(f"missing saved audit record {key}")
+            continue
+        saved_conditions = saved_audit_records[key]["conditions"]
+        for condition, recomputed in record["conditions"].items():
+            if condition not in saved_conditions:
+                errors.append(f"missing saved condition {key} {condition}")
+                continue
+            _measurement_walk(recomputed, saved_conditions[condition], f"{key}.{condition}", maxima, errors, value_differences)
+
+    built_embedding_records = {(record["arm"], int(record["seed"]), record["condition"]): record for record in built["embedding_records"]}
+    saved_embedding_records = {(record["arm"], int(record["seed"]), record["condition"]): record for record in saved_embeddings}
+    if set(built_embedding_records) != set(saved_embedding_records):
+        errors.append("embedding key sets differ")
+    embedding_values_compared = 0
+    for key in sorted(set(built_embedding_records) & set(saved_embedding_records)):
+        recomputed = np.asarray(built_embedding_records[key]["values"], dtype=np.float64)
+        saved = np.asarray(saved_embedding_records[key]["values"], dtype=np.float64)
+        if recomputed.shape != saved.shape:
+            errors.append(f"embedding shape differs at {key}")
+            continue
+        if not recomputed.size:
+            errors.append(f"empty embedding at {key}")
+            continue
+        delta = np.abs(recomputed - saved)
+        _measurement_max(maxima, "embedding", float(np.max(delta)), key)
+        embedding_values_compared += int(recomputed.size)
+    if not embedding_values_compared:
+        errors.append("no embedding values compared")
+
+    torch = _torch()
+    try:
+        capability = torch.backends.cpu.get_cpu_capability()
+    except Exception as error:
+        capability = f"unavailable: {type(error).__name__}: {error}"
+    return {
+        "result": "ERROR" if errors else "MEASURED",
+        "result_meaning": "MEASURED means the diagnostic completed; it is not an audit PASS",
+        "run_id": built["audit"]["source_run_id"],
+        "processor": {
+            "machine": platform.machine(),
+            "processor": platform.processor(),
+            "cpu_capability": capability,
+        },
+        "records_checked": len(built["audit"]["records"]),
+        "conditions_checked": sum(len(record["conditions"]) for record in built["audit"]["records"]),
+        "prediction_rows_compared": predicted_rows_compared,
+        "embedding_records_compared": len(set(built_embedding_records) & set(saved_embedding_records)),
+        "embedding_values_compared": embedding_values_compared,
+        "clean_error_records": clean_error_records,
+        "maxima": maxima,
+        "non_score_prediction_mismatches": non_score_mismatches,
+        "value_differences": value_differences,
+        "decision_changes": decision_changes,
+        "ranking_changes": ranking_changes,
+        "comparison_errors": errors,
+        "scope": "Measurement only; no files written and no audit limit or gate changed",
     }
 
 
