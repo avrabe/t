@@ -22,19 +22,24 @@ Requirements: Bash, Git, Python 3.12 or newer within the supported range `>=3.12
 Run from the repository root:
 
 ```bash
-export JEPA_IDS_VENV="$(bash scripts/private-env.sh)/venv"
-export JEPA_IDS_TOOLS="$(bash scripts/private-env.sh)/tools"
-bash scripts/boot.sh
-bash scripts/install-rivet.sh
-export RIVET="$JEPA_IDS_TOOLS/rivet"
-bash scripts/check.sh
-bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
-bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
-bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
-bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
+if root="$(bash scripts/private-env.sh)"; then
+  export JEPA_IDS_VENV="$root/venv"
+  export JEPA_IDS_TOOLS="$root/tools"
+  bash scripts/boot.sh
+  bash scripts/install-rivet.sh
+  export RIVET="$JEPA_IDS_TOOLS/rivet"
+  bash scripts/check.sh
+  bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+  bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
+  bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
+  bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
+else
+  printf '%s\n' 'Quick start stopped: private-env.sh refused the environment' >&2
+  false
+fi
 ```
 
-The two `export` lines are optional overrides. `boot.sh` creates an isolated virtual environment in the private per-UID default root (`${TMPDIR:-/tmp}/jepa-ids-uid$(id -u)`, created with umask 077/mode 0700 and refused when it is a symlink, not a directory, foreign-owned, or insecurely permissioned; this does not protect against a same-UID attacker), installs NumPy and PyTorch from the hashed per-interpreter locks in `locks/` through the shared `scripts/install-python.sh` (`pip --require-hashes --only-binary=:all:` with bounded network timeouts; no source build, floating install, or unlocked install remains), and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux and Windows locks select CPU PyTorch from the dedicated PyTorch CPU index; macOS selects the standard PyTorch package so PyTorch can report MPS availability. CI covers Ubuntu Linux only; other locked platform markers are not tested support claims. Torch 2.16.0 publishes no macOS x86_64 wheel, so boot fails closed with a clear unsupported-platform message on Intel Macs rather than silently resolving an older Torch. No service is started.
+The environment exports derive from the validated root, and the quick start stops before `boot.sh` when `private-env.sh` refuses it. `boot.sh` creates an isolated virtual environment in the private per-UID default root (`${TMPDIR:-/tmp}/jepa-ids-uid$(id -u)`, created with umask 077/mode 0700 and refused when it is a symlink, not a directory, foreign-owned, or insecurely permissioned; this does not protect against a same-UID attacker), installs NumPy and PyTorch from the hashed per-interpreter locks in `locks/` through the shared `scripts/install-python.sh` (`pip --require-hashes --only-binary=:all:` with bounded network timeouts; no source build, floating install, or unlocked install remains), and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux and Windows locks select CPU PyTorch from the dedicated PyTorch CPU index; macOS selects the standard PyTorch package so PyTorch can report MPS availability. CI covers Ubuntu Linux only; other locked platform markers are not tested support claims. Torch 2.16.0 publishes no macOS x86_64 wheel, so boot fails closed with a clear unsupported-platform message on Intel Macs rather than silently resolving an older Torch. No service is started.
 
 `check.sh` validates the synthetic config and hardware, runs all unit/contract tests, verifies the committed evidence directories, and executes these Rivet oracles:
 

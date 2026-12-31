@@ -280,6 +280,28 @@ class ActionPinningTests(unittest.TestCase):
         self.assertIn("shellcheck scripts/*.sh", text)
 
 
+class RequiredCheckTests(unittest.TestCase):
+    def job_block(self, name):
+        match = re.search(
+            rf"(?ms)^  {re.escape(name)}:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n|\Z)",
+            read(WORKFLOW),
+        )
+        self.assertIsNotNone(match, f"missing job {name}")
+        return match.group(1)
+
+    def test_required_verify_aggregates_non_fail_fast_matrix(self):
+        tests = self.job_block("tests")
+        verify = self.job_block("verify")
+        self.assertIn("strategy:\n      fail-fast: false\n      matrix:", tests)
+        self.assertIn("if: always()", verify)
+        self.assertIn("needs: tests", verify)
+        self.assertIn("timeout-minutes: 5", verify)
+        self.assertIn(
+            'run: test "${{ needs.tests.result }}" = "success"', verify
+        )
+        self.assertNotIn("matrix:", verify)
+
+
 class LockFileTests(unittest.TestCase):
     def test_four_locks_present_with_exact_pins_and_hashes(self):
         for version, filename in LOCK_FOR_VERSION.items():
@@ -523,54 +545,66 @@ class PrivateEnvTests(unittest.TestCase):
 
 class QuickStartTests(unittest.TestCase):
     def test_private_env_refusal_stops_before_boot(self):
-        readme = read(ROOT / "README.md")
-        section = readme.split("## Quick start", 1)[1]
-        block = section.split("```bash", 1)[1].split("```", 1)[0].strip()
-        with tempfile.TemporaryDirectory() as tmp:
-            workdir = Path(tmp)
-            scripts = workdir / "scripts"
-            scripts.mkdir()
-            private_root = workdir / f"jepa-ids-uid{os.getuid()}"
-            private_root.mkdir()
-            os.chmod(private_root, 0o755)
-            real_private = SCRIPTS / "private-env.sh"
-            (scripts / "private-env.sh").write_text(
-                f'#!/usr/bin/env bash\nexec bash "{real_private}"\n',
-                encoding="utf-8",
-            )
-            calls = workdir / "calls.log"
-            for name in (
-                "boot.sh",
-                "install-rivet.sh",
-                "check.sh",
-                "smoke.sh",
-                "compare.sh",
-                "p0-controls.sh",
-                "event-controls.sh",
-                "representation-controls.sh",
-            ):
-                (scripts / name).write_text(
-                    f'#!/usr/bin/env bash\nprintf "%s\\n" "{name}" >> "{calls}"\n',
-                    encoding="utf-8",
-                )
-            result = subprocess.run(
-                ["bash", "-c", block],
-                cwd=workdir,
-                text=True,
-                capture_output=True,
-                env=clean_env(TMPDIR=str(workdir)),
-            )
-            output = result.stdout + result.stderr
-            self.assertNotEqual(0, result.returncode, output)
-            self.assertIn("insecure", output)
-            self.assertIn("Quick start stopped", output)
-            self.assertFalse(
-                calls.exists(),
-                "boot or a later quick-start command ran after private-env refusal",
-            )
-            self.assertIn('if root="$(bash scripts/private-env.sh)"; then', block)
-            self.assertNotIn('export JEPA_IDS_VENV="$(bash', block)
-            self.assertNotIn('export JEPA_IDS_TOOLS="$(bash', block)
+        sections = (
+            ("README.md", "## Quick start"),
+            ("docs/getting-started.md", "## Fastest local check"),
+            (
+                "docs/prototype-runbook.md",
+                "## Bootstrap, check, and synthetic smoke",
+            ),
+        )
+        for relative, heading in sections:
+            with self.subTest(document=relative):
+                document = read(ROOT / relative)
+                section = document.split(heading, 1)[1]
+                block = section.split("```bash", 1)[1].split("```", 1)[0].strip()
+                with tempfile.TemporaryDirectory() as tmp:
+                    workdir = Path(tmp)
+                    scripts = workdir / "scripts"
+                    scripts.mkdir()
+                    private_root = workdir / f"jepa-ids-uid{os.getuid()}"
+                    private_root.mkdir()
+                    os.chmod(private_root, 0o755)
+                    real_private = SCRIPTS / "private-env.sh"
+                    (scripts / "private-env.sh").write_text(
+                        f'#!/usr/bin/env bash\nexec bash "{real_private}"\n',
+                        encoding="utf-8",
+                    )
+                    calls = workdir / "calls.log"
+                    for name in (
+                        "boot.sh",
+                        "install-rivet.sh",
+                        "check.sh",
+                        "smoke.sh",
+                        "compare.sh",
+                        "p0-controls.sh",
+                        "event-controls.sh",
+                        "representation-controls.sh",
+                    ):
+                        (scripts / name).write_text(
+                            f'#!/usr/bin/env bash\nprintf "%s\\n" "{name}" >> "{calls}"\n',
+                            encoding="utf-8",
+                        )
+                    result = subprocess.run(
+                        ["bash", "-c", block],
+                        cwd=workdir,
+                        text=True,
+                        capture_output=True,
+                        env=clean_env(TMPDIR=str(workdir)),
+                    )
+                    output = result.stdout + result.stderr
+                    self.assertNotEqual(0, result.returncode, output)
+                    self.assertIn("insecure", output)
+                    self.assertIn("Quick start stopped", output)
+                    self.assertFalse(
+                        calls.exists(),
+                        "boot or a later quick-start command ran after private-env refusal",
+                    )
+                    self.assertIn(
+                        'if root="$(bash scripts/private-env.sh)"; then', block
+                    )
+                    self.assertNotIn('export JEPA_IDS_VENV="$(bash', block)
+                    self.assertNotIn('export JEPA_IDS_TOOLS="$(bash', block)
 
 
 class InstallerFailClosedTests(unittest.TestCase):

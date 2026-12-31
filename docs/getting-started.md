@@ -16,16 +16,21 @@ This repository contains a Rivet-native JEPA-IDS research backlog and a local ex
 From the repository root, with Python 3.12+ (supported range `>=3.12,<3.16`; CI tests 3.12, 3.13, 3.14, and 3.15) and Bash available:
 
 ```bash
-export JEPA_IDS_VENV="$(bash scripts/private-env.sh)/venv"
-export JEPA_IDS_TOOLS="$(bash scripts/private-env.sh)/tools"
-bash scripts/boot.sh
-bash scripts/install-rivet.sh
-export RIVET="$JEPA_IDS_TOOLS/rivet"
-bash scripts/check.sh
-bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+if root="$(bash scripts/private-env.sh)"; then
+  export JEPA_IDS_VENV="$root/venv"
+  export JEPA_IDS_TOOLS="$root/tools"
+  bash scripts/boot.sh
+  bash scripts/install-rivet.sh
+  export RIVET="$JEPA_IDS_TOOLS/rivet"
+  bash scripts/check.sh
+  bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+else
+  printf '%s\n' 'Quick start stopped: private-env.sh refused the environment' >&2
+  false
+fi
 ```
 
-The `export` lines are optional overrides; by default the environment lives in a private per-UID root (`${TMPDIR:-/tmp}/jepa-ids-uid$(id -u)`, mode 0700). `boot.sh` installs NumPy and PyTorch from the hashed per-interpreter locks in `locks/` via `scripts/install-python.sh` (`pip --require-hashes --only-binary=:all:`); no source build or floating install remains. Torch 2.16.0 has no macOS x86_64 wheel, so Intel Macs fail closed with a clear message.
+The environment exports derive from a private per-UID root (`${TMPDIR:-/tmp}/jepa-ids-uid$(id -u)`, mode 0700) only after `private-env.sh` succeeds; the quick start stops before `boot.sh` on refusal. `boot.sh` installs NumPy and PyTorch from the hashed per-interpreter locks in `locks/` via `scripts/install-python.sh` (`pip --require-hashes --only-binary=:all:`); no source build or floating install remains. Torch 2.16.0 has no macOS x86_64 wheel, so Intel Macs fail closed with a clear message.
 
 The last command really trains both smoke arms on deterministic synthetic data, evaluates the hashed run, and writes a comparison. It does not download reference data or start a service. Output directories must be absent or empty. See the runbook for device selection, Apple Silicon MPS limitations, and the explicitly gated reference-data path. Preserved outputs are summarized in `evidence/README.md`.
 
