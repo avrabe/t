@@ -109,6 +109,8 @@ Only the maximum step budget is shared across the controlled arms: early stoppin
 
 All arms use the same data and batch size, so completed steps differ in the same ratio. Per-seed test PR-AUC behind the means (seeds 42/43/44, from `representation-controls/metrics.json`): `temporal_target_multidepth` 1.000/0.516/1.000 with recall 1/0/1 — the 0.839 mean hides a failing seed (chief issue #18). The `temporal_jepa` predictor's effective rank is 1.04/1.76/1.60 from a latent size of 8; the fixture signal itself is near-one-dimensional, so low rank alone is not proof of collapse, but it conditions how the JEPA arms are read (chief issue #18).
 
+Per-seed test PR-AUC for the central arm (seeds 42/43/44, from `representation-controls/metrics.json`): `temporal_jepa` 1.000/0.788478/1.000 with recall 1.000/0.125/0.875 — the 0.929493 PR-AUC and 0.666667 recall means hide weak seed 43 (chief issue #18). The older optimizer-step-matched claims at `src/jepa_ids/representation.py:183` and `src/jepa_ids/runner.py:617` remain open in this documentation-only rework; changing them would also require reviewing the committed representation-audit comparison. No evidence data files are rewritten.
+
 The independent CPU audit reloaded every checkpoint, reproduced clean evidence, and evaluated clean/noise/covariate-drift/signal-suppression conditions at unchanged thresholds. Each cell below reports **recall / FPR / mean embedding cosine** across the three seeds.
 
 | Arm | Noise recall / FPR / cosine | Drift recall / FPR / cosine | Suppression recall / FPR / cosine |
