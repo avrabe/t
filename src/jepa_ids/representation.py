@@ -132,7 +132,7 @@ def build_representation_audit(run_dir, repo_root, clean_error_records=None):
             clean_error_records.append({
                 "arm": record["arm"],
                 "seed": int(record["seed"]),
-                "errors": errors,
+                "errors": sorted(errors),
             })
         clean_embeddings = _embed(model, clean_split, device, config["model"]["batch_size"])
         condition_results = {}

@@ -290,6 +290,8 @@ class RepresentationControlTests(unittest.TestCase):
             measured = measure_representation_audit(output, ROOT)
             self.assertEqual("MEASURED", measured["result"], json.dumps(measured["comparison_errors"], indent=2))
             self.assertGreaterEqual(len(measured["clean_error_records"]), 1)
+            for clean_record in measured["clean_error_records"]:
+                self.assertEqual(sorted(clean_record["errors"]), clean_record["errors"])
             self.assertTrue(measured["value_differences"])
             self.assertGreater(measured["maxima"]["score"]["value"], 0.0)
             self.assertEqual(384, measured["prediction_rows_compared"])
