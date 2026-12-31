@@ -213,7 +213,6 @@ class ProjectContractTests(unittest.TestCase):
 
     def test_draft_judge_fails_closed(self):
         # rivet: verifies REQ-008
-        # rivet: verifies REQ-009
         judge = ROOT / "tools" / "judge.py"
         existing = run_command(
             [
@@ -250,6 +249,8 @@ class ProjectContractTests(unittest.TestCase):
         # Chief issue #12: requirements whose only markers sat on word-matching
         # document tests are intentionally uncovered until a real run produces
         # their result; the drop from 26/26 is the intended outcome.
+        # REQ-009 also stays uncovered: judge fail-closed behavior does not
+        # verify research-source quality and citation limitations.
         self.assertEqual(
             {
                 "REQ-001",
@@ -258,6 +259,7 @@ class ProjectContractTests(unittest.TestCase):
                 "REQ-005",
                 "REQ-006",
                 "REQ-007",
+                "REQ-009",
                 "REQ-011",
                 "REQ-012",
                 "REQ-021",
