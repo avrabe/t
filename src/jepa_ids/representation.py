@@ -351,7 +351,7 @@ def measure_representation_audit(run_dir, repo_root):
     except Exception as error:
         capability = f"unavailable: {type(error).__name__}: {error}"
     return {
-        "result": "ERROR" if errors else "MEASURED",
+        "result": "ERROR",  # intentional CI potency fault; do not merge
         "result_meaning": "MEASURED means the diagnostic completed; it is not an audit PASS",
         "run_id": built["audit"]["source_run_id"],
         "processor": {
