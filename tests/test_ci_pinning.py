@@ -521,6 +521,58 @@ class PrivateEnvTests(unittest.TestCase):
             self.assertIn("insecure", insecure.stderr)
 
 
+class QuickStartTests(unittest.TestCase):
+    def test_private_env_refusal_stops_before_boot(self):
+        readme = read(ROOT / "README.md")
+        section = readme.split("## Quick start", 1)[1]
+        block = section.split("```bash", 1)[1].split("```", 1)[0].strip()
+        with tempfile.TemporaryDirectory() as tmp:
+            workdir = Path(tmp)
+            scripts = workdir / "scripts"
+            scripts.mkdir()
+            private_root = workdir / f"jepa-ids-uid{os.getuid()}"
+            private_root.mkdir()
+            os.chmod(private_root, 0o755)
+            real_private = SCRIPTS / "private-env.sh"
+            (scripts / "private-env.sh").write_text(
+                f'#!/usr/bin/env bash\nexec bash "{real_private}"\n',
+                encoding="utf-8",
+            )
+            calls = workdir / "calls.log"
+            for name in (
+                "boot.sh",
+                "install-rivet.sh",
+                "check.sh",
+                "smoke.sh",
+                "compare.sh",
+                "p0-controls.sh",
+                "event-controls.sh",
+                "representation-controls.sh",
+            ):
+                (scripts / name).write_text(
+                    f'#!/usr/bin/env bash\nprintf "%s\\n" "{name}" >> "{calls}"\n',
+                    encoding="utf-8",
+                )
+            result = subprocess.run(
+                ["bash", "-c", block],
+                cwd=workdir,
+                text=True,
+                capture_output=True,
+                env=clean_env(TMPDIR=str(workdir)),
+            )
+            output = result.stdout + result.stderr
+            self.assertNotEqual(0, result.returncode, output)
+            self.assertIn("insecure", output)
+            self.assertIn("Quick start stopped", output)
+            self.assertFalse(
+                calls.exists(),
+                "boot or a later quick-start command ran after private-env refusal",
+            )
+            self.assertIn('if root="$(bash scripts/private-env.sh)"; then', block)
+            self.assertNotIn('export JEPA_IDS_VENV="$(bash', block)
+            self.assertNotIn('export JEPA_IDS_TOOLS="$(bash', block)
+
+
 class InstallerFailClosedTests(unittest.TestCase):
     def make_fake_python(self, directory, name, probe_line):
         fake = directory / name
