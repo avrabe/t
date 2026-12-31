@@ -45,6 +45,21 @@ jobs:
           tar -xzf rivet-v0.44.1-x86_64-unknown-linux-gnu.tar.gz
           ./rivet --version
           echo "RIVET=$RUNNER_TEMP/rivet/rivet" >> "$GITHUB_ENV"
+      - name: Plant one-leg contract faults (intentional potency control)
+        if: matrix.python-version == '3.12'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          workflow = Path('.github/workflows/verify.yml')
+          text = workflow.read_text()
+          assert text.count('fail-fast: false') == 1
+          workflow.write_text(text.replace('fail-fast: false', 'fail-fast: true', 1))
+          document = Path('docs/getting-started.md')
+          text = document.read_text()
+          guard = 'if root="$(bash scripts/private-env.sh)"; then'
+          assert text.count(guard) == 1
+          document.write_text(text.replace(guard, 'if true; then', 1))
+          PY
       - name: Run config, tests, and Rivet oracles
         run: JEPA_IDS_PYTHON=python3 scripts/check.sh
       - name: Run synthetic training and evidence smoke
