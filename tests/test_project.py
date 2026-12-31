@@ -213,7 +213,6 @@ class ProjectContractTests(unittest.TestCase):
 
     def test_draft_judge_fails_closed(self):
         # rivet: verifies REQ-008
-        # rivet: verifies REQ-009
         judge = ROOT / "tools" / "judge.py"
         existing = run_command(
             [
