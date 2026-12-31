@@ -10,3 +10,11 @@ env/
 build/
 dist/
 .DS_Store
+
+# Data files and run output outside evidence/ must not be committed accidentally.
+*.csv
+run-output/
+run-outputs/
+runs/
+# Project evidence remains tracked, including CSVs and run directories.
+!evidence/**
