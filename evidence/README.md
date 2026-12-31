@@ -95,7 +95,7 @@ Event metadata and campaign metrics are recomputed from the 1,728 saved predicti
 
 ## Eight-arm CPU representation controls
 
-Clean run `1f1da98312d7b74f` was produced at `9ccea6a21335a914bcdace87337e4a74b4efab72` with `dirty: false`. It used 96 train, 32 validation, 32 calibration, and 32 test windows, six synthetic capture groups, three grouped software fixtures, and model seeds 42/43/44 on one fixed dataset. Thresholds were selected on calibration with the explicit zero minimum-recall smoke exception. Tables report arithmetic means across model seeds, not grouped repeated-split uncertainty. Controlled temporal objective arms share architecture and the same maximum training budget; completed epochs and steps are not matched, and exact wall-clock/FLOP matching is not claimed (`representation-controls/metrics.json`; chief issue #16). Latent-zero is an explicit skipped-pretext control, and supervised/random arms are context only.
+Clean run `1f1da98312d7b74f` was produced at `9ccea6a21335a914bcdace87337e4a74b4efab72` with `dirty: false`. It used 96 train, 32 validation, 32 calibration, and 32 test windows, six synthetic capture groups, three grouped software fixtures, and model seeds 42/43/44 on one fixed dataset. Thresholds were selected on calibration with the explicit zero minimum-recall smoke exception. Tables report arithmetic means across model seeds, not grouped repeated-split uncertainty. Controlled temporal objective arms share architecture, the maximum epoch budget, and plateau settings; early stopping is applied independently to each arm's loss history, so completed epochs and steps are not matched. Exact wall-clock/FLOP matching is not claimed (`representation-controls/metrics.json`; chief issue #16). Latent-zero is an explicit skipped-pretext control, and supervised/random arms are context only.
 
 | Arm | Total / trainable parameters | Mean test PR-AUC | Mean test recall | Mean test FPR | Mean test FP / 10k benign |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -108,7 +108,7 @@ Clean run `1f1da98312d7b74f` was produced at `9ccea6a21335a914bcdace87337e4a74b4
 | `temporal_target_intermediate` | 441 / 9 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
 | `temporal_target_multidepth` | 441 / 9 | 0.838568 | 0.666667 | 0.000000 | 0.000000 |
 
-Only the maximum training budget is shared; early stopping is configured per arm (`plateau_patience: 3`). Completed pretraining epochs differ for several arms, while `temporal_value_only` completes 12 epochs for seeds 42/43/44 with `stopped_early: false` (`representation-controls/metrics.json`; chief issue #16). Completed pretrain epochs (maximum budget 12; `representation-controls/metrics.json`):
+The controlled temporal objective arms share the maximum epoch budget and plateau settings; early stopping is applied independently to each arm's loss history. Completed pretraining epochs differ for several arms, while `temporal_value_only` completes 12 epochs for seeds 42/43/44 with `stopped_early: false` (`representation-controls/metrics.json`; chief issue #16). Completed pretrain epochs (maximum budget 12; `representation-controls/metrics.json`):
 
 | Arm | Seed 42 | Seed 43 | Seed 44 |
 | --- | ---: | ---: | ---: |

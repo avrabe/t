@@ -44,7 +44,7 @@ The current fixture has zero exact vector overlap, overlapping synthetic source 
 - an explicit skipped-pretext latent-zero control;
 - supervised and random-frozen context arms that are not represented as compute-matched controls.
 
-Controlled temporal objective arms share architecture, data, seeds, and the same maximum training budget; completed epochs and steps are not matched. Exact wall-clock and FLOP matching is **not** claimed; measured seconds and parameter counts are preserved. These runs do not execute or freeze EXP-002, EXP-003, EXP-005, or Phase C.
+Controlled temporal objective arms share architecture, data, seeds, the maximum epoch budget, and plateau settings; early stopping is applied independently to each arm's loss history, so completed epochs and steps are not matched. Exact wall-clock and FLOP matching is **not** claimed; measured seconds and parameter counts are preserved. These runs do not execute or freeze EXP-002, EXP-003, EXP-005, or Phase C.
 
 ### Robustness and independent recomputation
 
