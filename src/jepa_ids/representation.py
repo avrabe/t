@@ -241,6 +241,19 @@ def _prediction_key(row):
     return str(row["arm"]), str(row["seed"]), str(row["condition"]), int(row["row_id"])
 
 
+def _processor_model():
+    try:
+        lines = Path("/proc/cpuinfo").read_text().splitlines()
+    except (OSError, UnicodeError):
+        lines = []
+    for line in lines:
+        if line.startswith("model name") and ":" in line:
+            value = line.split(":", 1)[1].strip()
+            if value:
+                return value
+    return platform.processor() or platform.machine() or "unknown"
+
+
 def measure_representation_audit(run_dir, repo_root):
     root = Path(run_dir).resolve()
     clean_error_records = []
@@ -344,6 +357,7 @@ def measure_representation_audit(run_dir, repo_root):
         "processor": {
             "machine": platform.machine(),
             "processor": platform.processor(),
+            "model": _processor_model(),
             "cpu_capability": capability,
         },
         "records_checked": len(built["audit"]["records"]),

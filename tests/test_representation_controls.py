@@ -255,6 +255,7 @@ class RepresentationControlTests(unittest.TestCase):
             write_representation_audit(output, ROOT)
             baseline = measure_representation_audit(output, ROOT)
             self.assertEqual("MEASURED", baseline["result"])
+            self.assertTrue(baseline["processor"]["model"])
             self.assertEqual(8, baseline["records_checked"])
             self.assertEqual(32, baseline["conditions_checked"])
             self.assertEqual(384, baseline["prediction_rows_compared"])

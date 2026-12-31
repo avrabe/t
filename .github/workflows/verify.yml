@@ -80,8 +80,13 @@ jobs:
           python3 -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls evidence/representation-controls --output "$RUNNER_TEMP/committed-comparison.md"
   measure:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [1, 2, 3, 4, 5, 6]
     env:
       JEPA_IDS_DEVICE: cpu
+      MEASURE_LEG: ${{ matrix.leg }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -92,6 +97,8 @@ jobs:
           python3 -m pip install --disable-pip-version-check --upgrade pip
           python3 -m pip install --disable-pip-version-check 'numpy>=1.26'
           python3 -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Record measurement leg
+        run: printf 'measure_leg=%s\n' "$MEASURE_LEG"
       - name: Measure committed representation evidence
         run: |
           python3 - <<'PY'
