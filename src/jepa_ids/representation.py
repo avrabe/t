@@ -254,6 +254,20 @@ def _processor_model():
     return platform.processor() or platform.machine() or "unknown"
 
 
+def representation_processor_metadata():
+    torch = _torch()
+    try:
+        capability = torch.backends.cpu.get_cpu_capability()
+    except Exception as error:
+        capability = f"unavailable: {type(error).__name__}: {error}"
+    return {
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+        "model": _processor_model(),
+        "cpu_capability": capability,
+    }
+
+
 def measure_representation_audit(run_dir, repo_root):
     root = Path(run_dir).resolve()
     clean_error_records = []
@@ -345,21 +359,11 @@ def measure_representation_audit(run_dir, repo_root):
     if not embedding_values_compared:
         errors.append("no embedding values compared")
 
-    torch = _torch()
-    try:
-        capability = torch.backends.cpu.get_cpu_capability()
-    except Exception as error:
-        capability = f"unavailable: {type(error).__name__}: {error}"
     return {
         "result": "ERROR" if errors else "MEASURED",
         "result_meaning": "MEASURED means the diagnostic completed; it is not an audit PASS",
         "run_id": built["audit"]["source_run_id"],
-        "processor": {
-            "machine": platform.machine(),
-            "processor": platform.processor(),
-            "model": _processor_model(),
-            "cpu_capability": capability,
-        },
+        "processor": representation_processor_metadata(),
         "records_checked": len(built["audit"]["records"]),
         "conditions_checked": sum(len(record["conditions"]) for record in built["audit"]["records"]),
         "prediction_rows_compared": predicted_rows_compared,

@@ -25,6 +25,13 @@ jobs:
           python3 -m pip install --disable-pip-version-check --upgrade pip
           python3 -m pip install --disable-pip-version-check 'numpy>=1.26'
           python3 -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Record processor for audit diagnostics
+        run: |
+          python3 - <<'PY'
+          import json
+          from jepa_ids.representation import representation_processor_metadata
+          print(json.dumps(representation_processor_metadata(), sort_keys=True))
+          PY
       - name: Install the pinned Rivet binary
         env:
           GH_TOKEN: ${{ github.token }}
