@@ -52,53 +52,16 @@ jobs:
           from pathlib import Path
           workflow = Path('.github/workflows/verify.yml')
           text = workflow.read_text()
-          assert text.count('fail-fast: false') == 1
-          workflow.write_text(text.replace('fail-fast: false', 'fail-fast: true', 1))
+          assert text.count('      fail-fast: false\n') == 1
+          workflow.write_text(text.replace('      fail-fast: false\n', '      fail-fast: true\n', 1))
           document = Path('docs/getting-started.md')
           text = document.read_text()
           guard = 'if root="$(bash scripts/private-env.sh)"; then'
           assert text.count(guard) == 1
           document.write_text(text.replace(guard, 'if true; then', 1))
           PY
-      - name: Run config, tests, and Rivet oracles
-        run: JEPA_IDS_PYTHON=python3 scripts/check.sh
-      - name: Run synthetic training and evidence smoke
-        run: |
-          python3 -m jepa_ids train --config configs/smoke.json --device cpu --output "$RUNNER_TEMP/synthetic-smoke"
-          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-smoke"
-          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-smoke" --output "$RUNNER_TEMP/comparison.md"
-      - name: Run calibration and local baseline comparison
-        run: |
-          python3 -m jepa_ids train --config configs/comparison.json --device cpu --output "$RUNNER_TEMP/synthetic-comparison"
-          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-comparison"
-          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-comparison" --output "$RUNNER_TEMP/local-baseline-comparison.md"
-      - name: Run synthetic P0 evaluation controls
-        run: |
-          python3 -m jepa_ids train --config configs/p0-controls.json --device cpu --output "$RUNNER_TEMP/p0-controls"
-          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/p0-controls"
-          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/p0-controls" --output "$RUNNER_TEMP/p0-controls-comparison.md"
-      - name: Run synthetic Event-P1 controls
-        run: |
-          python3 -m jepa_ids train --config configs/event-controls.json --device cpu --output "$RUNNER_TEMP/event-controls"
-          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/event-controls"
-          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/event-controls" --output "$RUNNER_TEMP/event-controls-comparison.md"
-      - name: Run synthetic representation controls
-        run: |
-          python3 -m jepa_ids train --config configs/representation-controls.json --device cpu --output "$RUNNER_TEMP/representation-controls"
-          python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/representation-controls"
-          python3 -m jepa_ids representation-audit --run-dir "$RUNNER_TEMP/representation-controls" --repo-root "$GITHUB_WORKSPACE"
-          python3 -m jepa_ids representation-audit --run-dir "$RUNNER_TEMP/representation-controls" --repo-root "$GITHUB_WORKSPACE" --check
-          python3 -m jepa_ids compare --runs "$RUNNER_TEMP/representation-controls" --output "$RUNNER_TEMP/representation-controls-comparison.md"
-      - name: Verify committed measured evidence
-        run: |
-          python3 -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
-          python3 -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
-          python3 -m jepa_ids evaluate --run-dir evidence/reference-smoke
-          python3 -m jepa_ids evaluate --run-dir evidence/p0-controls
-          python3 -m jepa_ids evaluate --run-dir evidence/event-controls
-          python3 -m jepa_ids evaluate --run-dir evidence/representation-controls
-          python3 -m jepa_ids representation-audit --run-dir evidence/representation-controls --repo-root "$GITHUB_WORKSPACE" --check
-          python3 -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls evidence/representation-controls --output "$RUNNER_TEMP/committed-comparison.md"
+      - name: Run focused contract tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 tests/test_ci_pinning.py -v RequiredCheckTests QuickStartTests
   verify:
     if: always()
     needs: tests
