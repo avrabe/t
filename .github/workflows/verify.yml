@@ -25,6 +25,7 @@ jobs:
           python3 -m pip install --disable-pip-version-check --upgrade pip
           python3 -m pip install --disable-pip-version-check 'numpy>=1.26'
           python3 -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+          (grep -m1 'model name' /proc/cpuinfo || uname -m) && python3 -c 'import torch; print("torch cpu capability:", torch.backends.cpu.get_cpu_capability())'
       - name: Install the pinned Rivet binary
         env:
           GH_TOKEN: ${{ github.token }}
