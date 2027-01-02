@@ -1,76 +1,34 @@
-# JEPA-IDS research baseline and local smoke prototype
+# argwohn
 
-A research prototype backlog for testing whether **Joint-Embedding Predictive Architecture (JEPA)** representations can improve network intrusion detection under temporal drift, unseen attack families, and a fixed operational false-alert budget.
+**Does a model that learns to predict its own hidden states (a JEPA) notice unseen attacks and future network traffic better than simpler detectors, at the same false-alert budget?**
 
-## Status
+We don't know yet. This repository holds the code, controls and evidence to find out. It is offline research software, not an intrusion detector you can deploy.
 
-This repository contains both a planning/evidence baseline and an executable **local software-smoke prototype**. It trains five local arms—linear, MLP, supervised temporal, frozen random temporal, and simplified temporal latent prediction—with separate validation/calibration threshold selection on deterministic synthetic data. A separate nine-arm P0 config adds trivial quantile/threshold controls, class weighting, random oversampling, grouped fixtures, collapse diagnostics, and matched value/latent-zero arms. The six-arm Event-P1 config adds synthetic single-event metadata, frequency/PCA/dependency controls, and separate event/campaign metrics. The CPU-only representation-control package adds shift/deduplication/granularity audits, hybrid and target-layer objectives, and checkpoint-reloaded robustness/embedding-drift comparisons. An explicitly approved, pinned reference subset remains available for smoke training.
+## What exists
 
-No operational detector has been validated, no research experiment has been frozen, and no state-of-the-art, drift-robustness, deployment, or autonomous-response claim is made. The temporal arm is not a full I-JEPA/V-JEPA implementation. Controlled representation arms share architecture, the maximum epoch budget, and plateau settings; early stopping is applied independently to each arm's loss history, so completed epochs and steps are not matched (per-seed epoch table in [evidence/README.md](evidence/README.md); chief issue #16). Some arms reach the budget without an early stop; exact wall-clock/FLOP matching and capacity-matched scientific ablations are not claimed.
+- A Python/PyTorch prototype that trains linear, MLP and temporal models, simple statistical controls, and a simplified temporal JEPA.
+- Checks that recompute saved results and look for data leakage.
+- Requirements, designs and draft experiments, linked with [Rivet](https://github.com/pulseengine/rivet).
 
-The research snapshot is dated **2026-12-29**. The current evidence does not establish LeCun-style JEPA as state of the art for intrusion detection. The project exists to test that hypothesis rather than assume it.
+## What is measured
 
-The [integrated follow-on plan](docs/integrated-runtime-research-plan.md) proposes a future **Rust-only target runtime** and thin Zwinger adapter for offline replay. No Rust runtime or Zwinger adapter is implemented yet; the current executable prototype remains Python/PyTorch offline research software, and the plan grants no new data, dependency, training, device, or deployment approval.
+Five small runs on synthetic data and one on 256 rows of the public CIC-IDS2017 data. From the synthetic comparison of eight models, three seeds each:
 
-Start with **[the prototype runbook](docs/prototype-runbook.md)** for exact bootstrap, check, synthetic training, approved reference training, evaluation, and comparison commands. **[Measured run evidence](evidence/README.md)** is under `evidence/`; each run directory can be verified without the source CSV.
+| Model | Mean PR-AUC | Mean recall | Mean recall with attack signal suppressed |
+| --- | ---: | ---: | ---: |
+| Supervised temporal | 1.000 | 1.000 | 0.063 |
+| Value prediction only | 1.000 | 1.000 | 0.000 |
+| Temporal JEPA | 0.929 | 0.667 | 0.021 |
 
-## Primary question
+In no saved run does the temporal JEPA beat the best supervised model. On the CIC rows it found none of the attacks. These runs test the software; they don't answer the question. All numbers, including weak seeds: [evidence](evidence/README.md).
 
-Does temporal JEPA improve detection of unseen attacks and future traffic at a pre-registered false-alert budget compared with strong supervised, self-supervised, and temporal baselines?
+## What isn't measured
 
-The project separates three claims that are often conflated:
-
-1. **Representation evidence:** whether latent prediction learns useful, stable features.
-2. **Detection evidence:** whether those features improve operational detection under held-out conditions.
-3. **Action-conditioned world-model evidence:** whether a model can predict consequences of defensive actions and support planning in a simulator.
-
-A positive result at one level is not evidence for the others.
-
-## Non-goals
-
-- Claiming that JEPA is already an IDS state-of-the-art method.
-- Treating a latent space, an autoencoder, or a contrastive acronym collision as proof of JEPA.
-- Using pixel or video generation as the definition of a world model.
-- Training or threshold tuning on the final test period, unseen attack families, or unseen networks.
-- Claiming autonomous response capability from a detector-only experiment.
-- Running response experiments against live infrastructure.
-- Claiming ISO 21434 or Automotive SPICE certification from the optional cybersecurity traceability artifacts.
-- Turning a small synthetic or label-stratified reference smoke into a benchmark, operational false-alert guarantee, or detection-delay measurement.
-
-## Repository map
-
-- `artifacts/requirements.yaml`: measurable research and engineering requirements.
-- `artifacts/design.yaml`: draft design decisions, planned features, and verification activities.
-- `artifacts/research.yaml`: academic references, technology evaluations, market findings, and company landscape records.
-- `artifacts/experiments.yaml`: draft pre-registration cards; none are frozen.
-- `artifacts/security.yaml`: a small optional threat-to-verification traceability chain.
-- `docs/research-landscape.md`: GEPA/JEPA terminology, AMI Labs timeline, company approaches, and IDS evidence.
-- `docs/research-2026-12-29.md`: prioritized modern JEPA/tabular-baseline evidence and the repaired data/split protocol.
-- `docs/research-event-level-2026-12-29.md`: event-versus-campaign label semantics, primary NIDS evidence, Event-P1 controls, and draft EXP-005.
-- `docs/research-biology-chemistry-2026-12-29.md`: biology/chemistry analogies, hybrid/target-layer controls, shift audits, robustness evidence, and kill rules.
-- `docs/release-plan-event-p1.md`: evidence-backed Rivet lifecycle states and the non-cuttable `v0.2.0-event-p1` planning scope; no tag or publication.
-- `docs/mawiflow-approval-plan.md`: metadata-first rights, hash, label, and split gates; no dataset download is approved.
-- `docs/external-baselines-approval-plan.md`: dependency, checkpoint-license, memory, and cost gates; no installation or checkpoint download is approved.
-- `docs/experiment-plan.md`: proposed splits, baselines, metrics, evidence package, and decision rules.
-- `docs/idea-backlog.md`: prioritized follow-up ideas and their falsification tests.
-- `docs/prototype-runbook.md`: exact next-agent commands, data protocol, evidence layout, costs, and limitations.
-- `docs/improvement-plan.md`: literature-informed next improvements, implementation status, and remaining approval gates.
-- `docs/integrated-runtime-research-plan.md`: proposed Rust-only runtime, Zwinger adapter, device matrix, dataset/baseline/pattern-lab approvals, Apple/PR #6 holds, and layered falsification regime; no implementation or new approval is granted.
-- `docs/agent-handoff.md`: reusable GitHub issue/PR template and safety rules for local/remote agent collaboration.
-- `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
-- `configs/`: deterministic synthetic, five-arm calibration comparison, nine-arm P0 controls, six-arm Event-P1 controls, CPU representation controls, and gated reference smoke configurations.
-- `references/cic-ids2017-smoke.json`: pinned source, hashes, subset selection, features, labels, and source holdouts; CSV data is not committed.
-- `scripts/`: isolated bootstrap, Rivet installation, checks, and synthetic/reference smoke helpers.
-- `evidence/`: complete measured smoke-run directories and descriptive comparisons, when present.
-- `tools/judge.py`: draft judge boundary; it is not an experiment result or an approved judge yet.
-- `schemas/`: vendored Rivet schema definitions pinned for repeatable validation.
-- `tests/`: standard-library project contracts plus requirement-linked training/evidence tests.
-- `locks/`: exact versions and hashes of all Python packages.
-- `.github/workflows/verify.yml`: locked Python/CPU-PyTorch setup on Python 3.12 to 3.15, pinned Rivet verification, tests, oracles, and synthetic train/evaluate/compare smoke.
+Representative real traffic, unseen attacks at a pre-registered false-alert budget, drift over time, detection delay, live use. All experiments are drafts. Current P0 head remains CPU-verified only.
 
 ## Quick start
 
-From the repository root with Python 3.12 to 3.15 and Bash:
+With Python 3.12 to 3.15 and Bash, from the repository root:
 
 ```bash
 export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
@@ -80,62 +38,15 @@ bash scripts/install-rivet.sh
 export RIVET="$JEPA_IDS_TOOLS/rivet"
 bash scripts/check.sh
 bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
-bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
-bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
-bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
-bash scripts/representation-controls.sh "${TMPDIR:-/tmp}/jepa-ids-representation-controls-output"
 ```
 
-Read-only reference auditing is available through `scripts/audit-reference.sh`; it requires the pinned manifest, exact data hash, and explicit real-data approval. It never trains a model.
+`check.sh` runs all checks; `smoke.sh` trains two small models on synthetic data.
 
-The smoke command trains the two legacy arms, evaluates saved evidence, and writes a comparison. The comparison command trains all five local arms with calibration-aware threshold selection. The P0 command runs the nine synthetic control arms, grouped fixtures, and validation-only representation diagnostics. The Event-P1 command runs six single-event-compatible arms over three seeds, hashes event metadata, and recomputes campaign metrics from saved predictions; it does not run temporal JEPA or claim streaming latency. The representation-control command runs CPU-only hybrid/target-layer arms, shift audits, and checkpoint-reloaded robustness comparisons; it does not run Phase C or claim exact compute matching. All use synthetic data by default and start no service. Reference-data training requires a separate explicit approval gate; see the runbook. Linux boot uses the dedicated CPU PyTorch index. macOS boot installs standard PyTorch and can select MPS when available, but MPS execution is untested in the original Linux environment. [Issue #2](https://github.com/avrabe/t/issues/2) now reports one Mac mini M4 MPS run at an older base SHA; the current P0 HEAD remains CPU-verified only. Event-P1 evidence is also Linux CPU-only pending exact-SHA Mac validation.
+## More
 
-## Agent handoffs
+- [Getting started](docs/getting-started.md), [runbook](docs/prototype-runbook.md), [repository map and limits](docs/repository-map.md)
+- Plans: [experiments](docs/experiment-plan.md), [Event-P1](docs/release-plan-event-p1.md), [runtime](docs/integrated-runtime-research-plan.md), [MAWIFlow data](docs/mawiflow-approval-plan.md), [external baselines](docs/external-baselines-approval-plan.md)
+- Research: [December 2026](docs/research-2026-12-29.md), [events](docs/research-event-level-2026-12-29.md), [biology and chemistry](docs/research-biology-chemistry-2026-12-29.md)
+- [Contributing](CONTRIBUTING.md), [agent handoffs](docs/agent-handoff.md)
 
-Local and remote agents collaborate through separate GitHub branches and issue/PR comments. Use the **[agent-handoff guide](docs/agent-handoff.md)** for the reusable template, exact-base-SHA recording, one-writer rule, and safety boundaries. A human triggers each handoff; neither agent is assumed to have a background listener.
-
-## Rivet baseline
-
-The project was initialized with **Rivet 0.44.1** and the additive `common`, `dev`, `cybersecurity`, `research`, and `experiment` schemas. The schemas are vendored so validation does not silently change when the binary changes.
-
-With `rivet` on `PATH`, run:
-
-```bash
-rivet validate
-rivet list
-rivet stats
-```
-
-## Verification
-
-`scripts/check.sh` runs the effective config/hardware/data checks, all unit and project-contract tests, verification of all six committed evidence directories, independent representation-audit recomputation, and:
-
-```bash
-"$RIVET" validate
-"$RIVET" check bidirectional
-"$RIVET" check gaps-json
-"$RIVET" coverage --strict-empty
-"$RIVET" coverage --tests
-```
-
-Set `RIVET=/absolute/path/to/rivet` if the binary is not on `PATH`, and `JEPA_IDS_PYTHON=/path/to/python` if not using the boot environment. The suite checks artifact graph integrity, draft experiment-card contracts, temporal holdout plans, baseline and metric coverage, evidence cautions, safety gates, security traceability, fail-closed draft-judge behavior, real multi-arm training, deterministic data, validation/calibration-only thresholds, duplicate/overlap/window audits, per-family and false-alert metrics, checkpoint/evidence tamper detection, and real-data/device gates.
-
-Rivet checks artifact shape, required fields, links, and graph integrity. It does **not** check whether a requirement is valuable, whether a dataset label is correct, whether an experiment is safe, or whether a linked test actually exists. Human review and real evidence remain necessary. CI runs the same gates plus a synthetic training/evidence smoke; it does not use reference data.
-
-## Experiment gate
-
-The cards in `artifacts/experiments.yaml` are intentionally `draft`. Before any card is frozen:
-
-- approve representative data and its labels;
-- commit the exact arm configurations;
-- implement and review the judge;
-- hash the held-out data and evidence inputs;
-- confirm that the split prevents temporal, attack-family, and entity leakage;
-- pre-register capacity/compute-matched baselines, multiple seeds, and operational metrics;
-- commit the card and configuration, then create the required Git tag through the Rivet workflow.
-
-Do not edit a frozen card. A changed hypothesis or added seed requires a new card linked with `supersedes`.
-
-## First useful milestone
-
-Use the smoke prototype to verify a fresh-clone bootstrap and preserve its measured positive, negative, and inconclusive outputs. This does **not** complete `EXP-001` or `EXP-002`. Complete `EXP-001` (representative data/label audit and baseline reproduction) before running `EXP-002` (temporal JEPA comparison). A negative, inconclusive, or boundary result is useful evidence and must be preserved with the same rigor as a positive result.
+Apache-2.0, see [LICENSE](LICENSE).

@@ -4,7 +4,7 @@ This repository contains a Rivet-native JEPA-IDS research backlog and a local ex
 
 ## Read first
 
-1. `README.md` for the research question, current status, and non-goals.
+1. `README.md` for the research question and current status, `docs/repository-map.md` for limits and non-goals.
 2. `docs/prototype-runbook.md` for exact next-agent bootstrap, training, reference-data, evidence, and comparison commands.
 3. `docs/improvement-plan.md` for implemented data-quality safeguards and deferred approval gates.
 4. `docs/research-landscape.md` for the dated research snapshot and source limitations.
