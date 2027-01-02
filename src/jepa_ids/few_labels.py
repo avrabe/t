@@ -36,8 +36,8 @@ LABEL_COUNTS = (100, 300, 1000)
 PRETRAIN = {"batch": 128, "max_epochs": 300, "window": 10, "change": 0.01}
 LABELLED = {"batch": 32, "max_epochs": 1000, "patience": 50}
 DEVELOPMENT_SEEDS = (31, 32, 33)
-LEARNING_RATES = (0.001, 0.003, 0.01)
-COLLAPSE_WEIGHTS = (0.01, 0.1, 1.0)
+LEARNING_RATES = (0.001, 0.003, 0.01, 0.03, 0.1)
+COLLAPSE_WEIGHTS = (0.01, 0.1, 1.0, 3.0, 10.0)
 JEPA_LEARNING_RATE = 0.003
 TARGET_MOMENTUM = 0.95
 # arm: (what it predicts before the labels, which windows it sees, what the labels train)
@@ -51,6 +51,10 @@ NETWORK_ARMS = {
     "jepa_shuffled_past": ("hidden", "shuffled", "all"),
 }
 FIXTURE_ARMS = ("supervised_mlp", "last_event_mlp", "shuffled_past_mlp", "one_value_threshold", "answer_canary_mlp")
+
+
+class LossNotFinite(GateError):
+    """Training ran away. In development this loses the value that was tried."""
 
 
 def _layers(inputs, hidden, outputs):
@@ -130,7 +134,7 @@ def pretrain(network, kind, windows, validation, seed, learning_rate, collapse_w
         with torch.no_grad():
             losses.append(float(pretext_loss(network, target, validation, collapse_weight)))
         if not np.isfinite(losses[-1]):
-            raise GateError(f"Pre-training on {kind} seed {seed} gave a loss that isn't finite")
+            raise LossNotFinite(f"Pre-training on {kind} seed {seed} gave a loss that isn't finite")
     with torch.no_grad():
         spread = network.encoder(validation).std(dim=(0, 1)).tolist()
     return {"epochs": len(losses), "steps": steps, "at_maximum": not has_settled(losses), "loss": losses, "hidden_spread": spread}
@@ -152,7 +156,7 @@ def train_with_labels(network, x, y, seed, learning_rate):
         with torch.no_grad():
             losses.append(float(loss_function(network(held_x), held_y)))
         if not np.isfinite(losses[-1]):
-            raise GateError(f"Training with labels, seed {seed}, gave a loss that isn't finite")
+            raise LossNotFinite(f"Training with labels, seed {seed}, gave a loss that isn't finite")
         if kept is None or losses[-1] < losses[best - 1]:
             best, kept = len(losses), copy.deepcopy(network.state_dict())
     network.load_state_dict(kept)
@@ -231,16 +235,24 @@ def develop():
             table[value] = []
             for seed in DEVELOPMENT_SEEDS:
                 data = Seed(seed, {**settings, name: value})
-                start, before = data.prepared(arm)
                 x = data.windows(NETWORK_ARMS[arm][1])
-                model, record = data.fit(arm, start, x, 300)
+                try:
+                    start, before = data.prepared(arm)
+                    model, record = data.fit(arm, start, x, 300)
+                except LossNotFinite as error:
+                    table[value].append({"seed": seed, "lost": str(error)})
+                    print(name, value, error, flush=True)
+                    continue
                 result = {"seed": seed, "validation_pr": float(average_precision(data.y["validation"], scores(model, x["validation"]))),
                           "epochs": record["epochs"], "at_maximum": record["at_maximum"]}
                 if before:
                     result["pretraining"] = {key: before[key] for key in ("epochs", "at_maximum", "hidden_spread")}
                 table[value].append(result)
                 print(name, value, json.dumps(result), flush=True)
-        best = max(values, key=lambda value: (np.mean([row["validation_pr"] for row in table[value]]), -value))
+        finished = [value for value in values if not any("lost" in row for row in table[value])]
+        if not finished:
+            raise GateError(f"No value of {name} gave a finite loss")
+        best = max(finished, key=lambda value: (np.mean([row["validation_pr"] for row in table[value]]), -value))
         return best, {str(value): rows for value, rows in table.items()}
 
     settings, tables = {"values_learning_rate": 0.003, "collapse_weight": 0.01}, {}

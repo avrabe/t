@@ -139,6 +139,32 @@ class NetworkTests(unittest.TestCase):
             loss = torch.nn.functional.binary_cross_entropy_with_logits(network(self.x[held]), labels[held])
         self.assertAlmostEqual(min(record["loss"]), float(loss), places=6)
 
+    def test_development_keeps_the_best_finished_value(self):
+        quality = {0.001: 0.3, 0.003: 0.4, 0.01: 0.6, 0.03: 0.5, 0.1: 0.9}
+
+        class FakeSeed:
+            y = {"validation": np.array([0, 1])}
+
+            def __init__(self, seed, settings):
+                self.seed, self.rate = seed, settings.get("label_learning_rate")
+
+            def prepared(self, arm):
+                return None, None
+
+            def windows(self, kind):
+                return {"validation": None}
+
+            def fit(self, arm, start, x, count):
+                if self.rate == 0.1 and self.seed == 32:
+                    raise few_labels.LossNotFinite("ran away")
+                return quality[self.rate], {"epochs": 1, "at_maximum": False}
+
+        with mock.patch.object(few_labels, "Seed", FakeSeed), mock.patch.object(few_labels, "scores", lambda model, x: model), \
+                mock.patch.object(few_labels, "average_precision", lambda y, score: score), contextlib.redirect_stdout(io.StringIO()):
+            result = few_labels.develop()
+        self.assertEqual(0.01, result["settings"]["label_learning_rate"])
+        self.assertEqual("ran away", result["tried"]["label_learning_rate"]["0.1"][1]["lost"])
+
     def test_a_short_run_end_to_end(self):
         short = [mock.patch.dict(few_labels.PRETRAIN, max_epochs=1), mock.patch.dict(few_labels.LABELLED, max_epochs=2),
                  mock.patch.object(few_labels, "LABEL_COUNTS", (100,)), mock.patch.object(few_labels, "FULL_LABEL_SEEDS", ())]
