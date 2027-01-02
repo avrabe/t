@@ -21,6 +21,24 @@ last digits, so scores and embeddings are compared within measured limits
 exactly. If this step is red, treat it as a finding; don't widen a limit to get
 it green.
 
+## Feature loop: what applies here
+
+The PulseEngine feature loop is written for repositories that ship WebAssembly
+components. This one is a Python research prototype, so these steps don't apply.
+A pull request needn't list them again, and must not suggest that they ran:
+
+| Step | Why not here | What applies instead |
+| --- | --- | --- |
+| varve pin | no `varve.toml` | Python packages pinned by hash in `locks/`, Rivet by version and hash in `scripts/install-rivet.sh` |
+| spar model, WIT from it | no `.aadl` or `.wit` files | design decisions in `artifacts/` |
+| witness (MC/DC) | no Wasm component | unit tests and planted faults; no MC/DC is measured |
+| sigil signature | no released artifact | hashes in the run manifests; nothing is signed |
+
+Everything else applies: a requirement in `artifacts/`, a test linked to it with
+`# rivet: verifies REQ-…` and seen red without the change, and a green
+`scripts/check.sh`. When one of the missing things arrives, its step applies and
+its row goes.
+
 ## Agent collaboration
 
 Agent collaboration follows `docs/agent-handoff.md`: one writer per branch,
