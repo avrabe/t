@@ -28,7 +28,7 @@ Representative real traffic, unseen attacks at a pre-registered false-alert budg
 
 ## Quick start
 
-With Python and Bash, from the repository root:
+With Python 3.12 to 3.15 and Bash, from the repository root:
 
 ```bash
 export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"

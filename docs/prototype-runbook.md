@@ -17,7 +17,7 @@ Work locally. Do not start a public service, tunnel, broad listener, live-networ
 
 ## Bootstrap, check, and synthetic smoke
 
-Requirements: Bash, Git, Python 3.10 or newer, and network access for the initial Python/Rivet downloads. On macOS, set `PYTHON` to the desired Python 3 executable if `python3` is not on `PATH`.
+Requirements: Bash, Git, Python 3.12 to 3.15, and network access for the initial Python/Rivet downloads. On macOS, set `PYTHON` to the desired Python 3 executable if `python3` is not on `PATH`.
 
 Run from the repository root:
 
@@ -34,7 +34,7 @@ bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
 bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
 ```
 
-`boot.sh` creates an isolated virtual environment, installs NumPy and PyTorch, and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
+`boot.sh` creates an isolated virtual environment, installs the NumPy and PyTorch versions locked in `locks/`, and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
 
 `check.sh` validates the synthetic config and hardware, runs all unit/contract tests, verifies the committed evidence directories, and executes these Rivet oracles:
 

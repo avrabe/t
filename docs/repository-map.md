@@ -77,4 +77,5 @@ Paths are relative to the repository root.
 - `tools/judge.py`: draft judge boundary; it is not an experiment result or an approved judge yet.
 - `schemas/`: vendored Rivet schema definitions pinned for repeatable validation.
 - `tests/`: standard-library project contracts plus requirement-linked training/evidence tests.
-- `.github/workflows/verify.yml`: Python/CPU-PyTorch setup, pinned Rivet verification, tests, oracles, and synthetic train/evaluate/compare smoke.
+- `locks/`: exact versions and hashes of all Python packages.
+- `.github/workflows/verify.yml`: locked Python/CPU-PyTorch setup on Python 3.12 to 3.15, pinned Rivet verification, tests, oracles, and synthetic train/evaluate/compare smoke.

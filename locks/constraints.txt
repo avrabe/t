@@ -1,0 +1,5 @@
+# Transitive constraint: uv 0.13.13 emitted only the host macOS wheel hash
+# for MarkupSafe 3.0.3 in this universal resolution (root cause not determined).
+# MarkupSafe 3.0.4 supports Python >=3.9 and emitted complete artifact hashes
+# for every supported interpreter in clean-room candidate verification.
+markupsafe==3.0.4

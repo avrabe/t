@@ -13,18 +13,22 @@ env:
   PYTHONDONTWRITEBYTECODE: 1
 
 jobs:
-  verify:
+  tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13', '3.14', '3.15']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
       - name: Install Python dependencies
+        id: python
         run: |
-          python3 -m pip install --disable-pip-version-check --upgrade pip
-          python3 -m pip install --disable-pip-version-check 'numpy>=1.26'
-          python3 -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+          bash scripts/install-python.sh python3
           (grep -m1 'model name' /proc/cpuinfo || uname -m) && python3 -c 'import torch; print("torch cpu capability:", torch.backends.cpu.get_cpu_capability())'
       - name: Install the pinned Rivet binary
         env:
@@ -40,42 +44,78 @@ jobs:
           tar -xzf rivet-v0.44.1-x86_64-unknown-linux-gnu.tar.gz
           ./rivet --version
           echo "RIVET=$RUNNER_TEMP/rivet/rivet" >> "$GITHUB_ENV"
-      - name: Run config, tests, and Rivet oracles
-        run: JEPA_IDS_PYTHON=python3 scripts/check.sh
+      # From here on every check runs even if an earlier one failed. One failed
+      # step is enough to make the job red.
+      - name: Check configs
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: JEPA_IDS_PYTHON=python3 scripts/check.sh config
+      - name: Run unit tests
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: JEPA_IDS_PYTHON=python3 scripts/check.sh tests
+      - name: Check committed evidence
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: JEPA_IDS_PYTHON=python3 scripts/check.sh evidence
+      - name: Audit committed representation evidence
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: JEPA_IDS_PYTHON=python3 scripts/check.sh audit
+      - name: Compare committed evidence
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: JEPA_IDS_PYTHON=python3 scripts/check.sh compare
+      - name: Run Rivet oracles
+        if: ${{ !cancelled() }}
+        run: scripts/check.sh rivet
+      - name: Check shell scripts
+        if: ${{ !cancelled() }}
+        run: shellcheck scripts/*.sh
       - name: Run synthetic training and evidence smoke
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |
           python3 -m jepa_ids train --config configs/smoke.json --device cpu --output "$RUNNER_TEMP/synthetic-smoke"
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-smoke"
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-smoke" --output "$RUNNER_TEMP/comparison.md"
       - name: Run calibration and local baseline comparison
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |
           python3 -m jepa_ids train --config configs/comparison.json --device cpu --output "$RUNNER_TEMP/synthetic-comparison"
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-comparison"
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-comparison" --output "$RUNNER_TEMP/local-baseline-comparison.md"
       - name: Run synthetic P0 evaluation controls
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |
           python3 -m jepa_ids train --config configs/p0-controls.json --device cpu --output "$RUNNER_TEMP/p0-controls"
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/p0-controls"
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/p0-controls" --output "$RUNNER_TEMP/p0-controls-comparison.md"
       - name: Run synthetic Event-P1 controls
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |
           python3 -m jepa_ids train --config configs/event-controls.json --device cpu --output "$RUNNER_TEMP/event-controls"
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/event-controls"
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/event-controls" --output "$RUNNER_TEMP/event-controls-comparison.md"
       - name: Run synthetic representation controls
+        id: representation
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |
           python3 -m jepa_ids train --config configs/representation-controls.json --device cpu --output "$RUNNER_TEMP/representation-controls"
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/representation-controls"
+      - name: Audit synthetic representation controls
+        if: ${{ !cancelled() && steps.representation.outcome == 'success' }}
+        run: |
           python3 -m jepa_ids representation-audit --run-dir "$RUNNER_TEMP/representation-controls" --repo-root "$GITHUB_WORKSPACE"
           python3 -m jepa_ids representation-audit --run-dir "$RUNNER_TEMP/representation-controls" --repo-root "$GITHUB_WORKSPACE" --check
+      - name: Compare synthetic representation controls
+        if: ${{ !cancelled() && steps.representation.outcome == 'success' }}
+        run: |
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/representation-controls" --output "$RUNNER_TEMP/representation-controls-comparison.md"
       - name: Verify committed measured evidence
-        run: |
-          python3 -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
-          python3 -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
-          python3 -m jepa_ids evaluate --run-dir evidence/reference-smoke
-          python3 -m jepa_ids evaluate --run-dir evidence/p0-controls
-          python3 -m jepa_ids evaluate --run-dir evidence/event-controls
-          python3 -m jepa_ids evaluate --run-dir evidence/representation-controls
-          python3 -m jepa_ids representation-audit --run-dir evidence/representation-controls --repo-root "$GITHUB_WORKSPACE" --check
-          python3 -m jepa_ids compare --runs evidence/synthetic-smoke evidence/synthetic-comparison evidence/reference-smoke evidence/p0-controls evidence/event-controls evidence/representation-controls --output "$RUNNER_TEMP/committed-comparison.md"
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: JEPA_IDS_PYTHON=python3 scripts/check.sh evidence audit compare
+
+  # The branch rule requires a check called "verify". It is green only if all
+  # four Python versions are.
+  verify:
+    if: always()
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.tests.result }}" = "success"

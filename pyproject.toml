@@ -1,18 +1,20 @@
 [build-system]
-requires = ["setuptools>=77.0.3"]
+requires = ["setuptools==78.1.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "jepa-ids"
 version = "0.1.0"
 description = "Local software smoke prototype for JEPA-style network intrusion detection research"
-license = "Apache-2.0"
-license-files = ["LICENSE"]
-requires-python = ">=3.10"
-dependencies = ["numpy>=1.26"]
+requires-python = ">=3.12,<3.16"
+dependencies = ["numpy==2.6.0"]
 
 [project.optional-dependencies]
-training = ["torch>=2.2"]
+training = [
+    "torch==2.16.0+cpu; sys_platform == 'linux'",
+    "torch==2.16.0; sys_platform == 'darwin'",
+    "torch==2.16.0+cpu; sys_platform == 'win32'",
+]
 
 [project.scripts]
 jepa-ids = "jepa_ids.cli:main"
