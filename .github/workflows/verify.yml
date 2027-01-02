@@ -74,11 +74,15 @@ jobs:
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-smoke"
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-smoke" --output "$RUNNER_TEMP/comparison.md"
       - name: Run calibration and local baseline comparison
+        id: comparison
         if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |
           python3 -m jepa_ids train --config configs/comparison.json --device cpu --output "$RUNNER_TEMP/synthetic-comparison"
           python3 -m jepa_ids evaluate --run-dir "$RUNNER_TEMP/synthetic-comparison"
           python3 -m jepa_ids compare --runs "$RUNNER_TEMP/synthetic-comparison" --output "$RUNNER_TEMP/local-baseline-comparison.md"
+      - name: Check that the models learned
+        if: ${{ !cancelled() && steps.comparison.outcome == 'success' }}
+        run: JEPA_IDS_PYTHON=python3 scripts/learning-check.sh "$RUNNER_TEMP/synthetic-comparison"
       - name: Run synthetic P0 evaluation controls
         if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |

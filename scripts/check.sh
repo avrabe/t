@@ -41,6 +41,7 @@ part_evidence() {
 
 part_audit() {
   run "$PYTHON" -m jepa_ids representation-audit --run-dir evidence/representation-controls --repo-root "$ROOT" --check
+  JEPA_IDS_PYTHON="$PYTHON" run scripts/learning-check.sh evidence/synthetic-comparison
 }
 
 part_compare() {

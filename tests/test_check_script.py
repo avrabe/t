@@ -49,7 +49,7 @@ class CheckScriptTests(unittest.TestCase):
         result, calls = self.run_check()
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual([(part, "PASS") for part in PARTS], self.results(result))
-        self.assertEqual(17, len(calls))
+        self.assertEqual(18, len(calls))
 
     def test_each_red_part_is_named_and_hides_nothing(self):
         _, all_calls = self.run_check()
@@ -74,7 +74,7 @@ class CheckScriptTests(unittest.TestCase):
         result, calls = self.run_check("representation-audit", ["audit", "compare"])
         self.assertEqual(1, result.returncode)
         self.assertEqual([("audit", "FAIL"), ("compare", "PASS")], self.results(result))
-        self.assertEqual(2, len(calls))
+        self.assertEqual(3, len(calls))
         result, calls = self.run_check(parts=["audit", "no-such-part"])
         self.assertEqual(2, result.returncode)
         self.assertEqual([], calls)
@@ -85,7 +85,7 @@ class CheckScriptTests(unittest.TestCase):
         setup, checks = workflow.split("      - name: Check configs\n")
         self.assertIn("        id: python\n", setup)
         steps = ("      - name: Check configs\n" + checks).split("      - name: ")[1:]
-        self.assertEqual(15, len(steps))
+        self.assertEqual(16, len(steps))
         for step in steps:
             self.assertRegex(step, r"\n        if: \$\{\{ !cancelled\(\)", step.splitlines()[0])
         for part in PARTS:
