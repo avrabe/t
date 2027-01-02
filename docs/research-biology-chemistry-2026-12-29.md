@@ -54,7 +54,7 @@ Controlled temporal objective arms share architecture, data, seeds, the maximum 
 - a fixed last-feature covariate drift;
 - offline attack-signal interpolation toward a **training-only** benign centroid.
 
-Thresholds remain frozen from the source run's configured selection split. Test attack labels are used only to construct the offline signal-suppression fixture, never as model inputs or for threshold selection. This is not packet-level or problem-space attacker realizability. `representation-predictions.csv`, `representation-embeddings.json`, and `representation-manifest.json` allow independent recomputation and tamper detection. Embedding drift and operational metrics remain separate.
+Thresholds remain frozen from the source run's configured selection split. Test attack labels are used only to construct the offline signal-suppression fixture, never as model inputs or for threshold selection. This is not packet-level or problem-space attacker realizability. `representation-predictions.csv`, `representation-embeddings.json`, and `representation-manifest.json` allow independent recomputation and consistency checks. Embedding drift and operational metrics remain separate.
 
 ## Acceptance and kill rules for any later frozen experiment
 

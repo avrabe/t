@@ -187,7 +187,7 @@ class RepresentationControlTests(unittest.TestCase):
         with self.assertRaisesRegex(GateError, "event-unit configs"):
             validate_config(invalid)
 
-    def test_representation_end_to_end_and_tamper_detection(self):
+    def test_representation_end_to_end_and_consistency(self):
         # rivet: verifies REQ-025
         # rivet: verifies REQ-015
         config = self.focused_config()

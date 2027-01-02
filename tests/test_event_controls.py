@@ -199,7 +199,7 @@ class EventControlTests(unittest.TestCase):
         with self.assertRaisesRegex(GateError, "equally sized"):
             event_detection_metrics(labels[:-1], predicted, metadata)
 
-    def test_event_end_to_end_checkpoint_and_evidence_tamper_detection(self):
+    def test_event_end_to_end_checkpoint_and_evidence_consistency(self):
         # rivet: verifies REQ-024
         config = self.focused_config()
         config["controls"]["grouped_folds"] = 3

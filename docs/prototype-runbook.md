@@ -91,7 +91,7 @@ bash scripts/representation-controls.sh "${TMPDIR:-/tmp}/jepa-ids-representation
 
 The script forces CPU, trains eight arms over seeds 42/43/44, verifies the source run, writes the representation audit, recomputes it with `--check`, and writes a descriptive comparison. Controlled temporal objective arms share architecture, the maximum epoch budget, and plateau settings; early stopping is applied independently to each arm's loss history, so completed epochs and steps are not matched. Latent-zero is an explicit skipped-pretext control and supervised/random arms are context only. Exact wall-clock/FLOP matching is not claimed.
 
-`shift-audit.json` reports exact pretraining/evaluation overlap, source overlap, fine/coarse family overlap, and concept shift as `not_evaluated` when no independent fixture or verified ordering exists. `representation-audit.json` records clean/noise/covariate-drift/signal-suppression metrics and embedding drift at frozen thresholds. `representation-predictions.csv`, `representation-embeddings.json`, and `representation-manifest.json` support independent recomputation and tamper detection. Test attack labels are used only to construct the offline suppression fixture, never as model inputs or for threshold selection. Synthetic source names and perturbations do not establish cross-network, temporal, concept, problem-space adversarial, or operational robustness claims.
+`shift-audit.json` reports exact pretraining/evaluation overlap, source overlap, fine/coarse family overlap, and concept shift as `not_evaluated` when no independent fixture or verified ordering exists. `representation-audit.json` records clean/noise/covariate-drift/signal-suppression metrics and embedding drift at frozen thresholds. `representation-predictions.csv`, `representation-embeddings.json`, and `representation-manifest.json` support independent recomputation and consistency checks. Test attack labels are used only to construct the offline suppression fixture, never as model inputs or for threshold selection. Synthetic source names and perturbations do not establish cross-network, temporal, concept, problem-space adversarial, or operational robustness claims.
 
 ## Approved pinned-reference smoke
 
@@ -182,7 +182,7 @@ For window runs, `false_alerts_per_day` and `detection_delay_seconds` remain `nu
 | `download-reference` | Download the pinned HTTPS source and verify its full-file hash and bytes. |
 | `prepare-reference` | Reproduce and verify the deterministic subset. |
 | `train` | Train configured arms and write a new run directory. |
-| `evaluate` | Verify artifact/config/split/checkpoint hashes and recompute metrics from saved test predictions. |
+| `evaluate` | Check that the files of a run agree with each other. |
 | `compare` | Verify existing runs and write a descriptive inventory; different data hashes are not a controlled benchmark. |
 
 Each run directory contains:
@@ -201,6 +201,10 @@ run-manifest.json
 ```
 
 The manifest hashes every other run file. It also records the code commit/dirty state, effective config, data and split hashes, seeds, split counts, hardware, software, resource usage, approval note, and claim level. `evaluate` checks safe relative paths, hashes and byte counts, saved config/split consistency, data-quality and window-context counts, checkpoint hashes and per-arm threshold splits, grouped-fold overlap records when configured, checkpoint/control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. For event runs it also checks event-schema hashes and recomputes campaign metrics from saved event metadata and scores. Representation-enabled runs additionally require a matching `shift-audit.json`; `representation-audit --check` independently reloads checkpoints on CPU and recomputes clean/perturbed predictions, family metrics, and embedding drift. It remains compatible with the original evidence format and does not independently retrain the model.
+
+`evaluate` is a consistency check. It compares the saved rows with the split manifest (number, order, row ids, labels, event columns, and how often each family and source occurs), and the arms and seeds with the config.
+
+**Not protected:** everything `evaluate` compares lies in the run's own folder or is made from it. Somebody who can change the whole folder can write better scores and make all files agree again; the saved models aren't run to compare. What lies outside the folder is Git's history: `git log -p -- evidence/<run>` shows every change since the run was committed, as long as you compare with a copy the editor couldn't rewrite. `tests/test_representation_controls.py` also holds the hash of one file, the manifest of the representation audit.
 
 To compare separate synthetic and reference runs without treating them as scientifically comparable:
 

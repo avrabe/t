@@ -6,6 +6,7 @@ import numpy as np
 
 from .arms import base_arm_name, control_kind
 from .config import canonical_json, config_digest, sha256_bytes, sha256_file
+from .data import _array_hash, _counts
 from .errors import GateError
 from .event import EVENT_METADATA_FIELDS, event_detection_metrics
 from .metrics import alert_cells, alert_report, classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
@@ -148,6 +149,35 @@ def _compare_event_value(actual, expected, label, errors):
         return
     if actual != expected:
         errors.append(f"{label} differs")
+
+
+def _verify_rows(config, splits, metrics, groups, errors):
+    """Saved rows against the split manifest. Needs no data, so it covers every run."""
+    evaluation = config["evaluation"]
+    models = {(arm, str(seed)) for arm in config["arms"] for seed in config["seeds"]}
+    sources = {arm: evaluation.get("threshold_source_overrides", {}).get(arm, evaluation["threshold_source"]) for arm in config["arms"]}
+    expected = {(arm, seed, split) for arm, seed in models for split in ("validation", sources[arm], "test")}
+    records = metrics.get("records", [])
+    thresholds = {(record["arm"], str(record["seed"])): float(record["threshold_selection"]["threshold"]) for record in records}
+    if set(groups) != expected or set(thresholds) != models or len(records) != len(models):
+        errors.append("saved arms, seeds and splits differ from the config")
+    for (arm, seed, split), rows in groups.items():
+        saved = splits.get("train" if split == "training" else split)
+        if (arm, seed) not in thresholds or saved is None:
+            continue  # reported above
+        label, threshold = f"for {arm} seed {seed} {split}", thresholds[arm, seed]
+        for key, column, name in (("row_ids", "row_id", "rows"), ("labels", "label", "labels")):
+            if _array_hash(np.asarray([int(row[column]) for row in rows], dtype=np.int64)) != saved[key]:
+                errors.append(f"{name} differ from the split manifest {label}")
+        for key in ("family", "source"):
+            if _counts(row.get(key) for row in rows) != saved[f"{key}_counts"]:
+                errors.append(f"{key} counts differ from the split manifest {label}")
+        if "event_metadata" in saved:
+            metadata = _event_metadata_from_rows(rows, label, errors) or {}
+            if {key: _array_hash(value) for key, value in metadata.items()} != saved["event_metadata"]:
+                errors.append(f"event metadata differ from the split manifest {label}")
+        if any(float(row["threshold"]) != threshold or row["predicted"] != str(float(row["score"]) >= threshold) for row in rows):
+            errors.append(f"saved decisions or thresholds don't follow from the scores {label}")
 
 
 def verify_run(run_dir):
@@ -363,6 +393,10 @@ def verify_run(run_dir):
     alerts = alert_report(prediction_rows, [(record["arm"], record["seed"]) for record in metrics.get("records", [])])
     if metrics.get("alerts", alerts) != alerts:  # older runs don't have this field
         errors.append("saved alerts differ from the saved predictions")
+    groups = {}
+    for row in prediction_rows:
+        groups.setdefault((row["arm"], row["seed"], row["split"]), []).append(row)
+    _verify_rows(config, splits, metrics, groups, errors)
     if errors:
         raise GateError("Evidence verification failed: " + "; ".join(errors))
     return {
@@ -374,7 +408,7 @@ def verify_run(run_dir):
         "constant_score_arms": constant_score_arms(prediction_rows),
         "alerts": alerts,
         "claim_level": manifest["claim_level"],
-        "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
+        "note": "Consistency check of the files in this folder; whoever can change all of them can pass it. Not independent model training or a research verdict.",
     }
 
 

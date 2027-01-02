@@ -844,12 +844,12 @@ artifacts:
     title: Event-P1 metadata, controls, and campaign-metric regression tests
     status: implemented
     description: >
-      Exercises frequency shortcut behavior, training-only PCA/dependency fitting, metadata subsetting and oversampling, invalid configs, known-answer campaign metrics, checkpoint reloads, legacy hashes, and event-evidence tamper detection.
+      Exercises frequency shortcut behavior, training-only PCA/dependency fitting, metadata subsetting and oversampling, invalid configs, known-answer campaign metrics, checkpoint reloads, legacy hashes, and event-evidence consistency checks.
     release: v0.2.0-event-p1
     tags: [verification, event-detection, controls, campaign]
     fields:
       method: automated-test
-      test-name: test_event_metadata_propagation_and_legacy_hash and test_frequency_shortcut_is_training_only_and_reloadable and test_pca_and_dependency_controls_fit_training_only and test_invalid_event_configs_fail_closed and test_known_answer_campaign_metrics_are_not_streaming_latency and test_event_end_to_end_checkpoint_and_evidence_tamper_detection
+      test-name: test_event_metadata_propagation_and_legacy_hash and test_frequency_shortcut_is_training_only_and_reloadable and test_pca_and_dependency_controls_fit_training_only and test_invalid_event_configs_fail_closed and test_known_answer_campaign_metrics_are_not_streaming_latency and test_event_end_to_end_checkpoint_and_evidence_consistency
       test-location: tests/test_event_controls.py
     links:
       - type: verifies
@@ -888,7 +888,7 @@ artifacts:
       phase: phase-2
       acceptance-criteria:
         - Given the representation config, when eight arms run over three seeds, then controlled temporal parameter counts and state keys match while latent-zero and context arms remain explicitly unmatched.
-        - Given saved checkpoints, when the CPU audit runs, then clean evidence reloads and clean/noise/drift/suppression predictions, family metrics, and embedding drift recompute with tamper detection.
+        - Given saved checkpoints, when the CPU audit runs, then clean evidence reloads and clean/noise/drift/suppression predictions, family metrics, and embedding drift recompute and edits that leave the files inconsistent are refused.
         - Given the current fixture, when shift is audited, then exact overlap, source overlap, fine/coarse family overlap, and concept-shift `not_evaluated` status are explicit and confirmatory remains false.
     links:
       - type: satisfies
@@ -896,14 +896,14 @@ artifacts:
 
   - id: VER-020
     type: verification
-    title: Representation shift, objective, robustness, and tamper regression tests
+    title: Representation shift, objective, robustness, and consistency regression tests
     status: implemented
     description: >
-      Exercises duplicate/granularity audits, concept-shift refusal, hybrid and target-layer loss math, shared state keys, deterministic perturbations, invalid configs, checkpoint reloads, independent evidence recomputation, and tamper failure.
+      Exercises duplicate/granularity audits, concept-shift refusal, hybrid and target-layer loss math, shared state keys, deterministic perturbations, invalid configs, checkpoint reloads, independent evidence recomputation, and refusal of inconsistent files.
     tags: [verification, representation, shift, robustness, checkpoints]
     fields:
       method: automated-test
-      test-name: test_shift_audit_dedup_granularity_and_concept_gate and test_objective_and_target_layer_controls_share_checkpoint_keys and test_perturbations_are_deterministic_and_do_not_mutate_training and test_invalid_representation_configs_fail_closed and test_representation_end_to_end_and_tamper_detection and test_representation_research_and_controls_contract
+      test-name: test_shift_audit_dedup_granularity_and_concept_gate and test_objective_and_target_layer_controls_share_checkpoint_keys and test_perturbations_are_deterministic_and_do_not_mutate_training and test_invalid_representation_configs_fail_closed and test_representation_end_to_end_and_consistency and test_representation_research_and_controls_contract
       test-location: tests/test_representation_controls.py and tests/test_project.py
     links:
       - type: verifies
