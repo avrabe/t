@@ -35,6 +35,16 @@ def synthetic_event_labels(count, sources, event_config):
     return labels
 
 
+def _shortcut_metadata(event_config, labels, destinations, seed):
+    """A planted shortcut (issue #15): marked events get a rare type and varied destinations.
+
+    "linked" marks the attacks. "unlinked" marks equally many events at random, so the
+    rare combinations are still there but no longer say anything about the label.
+    """
+    marked = labels if event_config["shortcut"] == "linked" else np.random.default_rng(seed).permutation(labels)
+    return np.where(marked == 1, event_config["event_types"] - 1, 0), np.where(marked == 1, destinations, 0)
+
+
 def build_event_metadata(config, count, labels, row_offset, campaign_offset, sources=None):
     event_config = config["data"]["event"]
     campaign_size = event_config["campaign_size"]
@@ -55,11 +65,15 @@ def build_event_metadata(config, count, labels, row_offset, campaign_offset, sou
     sources = np.asarray(sources, dtype=np.int64)
     if sources.shape != (count,) or np.any(sources < 0) or np.any(sources >= source_groups):
         raise GateError("Event source groups must match the configured cardinality")
+    event_types = np.arange(count, dtype=np.int64) % event_config["event_types"]
+    destinations = (np.arange(count, dtype=np.int64) // source_groups) % event_config["destination_groups"]
+    if event_config.get("shortcut"):
+        event_types, destinations = _shortcut_metadata(event_config, labels, destinations, [config["seed"], row_offset])
     return {
         "arrival_timestamp": arrival,
-        "event_type": np.arange(count, dtype=np.int64) % event_config["event_types"],
+        "event_type": event_types,
         "source_group": sources,
-        "destination_group": (np.arange(count, dtype=np.int64) // source_groups) % event_config["destination_groups"],
+        "destination_group": destinations,
         "campaign_id": campaign_ids,
         "campaign_label": campaign_labels[local_campaigns],
         "attack_start_timestamp": attack_starts[local_campaigns],

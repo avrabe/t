@@ -16,7 +16,7 @@ from .data import SplitData, load_dataset, preprocessing_json, split_manifest
 from .errors import GateError
 from .event import EVENT_METADATA_FIELDS, event_detection_metrics
 from .hardware import resolve_device
-from .metrics import aggregate_seed_metrics, classification_metrics, family_classification_metrics, select_validation_threshold
+from .metrics import aggregate_seed_metrics, classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
 from .models import build_model, parameter_count, state_dict_json, trainable_parameter_count
 from .shift import build_shift_report
 
@@ -455,6 +455,8 @@ def _comparison_markdown(metrics):
             f"{test['latency_ms_per_sequence']:.6f} | {test['throughput_sequences_per_second']:.6f} |"
         )
     lines.append("")
+    if metrics["constant_score_arms"]:
+        lines.append("The same score for every test row, so the numbers say nothing about the arm: " + ", ".join(metrics["constant_score_arms"]) + ".")
     lines.append("Thresholds were selected only on each record's configured training, validation, or calibration split.")
     if event_run:
         lines.append("Offline event-to-alert latency and operational false-alerts/day are null. Campaign delays are synthetic timestamp differences, not streaming measurements; grouped fixtures are not campaign-disjoint holdouts.")
@@ -734,6 +736,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
         "seeds": seeds,
         "records": records,
         "aggregates": aggregates,
+        "constant_score_arms": constant_score_arms(prediction_rows),
         "unavailable_operational_metrics": {
             "false_alerts_per_day": "No timestamps or observation-window duration are available.",
             "detection_delay_seconds": "No event timestamps or attack-start annotations are available.",

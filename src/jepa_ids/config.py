@@ -150,6 +150,8 @@ def validate_config(config):
         value = event_config.get(key)
         if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
             raise GateError(f"data.event.{key} must be a positive integer")
+    if event_config.get("shortcut") not in {None, "linked", "unlinked"} or (event_config.get("shortcut") and (unit != "event" or event_config["event_types"] < 2)):
+        raise GateError("data.event.shortcut must be absent, linked, or unlinked, and requires event data with at least 2 event types")
     if event_config["campaign_size"] < 2:
         raise GateError("data.event.campaign_size must be at least 2")
     max_sequences = data.get("max_sequences_per_split")
