@@ -45,7 +45,7 @@ The expected result is therefore 1,288 of 1,288 scores, 1,288 of 1,288 decisions
 
 - **Large enough:** a second version of the calculation, written in Python with plain 32-bit additions one after the other, stays within 1.19e-7 of PyTorch on all 288 saved and 1,000 random windows. That is also the largest difference of the Python code between Intel, AMD and Apple processors.
 - **Small enough:** 0.001 added to any single weight changes at least one score by 1.79e-6 or more, in all three models.
-- **Not known:** both numbers were measured on one Apple processor, and not with Rust. If a correct Rust version is over the limit, that is a finding for the owner. The limit isn't widened to get a green run.
+- **Not known:** both numbers were measured on one Apple processor, and not with Rust. If a correct Rust version is over the limit, that is a finding for the maintainer. The limit isn't widened to get a green run.
 
 **Decisions near the threshold.** Three saved windows, one per seed, lie exactly on their threshold, because the threshold was chosen from these scores (calibration rows 145, 141 and 145). One rounding step there changes the decision, although the score is within the tolerance.
 
@@ -96,4 +96,4 @@ Not needed yet, and open from pull request #8: the YAML format and its parser ve
 
 ## Done
 
-The step is done when the job has run in CI with the full counts above, every planted fault has been seen red, and the owner has accepted the result. Until then nobody may say that the Rust version gives the same results. Even then it is a statement about synthetic windows, not about detecting attacks.
+The step is done when the job has run in CI with the full counts above, every planted fault has been seen red, and the maintainer has accepted the result. Until then nobody may say that the Rust version gives the same results. Even then it is a statement about synthetic windows, not about detecting attacks.
