@@ -1,0 +1,20 @@
+# evidence/ is deliberately NOT ignored: files under evidence/ are project evidence and must stay tracked.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+.DS_Store
+
+# Data files and run output outside evidence/ must not be committed accidentally.
+*.csv
+run-output/
+run-outputs/
+runs/
+# Project evidence remains tracked, including CSVs and run directories.
+!evidence/**
