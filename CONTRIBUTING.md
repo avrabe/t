@@ -12,6 +12,9 @@ From the repository root:
 
     bash scripts/check.sh
 
+It runs every part even after a failure and ends with one line that says which
+part is red. `bash scripts/check.sh audit` runs one part only.
+
 The representation audit recomputes saved model outputs. Processors differ in the
 last digits, so scores and embeddings are compared within measured limits
 (`LIMITS` in `src/jepa_ids/representation.py`). Decisions and rankings must match
