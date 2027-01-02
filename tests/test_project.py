@@ -251,7 +251,7 @@ class ProjectContractTests(unittest.TestCase):
         # their result; the drop from 26/26 is the intended outcome.
         # REQ-009 also stays uncovered: judge fail-closed behavior does not
         # verify research-source quality and citation limitations.
-        # REQ-026 and REQ-027 describe a planned runtime; only their plan exists.
+        # REQ-026 to REQ-028 describe a planned runtime; only their plan exists.
         self.assertEqual(
             {
                 "REQ-001",
@@ -266,6 +266,7 @@ class ProjectContractTests(unittest.TestCase):
                 "REQ-021",
                 "REQ-026",
                 "REQ-027",
+                "REQ-028",
                 "SECREQ-001",
             },
             set(coverage["uncovered"]),

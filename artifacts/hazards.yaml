@@ -1,0 +1,482 @@
+# Hazard analysis of the detector (STPA, with attackers as causes), first version, issue #14.
+# Read docs/hazard-analysis.md first: purpose, control structure, and a table of what is checked.
+# Every constraint says what checks it today and what nothing checks yet.
+artifacts:
+  # Losses
+  - id: LOSS-001
+    type: loss
+    title: An attack does damage because someone relied on the detector
+    status: draft
+    description: >
+      People look less closely, or switch off something else, because the detector is there. Then it misses the attack.
+    tags: [stpa]
+    fields:
+      stakeholders: [owner of the watched network, people who use it]
+
+  - id: LOSS-002
+    type: loss
+    title: Wrong alerts cost people time or cut off legitimate traffic
+    status: draft
+    description: >
+      Someone investigates harmless events, or a person or program blocks a service that did nothing wrong.
+    tags: [stpa]
+    fields:
+      stakeholders: [person who handles alerts, people who use the network]
+
+  - id: LOSS-003
+    type: loss
+    title: A method is adopted or dropped because of a wrong result
+    status: draft
+    description: >
+      The only loss that is possible today, because the scores are used for nothing but this decision.
+    tags: [stpa, research]
+    fields:
+      stakeholders: [maintainer, readers of the results]
+
+  - id: LOSS-004
+    type: loss
+    title: Recorded network traffic reaches people who must not see it
+    status: draft
+    description: >
+      Traffic shows who talks to whom and when, sometimes the content too. A recording used for training keeps that.
+    tags: [stpa, stpa-sec, privacy]
+    fields:
+      stakeholders: [people whose traffic was recorded]
+
+  # Hazards
+  - id: HAZ-001
+    type: hazard
+    title: Silence is read as safety although the detector can't say anything
+    status: draft
+    description: >
+      The detector scored nothing, stopped, is behind, or gives every event the same score. From outside this looks like a quiet network.
+    tags: [stpa, liveness]
+    links:
+      - type: leads-to-loss
+        target: LOSS-001
+
+  - id: HAZ-002
+    type: hazard
+    title: The detector is blind to an attack while its checks are green
+    status: draft
+    description: >
+      Its scores don't separate the attack from normal traffic, and no test or number shows it.
+    tags: [stpa, evaluation]
+    links:
+      - type: leads-to-loss
+        target: LOSS-001
+      - type: leads-to-loss
+        target: LOSS-003
+
+  - id: HAZ-003
+    type: hazard
+    title: Alerts are wrong or too many, and someone acts on them or stops reading
+    status: draft
+    description: >
+      The number of alerts no longer fits what one person can check. Wrong ones are acted on, real ones go under.
+    tags: [stpa, alert-budget]
+    links:
+      - type: leads-to-loss
+        target: LOSS-001
+      - type: leads-to-loss
+        target: LOSS-002
+
+  - id: HAZ-004
+    type: hazard
+    title: Recorded traffic lies around without a rule for readers, duration and deletion
+    status: draft
+    description: >
+      Nobody can say who can read a recording, how long it stays, or whether it was deleted.
+    tags: [stpa, stpa-sec, privacy]
+    links:
+      - type: leads-to-loss
+        target: LOSS-004
+
+  # Control structure
+  - id: PROC-001
+    type: controlled-process
+    title: Watched network and its recorded traffic
+    status: draft
+    description: >
+      Normal use, attacks, and the recordings made from them. Today only synthetic data and a 256-row sample of the public CIC-IDS2017 data.
+    tags: [stpa, control-structure]
+    links:
+      - type: traces-to
+        target: ASSET-001
+
+  - id: CTRL-001
+    type: controller
+    title: Maintainer with the training and evaluation code
+    status: draft
+    description: >
+      Trains a model, chooses its threshold, and decides whether it may be used.
+    tags: [stpa, control-structure]
+    fields:
+      controller-type: human-and-automated
+      process-model:
+        - The training traffic is normal where it is labelled normal.
+        - Green checks mean that the model learned something.
+      control-actions:
+        - ca: release
+          target: CTRL-002
+          action: Hand over a trained model with a fixed threshold
+        - ca: record
+          target: PROC-001
+          action: Choose, store and delete recorded traffic
+      feedback:
+        - from: CTRL-002
+          info: Scores and metrics on test data
+        - from: CTRL-003
+          info: Which alerts were right (planned)
+
+  - id: CTRL-002
+    type: controller
+    title: Detector
+    status: draft
+    description: >
+      Scores events and raises an alert above its threshold. It observes and reports; it never acts on the network.
+    tags: [stpa, control-structure]
+    fields:
+      controller-type: automated
+      source-file: src/jepa_ids/runner.py
+      process-model:
+        - Traffic still looks like the training data.
+      control-actions:
+        - ca: alert
+          target: CTRL-003
+          action: Raise an alert
+      feedback:
+        - from: PROC-001
+          info: Events to score
+
+  - id: CTRL-003
+    type: controller
+    title: Person or program that acts on an alert
+    status: draft
+    description: >
+      Doesn't exist today. Later a person, perhaps with a program that carries out the decision.
+    tags: [stpa, control-structure, planned]
+    fields:
+      controller-type: human-and-automated
+      process-model:
+        - No alert means no attack.
+        - An alert is probably real.
+      control-actions:
+        - ca: respond
+          target: PROC-001
+          action: Investigate, block or isolate, and end the response
+      feedback:
+        - from: CTRL-002
+          info: Alerts
+
+  # Unsafe control actions of the detector
+  - id: UCA-001
+    type: uca
+    title: Detector raises no alert during an attack
+    status: draft
+    description: >
+      The attack is in the data, but the score stays below the threshold.
+    tags: [stpa, detector, measured-cause]
+    fields:
+      uca-type: not-providing
+      control-action: alert
+      rationale: >
+        Measured three times. (1) Trained too briefly: after 4 epochs one linear event model had a PR-AUC of 0.214, with 100 epochs 1.000. Others looked fine: the temporal model already had 1.000 after 4 epochs (evidence/baseline-epochs-100, table in evidence/README.md). (2) Under strong noise a detector trained with 300 labels was at chance, 0.195, while a rule without labels got 0.644 and 0.658 from the same kind of network (evidence/noise-comparison/verdict.json, table in evidence/README.md). (3) A control that should find shortcuts couldn't find one in its data (evidence/event-controls/metrics.json).
+    links:
+      - type: issued-by
+        target: CTRL-002
+      - type: leads-to-hazard
+        target: HAZ-002
+
+  - id: UCA-002
+    type: uca
+    title: Alert on normal traffic
+    status: draft
+    description: >
+      The threshold was right for the data it was chosen on and is wrong for the traffic that comes now.
+    tags: [stpa, detector, threshold, drift, measured-cause]
+    fields:
+      uca-type: providing
+      control-action: alert
+      rationale: >
+        Measured: a threshold chosen for at most 5 percent false alerts gave none on the validation data and 17.4 percent, 4 of 23, on the test data (evidence/reference-smoke/metrics.json). Normal traffic that changes over time is a likely cause too, but not measured: the shift audit says concept shift was not evaluated (evidence/representation-controls/shift-audit.json).
+    links:
+      - type: issued-by
+        target: CTRL-002
+      - type: leads-to-hazard
+        target: HAZ-003
+
+  - id: UCA-003
+    type: uca
+    title: The alert comes after the damage is done
+    status: draft
+    description: >
+      Until it comes, the silence is read as no attack.
+    tags: [stpa, detector, latency]
+    fields:
+      uca-type: too-early-too-late
+      control-action: alert
+      rationale: >
+        Not measured. The evidence files give no time from event to alert, because all runs are offline (evidence/event-controls/metrics.json).
+    links:
+      - type: issued-by
+        target: CTRL-002
+      - type: leads-to-hazard
+        target: HAZ-001
+
+  - id: UCA-004
+    type: uca
+    title: Scoring stops and nobody is told
+    status: draft
+    description: >
+      The detector crashed, gets no input, or gives one constant score. Alerts stop, and the last state looks calm.
+    tags: [stpa, detector, liveness, measured-cause]
+    fields:
+      uca-type: stopped-too-soon
+      control-action: alert
+      rationale: >
+        The constant score is measured: one control gave 0.9746 to all 288 saved rows and raised no alert (evidence/event-controls/predictions.csv). A crash or missing input during use isn't tested, because there is no running detector yet.
+    links:
+      - type: issued-by
+        target: CTRL-002
+      - type: leads-to-hazard
+        target: HAZ-001
+
+  # Unsafe control actions of the person or program that acts
+  - id: UCA-005
+    type: uca
+    title: A real alert gets no response
+    status: draft
+    description: >
+      It went under among wrong ones, or nobody trusts the detector any more.
+    tags: [stpa, response, alert-fatigue]
+    fields:
+      uca-type: not-providing
+      control-action: respond
+      rationale: >
+        Not measured. Nobody handles alerts of this detector today.
+    links:
+      - type: issued-by
+        target: CTRL-003
+      - type: leads-to-hazard
+        target: HAZ-003
+
+  - id: UCA-006
+    type: uca
+    title: Legitimate traffic is blocked because of a wrong alert
+    status: draft
+    description: >
+      Worst if a program blocks without asking: then the detector's mistakes act on the network directly.
+    tags: [stpa, response, observe-only]
+    fields:
+      uca-type: providing
+      control-action: respond
+      rationale: >
+        Not measured. The code has no action on a network, but the false alerts that would trigger it are measured, see the threshold case.
+    links:
+      - type: issued-by
+        target: CTRL-003
+      - type: leads-to-hazard
+        target: HAZ-003
+
+  - id: UCA-007
+    type: uca
+    title: Response starts too late
+    status: draft
+    description: >
+      The alert waited in a queue, or didn't say what to look at first.
+    tags: [stpa, response, latency]
+    fields:
+      uca-type: too-early-too-late
+      control-action: respond
+      rationale: >
+        Not measured. Nobody handles alerts of this detector today.
+    links:
+      - type: issued-by
+        target: CTRL-003
+      - type: leads-to-hazard
+        target: HAZ-003
+
+  - id: UCA-008
+    type: uca
+    title: Case is closed while the attack goes on
+    status: draft
+    description: >
+      No further alert came, so it seemed over. But the detector only stopped seeing the attack.
+    tags: [stpa, response, liveness]
+    fields:
+      uca-type: stopped-too-soon
+      control-action: respond
+      rationale: >
+        Not measured. It follows from the same mistake as the silent detector: no alert is taken as no attack.
+    links:
+      - type: issued-by
+        target: CTRL-003
+      - type: leads-to-hazard
+        target: HAZ-001
+
+  # Constraints: what must hold, and what checks it
+  - id: CONS-001
+    type: controller-constraint
+    title: The detector says "unknown" when it can't judge
+    status: draft
+    description: >
+      Checked today, offline only: jepa_ids evaluate names models that give every test row the same score (tests/test_event_shortcut.py), but it doesn't fail and doesn't say "unknown". Nothing yet: the number of events scored and up to when, a stopped detector, missing input, delay.
+    tags: [stpa, liveness, nothing-yet]
+    fields:
+      constraint: >
+        The detector reports how many events it scored and up to which time. If it stopped, fell behind, got no input or gives one constant score, it reports "unknown", never "no alert". A case is not closed on "unknown".
+    links:
+      - type: constrains-controller
+        target: CTRL-002
+      - type: inverts-uca
+        target: UCA-003
+      - type: inverts-uca
+        target: UCA-004
+      - type: inverts-uca
+        target: UCA-008
+      - type: prevents
+        target: HAZ-001
+
+  - id: CONS-002
+    type: controller-constraint
+    title: Nobody relies on a model before a test that can fail has shown what it finds
+    status: draft
+    description: >
+      Checked today, on synthetic data: CI fails if a supervised model didn't learn (scripts/learning-check.sh), a control must find a planted shortcut (tests/test_event_shortcut.py), and both JEPA comparisons had kill tests (evidence/few-labels/verdict.json, evidence/noise-comparison/verdict.json). Nothing yet: whether the JEPA arm learned, whether training lasted long enough, real traffic, an attacker who knows the detector.
+    tags: [stpa, evaluation, nothing-yet]
+    fields:
+      constraint: >
+        A model is used only after tests that were seen to fail on a broken model show which attacks it finds and which it misses, including attacks made by someone who knows it. What it misses is written beside the result.
+    links:
+      - type: constrains-controller
+        target: CTRL-001
+      - type: inverts-uca
+        target: UCA-001
+      - type: prevents
+        target: HAZ-002
+
+  - id: CONS-003
+    type: controller-constraint
+    title: A threshold counts only for traffic like the data it was chosen on
+    status: draft
+    description: >
+      Checked today: a threshold that finds too few attacks is refused, if the config sets a minimum (tests/test_training.py, test_degenerate_threshold_and_invalid_config_fail_closed). Nothing yet: the rate of alerts during use, and any check for changed traffic.
+    tags: [stpa, threshold, drift, nothing-yet]
+    fields:
+      constraint: >
+        The threshold is chosen on data that isn't used for the result. During use the rate of alerts is watched, and if it leaves the agreed range, the maintainer has to approve the threshold again.
+    links:
+      - type: constrains-controller
+        target: CTRL-001
+      - type: inverts-uca
+        target: UCA-002
+      - type: prevents
+        target: HAZ-003
+
+  - id: CONS-004
+    type: controller-constraint
+    title: The detector only reports; a person decides before anything changes
+    status: draft
+    description: >
+      Nothing yet. The code has no action on a network today, but no test would notice if someone added one. No unread alerts are counted, because nobody handles alerts.
+    tags: [stpa, observe-only, alert-budget, nothing-yet]
+    fields:
+      constraint: >
+        The detector has no way to act on the network. A person decides before traffic is blocked. Alerts that nobody read are counted and shown, and there is an agreed time within which one is looked at.
+    links:
+      - type: constrains-controller
+        target: CTRL-003
+      - type: inverts-uca
+        target: UCA-005
+      - type: inverts-uca
+        target: UCA-006
+      - type: inverts-uca
+        target: UCA-007
+      - type: prevents
+        target: HAZ-003
+
+  - id: CONS-005
+    type: system-constraint
+    title: Training traffic has a known origin, and a new model must still find the old attacks
+    status: draft
+    description: >
+      Checked today: real data need an explicit approval flag and must match a pinned hash (tests/test_training.py, test_real_data_and_device_gates_fail_closed). That shows the file is the agreed one, not that its content is harmless. Nothing yet: a search for planted traffic, and a comparison of a new model with the old one.
+    tags: [stpa, stpa-sec, poisoning, nothing-yet]
+    links:
+      - type: prevents
+        target: HAZ-002
+
+  - id: CONS-006
+    type: system-constraint
+    title: Every recording has named readers, an end date and a deletion that is checked
+    status: draft
+    description: >
+      Checked today: git ignores the usual file types for recordings outside evidence/ (tests/test_repo_basics.py). Nothing yet: who can read a recording, how long it stays, and whether it was deleted.
+    tags: [stpa, stpa-sec, privacy, nothing-yet]
+    links:
+      - type: prevents
+        target: HAZ-004
+
+  # Attackers
+  - id: SCEN-001
+    type: loss-scenario
+    title: An attacker who knows the detector stays below its threshold
+    status: draft
+    description: >
+      Code, settings and results are public. An attacker can train the same model and change the attack until the score is low.
+    tags: [stpa-sec, evasion]
+    fields:
+      scenario-type: inadequate-control-algorithm
+      causal-factors:
+        - The detector was never tested against someone who adapts to it.
+        - A hint, not a real attack. With the attack signal moved toward normal traffic, six of eight models found no more than 1 of 16 attacks on average (evidence/representation-controls/representation-audit.json, table in evidence/README.md).
+    links:
+      - type: caused-by-uca
+        target: UCA-001
+      - type: leads-to-hazard
+        target: HAZ-002
+      - type: traces-to
+        target: THREAT-001
+
+  - id: SCEN-002
+    type: loss-scenario
+    title: Poisoned normal traffic teaches the detector that the attack is normal
+    status: draft
+    description: >
+      The attacker sends harmless-looking pieces of the attack while traffic is recorded for training. The model learns them as normal. Pre-training without labels makes it easier, because no label can contradict.
+    tags: [stpa-sec, poisoning]
+    fields:
+      scenario-type: process-model-flaw
+      process-model-flaw: >
+        The maintainer takes recorded traffic for normal because no alert was raised on it.
+      causal-factors:
+        - Nobody looks for planted traffic.
+        - Retraining on recent traffic would repeat the chance for the attacker.
+        - We have measured nothing on this.
+    links:
+      - type: caused-by-uca
+        target: UCA-001
+      - type: leads-to-hazard
+        target: HAZ-002
+
+  - id: SCEN-003
+    type: loss-scenario
+    title: Flood of alerts hides the real one
+    status: draft
+    description: >
+      The attacker makes much harmless traffic that raises alerts. People stop reading or raise the threshold. Then comes the attack.
+    tags: [stpa-sec, flooding, alert-fatigue]
+    fields:
+      scenario-type: inadequate-process-model
+      process-model-flaw: >
+        The person believes that many alerts mean a broken detector, not an attacker who wants them.
+      causal-factors:
+        - Alerts with the same cause aren't grouped.
+        - Nobody counts the alerts that weren't read.
+        - We have measured nothing on this.
+    links:
+      - type: caused-by-uca
+        target: UCA-005
+      - type: leads-to-hazard
+        target: HAZ-003
