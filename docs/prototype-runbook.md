@@ -22,17 +22,18 @@ Requirements: Bash, Git, Python 3.12 to 3.15, and network access for the initial
 Run from the repository root:
 
 ```bash
-export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
-export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
-bash scripts/boot.sh
-bash scripts/install-rivet.sh
-export RIVET="$JEPA_IDS_TOOLS/rivet"
-bash scripts/check.sh
-bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
-bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output"
-bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output"
-bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
+root="$(bash scripts/private-env.sh)" &&
+  bash scripts/boot.sh &&
+  bash scripts/install-rivet.sh &&
+  export RIVET="${JEPA_IDS_TOOLS:-$root/tools}/rivet" &&
+  bash scripts/check.sh &&
+  bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output" &&
+  bash scripts/compare.sh "${TMPDIR:-/tmp}/jepa-ids-comparison-output" &&
+  bash scripts/p0-controls.sh "${TMPDIR:-/tmp}/jepa-ids-p0-controls-output" &&
+  bash scripts/event-controls.sh "${TMPDIR:-/tmp}/jepa-ids-event-controls-output"
 ```
+
+Each command runs only if the one before it succeeded. The environment and Rivet are installed in a private folder, `${TMPDIR:-/tmp}/jepa-ids-uid<your user id>`. If that folder is a link, belongs to somebody else or is open to others, `private-env.sh` refuses it and nothing is installed. Set `JEPA_IDS_VENV` and `JEPA_IDS_TOOLS` to use other folders.
 
 `boot.sh` creates an isolated virtual environment, installs the NumPy and PyTorch versions locked in `locks/`, and runs directly from `src` without generating package metadata or bytecode in the checkout. Linux installs CPU PyTorch from the dedicated PyTorch CPU index; macOS installs the standard PyTorch package so PyTorch can report MPS availability. No service is started.
 

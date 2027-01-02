@@ -16,14 +16,15 @@ This repository contains a Rivet-native JEPA-IDS research backlog and a local ex
 From the repository root, with Python 3.12 to 3.15 and Bash available:
 
 ```bash
-export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
-export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
-bash scripts/boot.sh
-bash scripts/install-rivet.sh
-export RIVET="$JEPA_IDS_TOOLS/rivet"
-bash scripts/check.sh
-bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+root="$(bash scripts/private-env.sh)" &&
+  bash scripts/boot.sh &&
+  bash scripts/install-rivet.sh &&
+  export RIVET="${JEPA_IDS_TOOLS:-$root/tools}/rivet" &&
+  bash scripts/check.sh &&
+  bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 ```
+
+Each command runs only if the one before it succeeded. The environment and Rivet are installed in a private folder, `${TMPDIR:-/tmp}/jepa-ids-uid<your user id>`. If that folder is a link, belongs to somebody else or is open to others, `private-env.sh` refuses it and nothing is installed. Set `JEPA_IDS_VENV` and `JEPA_IDS_TOOLS` to use other folders.
 
 The last command really trains both smoke arms on deterministic synthetic data, evaluates the hashed run, and writes a comparison. It does not download reference data or start a service. Output directories must be absent or empty. See the runbook for device selection, Apple Silicon MPS limitations, and the explicitly gated reference-data path. Preserved outputs are summarized in `evidence/README.md`.
 

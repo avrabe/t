@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VENV="${JEPA_IDS_VENV:-${TMPDIR:-/tmp}/jepa-ids-venv}"
+VENV="${JEPA_IDS_VENV:-$(bash "$ROOT/scripts/private-env.sh")/venv}"
 PYTHON="${JEPA_IDS_PYTHON:-$VENV/bin/python}"
 OUTPUT="${1:-${TMPDIR:-/tmp}/jepa-ids-event-controls-output}"
 cd "$ROOT"

@@ -10,7 +10,7 @@ if [[ "${JEPA_IDS_APPROVE_REAL_DATA:-0}" != "1" ]]; then
   exit 2
 fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VENV="${JEPA_IDS_VENV:-${TMPDIR:-/tmp}/jepa-ids-venv}"
+VENV="${JEPA_IDS_VENV:-$(bash "$ROOT/scripts/private-env.sh")/venv}"
 PYTHON="${JEPA_IDS_PYTHON:-$VENV/bin/python}"
 OUTPUT="${2:-${TMPDIR:-/tmp}/jepa-ids-reference-audit.json}"
 cd "$ROOT"

@@ -2,7 +2,8 @@
 set -euo pipefail
 
 VERSION="0.44.1"
-TOOLS="${JEPA_IDS_TOOLS:-${TMPDIR:-/tmp}/jepa-ids-tools}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TOOLS="${JEPA_IDS_TOOLS:-$(bash "$ROOT/scripts/private-env.sh")/tools}"
 mkdir -p "$TOOLS"
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64)
