@@ -259,3 +259,47 @@ See `docs/prototype-runbook.md` for reproduction commands and `docs/improvement-
 - **What this can't show:** the attack breaks exactly what pre-training learns. A win says that the method can work, not that it works on network traffic.
 
 The seeds ran from commit `bb70f46` of the branch before it was merged; the code of the comparison is unchanged. The test scores of all arms (21 MB) aren't in the repository. `python3 -m jepa_ids.few_labels run` makes them again from the settings and the seed; on another processor the last digits may differ. `python3 -m jepa_ids.few_labels verdict --output evidence/few-labels` repeats the verdict from the saved numbers.
+
+## Hidden states against values under noise
+
+`noise-comparison/` holds the second JEPA comparison of issue #33: the numbers and loss curves of 40 seeds, the development table and the verdict. The rules were posted in the issue before any network saw the data. It isn't EXP-005.
+
+**With strong noise, JEPA loses to a rule that uses no labels.** By the posted rules JEPA is "better" than the same detector on value predictions, with all kill tests passed, and noise is the reason. It isn't "useful": it beats neither the values rule nor the linear rule. The recommendation that follows is to stop using JEPA for this.
+
+All numbers are test PR-AUC with 300 labels on synthetic data, mean over 20 seeds; chance is about 0.20.
+
+**Seeds 201 to 220**
+
+| Arm | Strong noise | JEPA minus this arm (95 % interval) | No noise |
+|---|---|---|---|
+| **JEPA** | 0.500 |  | 0.657 |
+| **Values** | 0.195 | +0.304 (+0.254 to +0.354) | 0.553 |
+| Values rule (no labels) | 0.644 | −0.144 (−0.198 to −0.091) | 0.339 |
+| Linear rule (no labels) | 0.558 | −0.058 (−0.116 to −0.000) | 0.571 |
+| PCA values | 0.199 | +0.301 (+0.250 to +0.352) | 0.535 |
+| Plain MLP | 0.200 | +0.300 (+0.248 to +0.352) | 0.254 |
+| JEPA's hidden errors, same rule (no labels) | 0.570 | −0.070 (−0.119 to −0.021) | 0.673 |
+| JEPA, constant past | 0.201 | +0.298 (+0.247 to +0.350) |  |
+| JEPA, shuffled past | 0.242 | +0.258 (+0.210 to +0.306) |  |
+| Best possible score | 0.927 | −0.427 (−0.477 to −0.377) | 0.927 |
+
+**Seeds 221 to 240**
+
+| Arm | Strong noise | JEPA minus this arm (95 % interval) | No noise |
+|---|---|---|---|
+| **JEPA** | 0.558 |  | 0.657 |
+| **Values** | 0.195 | +0.363 (+0.339 to +0.387) | 0.570 |
+| Values rule (no labels) | 0.658 | −0.100 (−0.128 to −0.072) | 0.345 |
+| Linear rule (no labels) | 0.577 | −0.019 (−0.054 to +0.015) | 0.588 |
+| PCA values | 0.200 | +0.358 (+0.334 to +0.382) | 0.574 |
+| Plain MLP | 0.205 | +0.353 (+0.330 to +0.375) | 0.260 |
+| JEPA's hidden errors, same rule (no labels) | 0.566 | −0.009 (−0.032 to +0.015) | 0.677 |
+| JEPA, constant past | 0.202 | +0.356 (+0.333 to +0.378) |  |
+| JEPA, shuffled past | 0.251 | +0.307 (+0.284 to +0.330) |  |
+| Best possible score | 0.929 | −0.371 (−0.396 to −0.346) | 0.929 |
+
+- **Noise breaks the detector, not the prediction of values.** The values arm is at chance, but the errors of a network trained in the same way give 0.644 and 0.658 without any label.
+- **JEPA's pre-training hadn't settled** after the fixed 200 epochs in 36 of 40 seeds with strong noise.
+- **What this can't show:** how any of these methods does on network traffic. We built the data, and the attack breaks exactly the link that pre-training learns.
+
+The seeds ran from commit `6b51a8c` of the branch before it was merged; the code of the comparison is unchanged. The test scores (10 MB) aren't in the repository. `python3 -m jepa_ids.noise_comparison run` makes them again from the settings and the seed; on another processor the last digits may differ. `python3 -m jepa_ids.noise_comparison verdict --output evidence/noise-comparison` repeats the verdict from the saved numbers.
