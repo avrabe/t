@@ -13,7 +13,7 @@ This repository contains a Rivet-native JEPA-IDS research backlog and a local ex
 
 ## Fastest local check
 
-From the repository root, with Python 3.10+ and Bash available:
+From the repository root, with Python 3.12 to 3.15 and Bash available:
 
 ```bash
 export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
@@ -49,7 +49,7 @@ Additional useful inspections are:
 
 The schemas are vendored under `schemas/`; do not replace them casually because validation rules are part of the baseline. Rivet checks artifact shape, links, and graph integrity. It does not establish data quality, research value, safety, or model effectiveness.
 
-CI installs NumPy and CPU PyTorch, verifies the pinned Rivet 0.44.1 binary, runs the same checks, and executes both the legacy synthetic smoke and the five-arm calibration comparison. CI does not download, audit, or train on reference data.
+CI installs the locked NumPy and CPU PyTorch on Python 3.12 to 3.15, verifies the pinned Rivet 0.44.1 binary, runs the same checks, and executes both the legacy synthetic smoke and the five-arm calibration comparison. CI does not download, audit, or train on reference data.
 
 ## Work on an idea
 
