@@ -8,7 +8,7 @@ from .arms import base_arm_name, control_kind
 from .config import canonical_json, config_digest, sha256_bytes, sha256_file
 from .errors import GateError
 from .event import EVENT_METADATA_FIELDS, event_detection_metrics
-from .metrics import classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
+from .metrics import alert_cells, alert_report, classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
 
 
 def _read_json(path):
@@ -291,7 +291,7 @@ def verify_run(run_dir):
 
         rows = rows_for("test")
         if not rows:
-            errors.append(f"missing test predictions for {arm} seed {seed}")
+            errors.append(f"missing test predictions for {arm} seed {seed}, so its alerts are unknown")
             continue
         labels, scores = values(rows)
         selection = record["threshold_selection"]
@@ -360,6 +360,9 @@ def verify_run(run_dir):
             _compare_event_value(actual, expected, f"event metric {split} for {arm} seed {seed}", errors)
         _verify_checkpoint(record, root, arm, seed, selection_split, threshold, errors)
         recomputed.append({"arm": arm, "seed": record["seed"], "test_rows": len(rows)})
+    alerts = alert_report(prediction_rows, [(record["arm"], record["seed"]) for record in metrics.get("records", [])])
+    if metrics.get("alerts", alerts) != alerts:  # older runs don't have this field
+        errors.append("saved alerts differ from the saved predictions")
     if errors:
         raise GateError("Evidence verification failed: " + "; ".join(errors))
     return {
@@ -369,6 +372,7 @@ def verify_run(run_dir):
         "records_checked": len(recomputed),
         "predictions_checked": len(prediction_rows),
         "constant_score_arms": constant_score_arms(prediction_rows),
+        "alerts": alerts,
         "claim_level": manifest["claim_level"],
         "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
     }
@@ -378,10 +382,10 @@ def compare_runs(run_dirs):
     runs = []
     for run_dir in run_dirs:
         root = Path(run_dir)
-        verify_run(root)
+        alerts = verify_run(root)["alerts"]
         manifest = _read_json(root / "run-manifest.json")
         metrics = _read_json(root / "metrics.json")
-        runs.append({"manifest": manifest, "metrics": metrics, "path": str(root)})
+        runs.append({"manifest": manifest, "metrics": metrics, "path": str(root), "alerts": alerts})
     if not runs:
         raise GateError("At least one run is required for comparison")
     lines = [
@@ -397,7 +401,8 @@ def compare_runs(run_dirs):
             test = record["test"]
             lines.append(
                 f"| {run['manifest']['run_id']} | {run['manifest']['data_sha256'][:12]}… | {record['arm']} | {record['seed']} | "
-                f"{test['pr_auc_average_precision']:.6f} | {test['recall']:.6f} | {test['false_positive_rate']:.6f} |"
+                f"{test['pr_auc_average_precision']:.6f} | "
+                f"{alert_cells(test, run['alerts'][f'{record["arm"]} seed {record["seed"]}'])} |"
             )
     lines.extend(["", "Different data hashes are not scientifically comparable; the table is an inventory, not a controlled cross-dataset benchmark.", ""])
     return {"runs": [run["manifest"]["run_id"] for run in runs], "markdown": "\n".join(lines)}

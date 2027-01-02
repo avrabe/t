@@ -321,7 +321,7 @@ artifacts:
     title: The detector says "unknown" when it can't judge
     status: draft
     description: >
-      Checked today, offline only: jepa_ids evaluate names models that give every test row the same score (tests/test_event_shortcut.py), but it doesn't fail and doesn't say "unknown". Nothing yet: the number of events scored and up to when, a stopped detector, missing input, delay.
+      Checked today, offline only: jepa_ids evaluate and the result tables say "unknown" with the reason if no row was scored, every row got the same score, or a score isn't a number (tests/test_unknown_alerts.py). Nothing yet, during use: the number of events scored and up to when, a stopped detector, missing input, delay. The check can't see a model that is blind but whose scores vary.
     tags: [stpa, liveness, nothing-yet]
     fields:
       constraint: >
