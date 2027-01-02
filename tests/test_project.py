@@ -251,6 +251,7 @@ class ProjectContractTests(unittest.TestCase):
         # their result; the drop from 26/26 is the intended outcome.
         # REQ-009 also stays uncovered: judge fail-closed behavior does not
         # verify research-source quality and citation limitations.
+        # REQ-026 and REQ-027 describe a planned runtime; only their plan exists.
         self.assertEqual(
             {
                 "REQ-001",
@@ -263,6 +264,8 @@ class ProjectContractTests(unittest.TestCase):
                 "REQ-011",
                 "REQ-012",
                 "REQ-021",
+                "REQ-026",
+                "REQ-027",
                 "SECREQ-001",
             },
             set(coverage["uncovered"]),
@@ -609,13 +612,6 @@ class ProjectContractTests(unittest.TestCase):
         self.assertTrue((ROOT / "evidence" / "representation-controls" / "representation-manifest.json").is_file())
 
     def test_integrated_runtime_research_plan_contract(self):
-        # rivet: verifies REQ-026
-        # rivet: verifies REQ-027
-        # rivet: verifies REQ-013
-        # rivet: verifies REQ-016
-        # rivet: verifies REQ-010
-        # rivet: verifies REQ-017
-        # rivet: verifies REQ-008
         plan = (ROOT / "docs" / "integrated-runtime-research-plan.md").read_text().lower()
         for term in (
             "rust-only",
