@@ -925,7 +925,7 @@ artifacts:
         Python embedded in the target, a Python bridge, ONNX or a large ML framework without a separate operator/dependency review, or automatic model updates at runtime.
     links:
       - type: satisfies
-        target: REQ-026
+        target: REQ-999
       - type: satisfies
         target: REQ-013
 
