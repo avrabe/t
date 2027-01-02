@@ -31,7 +31,7 @@ from .pattern import arm_view
 from .runner import _git_info, _require_trained, _trainable_values
 
 ROOT = Path(__file__).resolve().parents[2]
-EVENTS, FEATURES, HIDDEN = 4, 4, 4
+EVENTS, FEATURES = 4, 4
 LABEL_COUNTS = (100, 300, 1000)
 PRETRAIN = {"batch": 128, "max_epochs": 300, "window": 10, "change": 0.01}
 LABELLED = {"batch": 32, "max_epochs": 1000, "patience": 50}
@@ -64,16 +64,17 @@ def _layers(inputs, hidden, outputs):
 class LinkNetwork(nn.Module):
     """Compares the last event with a prediction made from the earlier events, in order."""
 
-    def __init__(self):
+    def __init__(self, size=FEATURES):
+        """`size` is the number of values per event, and of hidden values as well."""
         super().__init__()
-        self.encoder = _layers(FEATURES, 64, HIDDEN)
-        self.predictor = _layers((EVENTS - 1) * HIDDEN, 64, HIDDEN)
-        self.detector = _layers(5 * HIDDEN, 32, 1)
+        self.encoder = _layers(size, 64, size)
+        self.predictor = _layers((EVENTS - 1) * size, 64, size)
+        self.detector = _layers(5 * size, 32, 1)
 
     def predictions(self, x):
         """Predictions for events 2 to 4, each from the events before it. Missing ones are 0."""
         past = EVENTS - 1
-        padded = torch.cat([x.new_zeros(len(x), past, HIDDEN), self.encoder(x)], dim=1)
+        padded = torch.cat([x.new_zeros(len(x), past, x.shape[2]), self.encoder(x)], dim=1)
         return self.predictor(torch.stack([padded[:, t:t + past].flatten(1) for t in range(1, EVENTS)], dim=1))
 
     def forward(self, x):
@@ -84,9 +85,9 @@ class LinkNetwork(nn.Module):
             [predicted, seen, (predicted - seen) ** 2, last, (predicted - last) ** 2], dim=1)).squeeze(-1)
 
 
-def start_network(seed):
+def start_network(seed, size=FEATURES):
     torch.manual_seed(seed)
-    return LinkNetwork()
+    return LinkNetwork(size)
 
 
 def pretext_loss(network, target_encoder, x, collapse_weight):
@@ -113,15 +114,21 @@ def _epoch(rng, count, batch):
     return torch.from_numpy(rng.permutation(count)).split(batch)
 
 
-def pretrain(network, kind, windows, validation, seed, learning_rate, collapse_weight):
+def _optimizer(parameters, learning_rate, weight_decay):
+    if weight_decay:
+        return torch.optim.AdamW(parameters, lr=learning_rate, weight_decay=weight_decay)
+    return torch.optim.Adam(parameters, lr=learning_rate)
+
+
+def pretrain(network, kind, windows, validation, seed, learning_rate, collapse_weight, weight_decay=0, fixed_epochs=None):
     """Train encoder and predictor without labels. Keeps the last weights."""
     target = None
     if kind == "hidden":
         target = copy.deepcopy(network.encoder).requires_grad_(False)
     parameters = [*network.encoder.parameters(), *network.predictor.parameters()]
-    optimizer = torch.optim.Adam(parameters, lr=learning_rate)
+    optimizer = _optimizer(parameters, learning_rate, weight_decay)
     rng, losses, steps = np.random.default_rng([seed, 1]), [], 0
-    while len(losses) < PRETRAIN["max_epochs"] and not has_settled(losses):
+    while len(losses) < (fixed_epochs or PRETRAIN["max_epochs"]) and (fixed_epochs or not has_settled(losses)):
         for index in _epoch(rng, len(windows), PRETRAIN["batch"]):
             optimizer.zero_grad()
             pretext_loss(network, target, windows[index], collapse_weight).backward()
@@ -140,11 +147,11 @@ def pretrain(network, kind, windows, validation, seed, learning_rate, collapse_w
     return {"epochs": len(losses), "steps": steps, "at_maximum": not has_settled(losses), "loss": losses, "hidden_spread": spread}
 
 
-def train_with_labels(network, x, y, seed, learning_rate):
+def train_with_labels(network, x, y, seed, learning_rate, weight_decay=0):
     """Every fifth window is held back for stopping. Keeps the weights with the lowest loss there."""
     held = torch.arange(len(y)) % 5 == 4
     train_x, train_y, held_x, held_y = x[~held], y[~held], x[held], y[held]
-    optimizer = torch.optim.Adam([p for p in network.parameters() if p.requires_grad], lr=learning_rate)
+    optimizer = _optimizer([p for p in network.parameters() if p.requires_grad], learning_rate, weight_decay)
     loss_function = nn.BCEWithLogitsLoss()
     rng, losses, steps, best, kept = np.random.default_rng([seed, 2]), [], 0, 0, None
     while len(losses) < LABELLED["max_epochs"] and len(losses) - best < LABELLED["patience"]:
@@ -293,7 +300,7 @@ def run_seed(seed, settings):
     return result, saved
 
 
-def run(seeds, settings, output):
+def run(seeds, settings, output, work=run_seed):
     for seed in seeds:
         path = output / f"seed-{seed}.json"
         if path.is_file():
@@ -302,7 +309,7 @@ def run(seeds, settings, output):
             print(f"seed {seed}: already finished", flush=True)
             continue
         started = time.perf_counter()
-        result, saved = run_seed(seed, settings)
+        result, saved = work(seed, settings)
         result["seconds"] = time.perf_counter() - started
         np.savez_compressed(output / f"seed-{seed}-test-scores.npz", **saved)
         partial = path.with_suffix(".partial")
