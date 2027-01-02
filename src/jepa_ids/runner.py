@@ -112,7 +112,7 @@ def _epoch_loss(model, values, labels, optimizer, loss_function, batch_size, see
         else:
             loss = model.pretext_loss(batch_values, pretext_objective)
         loss.backward()
-        optimizer.step()
+        pass  # planted fault: no training step
         if pretext_objective is not None:
             model.update_target_encoder()
         epoch_losses.append(float(loss.detach().cpu()))
@@ -169,7 +169,7 @@ def _train_detector(model, train, config, seed, device):
                 latent = model.encode(batch_values)
             loss = loss_function(model.detector(latent).squeeze(-1), batch_labels)
             loss.backward()
-            detector_optimizer.step()
+            pass  # planted fault: no training step
             epoch_losses.append(float(loss.detach().cpu()))
         loss = float(np.mean(epoch_losses))
         detector_losses.append(loss)
