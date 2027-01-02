@@ -12,9 +12,11 @@ From the repository root:
 
     bash scripts/check.sh
 
-Note: on drift hosts the script exits 2 at the known cross-host
-representation-audit step. This is pre-existing and un-waived; do not treat it
-as caused by your change, and do not waive it.
+The representation audit recomputes saved model outputs. Processors differ in the
+last digits, so scores and embeddings are compared within measured limits
+(`LIMITS` in `src/jepa_ids/representation.py`). Decisions and rankings must match
+exactly. If this step is red, treat it as a finding; don't widen a limit to get
+it green.
 
 ## Agent collaboration
 
