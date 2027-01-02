@@ -37,6 +37,7 @@ DECAYS = (0, 0.01, 0.1)
 TRIED = {
     "jepa": ("collapse_weight", (1, 3, 10)),
     "values": ("weight_decay", DECAYS),
+    "values_rule": ("weight_decay", DECAYS),  # the same tries, chosen by the rule's own score
     "pca_values": ("components", (4, 8, 16)),
     "plain_mlp": ("weight_decay", DECAYS),
 }
@@ -122,6 +123,8 @@ class NoisySeed:
         kind = "hidden" if arm.startswith("jepa") else "values"
         before = pretrain(network, kind, x["train"], x["validation"], self.seed, setting["learning_rate"],
                           setting.get("collapse_weight"), setting.get("weight_decay", 0), EPOCHS)
+        if arm == "values_rule":
+            return network, x, {"pretraining": before}
         network.encoder.requires_grad_(False)
         network.predictor.requires_grad_(False)
         return network, x, {"pretraining": before, **self.fit(network, x, LABELS, DETECTOR_RATE, 0, arm)}
@@ -131,6 +134,10 @@ class NoisySeed:
             model, record = self.mlp(self.x, LABELS, setting)
             return model, self.x, record
         return self.network(arm, setting)
+
+
+def arm_scores(arm, model, x, split):
+    return network_rule(model, "values", x["train"], x[split]) if arm == "values_rule" else scores(model, x[split])
 
 
 def develop(seeds, strengths, arms, output):
@@ -150,8 +157,8 @@ def develop(seeds, strengths, arms, output):
                 continue
             before = record.get("pretraining")
             rows.append({
-                "setting": setting, "validation_pr": float(average_precision(data.y["validation"], scores(model, x["validation"]))),
-                "epochs": record["epochs"], "at_maximum": record["at_maximum"],
+                "setting": setting, "validation_pr": float(average_precision(data.y["validation"], arm_scores(arm, model, x, "validation"))),
+                **({"epochs": record["epochs"], "at_maximum": record["at_maximum"]} if "epochs" in record else {}),
                 **({"loss": before["loss"][::20] + before["loss"][-1:], "settled": not before["at_maximum"],
                     "smallest_spread": min(before["hidden_spread"])} if before else {}),
             })
@@ -202,10 +209,9 @@ def run_seed(seed, settings):
             arms.update(jepa_constant_past=chosen["jepa"], jepa_shuffled_past=chosen["jepa"])
         for arm, setting in arms.items():
             model, x, record = data.arm(arm, setting)
-            result[strength][arm] = keep(arm, scores(model, x["test"]), record)
-            if arm in ("jepa", "values"):
-                rule = network_rule(model, "hidden" if arm == "jepa" else "values", x["train"], x["test"])
-                result[strength][f"{arm}_rule"] = keep(f"{arm}_rule", rule, {})
+            result[strength][arm] = keep(arm, arm_scores(arm, model, x, "test"), record)
+            if arm == "jepa":  # reported without a verdict
+                result[strength]["jepa_rule"] = keep("jepa_rule", network_rule(model, "hidden", x["train"], x["test"]), {})
         splits = data.data.splits
         result[strength]["linear_rule"] = keep("linear_rule", linear_rule(splits["train"].x, splits["test"].x), {})
         result[strength]["best_possible"] = keep("best_possible", data.data.best_possible_scores("test"), {})

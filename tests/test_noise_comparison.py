@@ -21,7 +21,7 @@ STRONG = {"jepa": 0.7, "values": 0.4, "pca_values": 0.3, "values_rule": 0.5, "pl
           "jepa_constant_past": 0.2, "jepa_shuffled_past": 0.5}
 SETTINGS = {strength: {
     "jepa": {"learning_rate": 0.003, "collapse_weight": 3}, "values": {"learning_rate": 0.01, "weight_decay": 0.01},
-    "pca_values": {"learning_rate": 0.01, "components": 8}, "plain_mlp": {"learning_rate": 0.01, "weight_decay": 0},
+    "values_rule": {"learning_rate": 0.001, "weight_decay": 0.1}, "pca_values": {"learning_rate": 0.01, "components": 8}, "plain_mlp": {"learning_rate": 0.01, "weight_decay": 0},
 } for strength in ("none", "strong")}
 
 
@@ -115,6 +115,19 @@ class ComparisonTests(unittest.TestCase):
         for name, value in seen[0][1].items():
             self.assertTrue(all(torch.equal(value, start[name]) for _, start, _ in seen))
 
+    def test_the_values_rule_has_its_own_setting(self):
+        seen = []
+
+        def note(network, kind, windows, validation, seed, rate, collapse_weight, decay, epochs):
+            seen.append((kind, rate, decay))
+            return {"at_maximum": False}
+
+        with mock.patch.object(noise_comparison, "pretrain", note), mock.patch.dict(few_labels.LABELLED, max_epochs=1), \
+                mock.patch.object(noise_comparison, "NOISE", {"none": 0.0}):
+            result, _ = noise_comparison.run_seed(9, SETTINGS)
+        self.assertEqual([("hidden", 0.003, 0), ("values", 0.01, 0.01), ("values", 0.001, 0.1), ("values", 0.01, 0)], seen)
+        self.assertNotIn("epochs", result["none"]["values_rule"])  # no labels
+
     def test_a_fixed_number_of_epochs_ignores_the_old_rule(self):
         network = few_labels.start_network(5, 24)
         with mock.patch.object(few_labels, "has_settled", lambda losses: True):
@@ -178,7 +191,7 @@ class ComparisonTests(unittest.TestCase):
                 mock.patch.object(noise_comparison, "RATES", (0.003,)), mock.patch.object(noise_comparison, "CHECKED_SEEDS", (9,)):
             output = Path(temporary)
             for _ in range(2):
-                self.assertEqual(0, noise_comparison.main(["develop", "--output", temporary, "--seeds", "31", "--strengths", "strong", "--arms", "pca_values", "plain_mlp"]))
+                self.assertEqual(0, noise_comparison.main(["develop", "--output", temporary, "--seeds", "31", "--strengths", "strong", "--arms", "pca_values", "plain_mlp", "values_rule"]))
             self.assertEqual(2, noise_comparison.main(["settings", "--output", temporary]))
             part = json.loads((output / "development-strong-31-pca_values.json").read_text())
             few_labels.run([9, 9], SETTINGS, output, noise_comparison.run_seed)
@@ -190,7 +203,7 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(arms | {"jepa_constant_past", "jepa_shuffled_past"}, set(result["strong"]))
         self.assertEqual({"canary", "true_causes"}, set(result["validity"]))
         self.assertEqual(result["none"]["best_possible"], result["strong"]["best_possible"])
-        self.assertRegex(printed.getvalue(), r"^strong 31 pca_values: finished in \d+ s\nstrong 31 plain_mlp: finished in \d+ s\nerror: .*isn't complete\n"
+        self.assertRegex(printed.getvalue(), r"^strong 31 pca_values: finished in \d+ s\nstrong 31 plain_mlp: finished in \d+ s\nstrong 31 values_rule: finished in \d+ s\nerror: .*isn't complete\n"
                                              r"seed 9: finished in \d+ s\nseed 9: already finished\nerror: the seed sets aren't complete\n$")
 
 
