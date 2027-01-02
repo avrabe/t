@@ -908,3 +908,306 @@ artifacts:
     links:
       - type: verifies
         target: REQ-025
+
+  - id: DD-008
+    type: design-decision
+    title: Keep target runtime Rust-only and research training offline
+    status: draft
+    description: >
+      Use a small Rust inference binary and hashed model bundle on target devices while retaining Python/PyTorch only in the separate offline research environment.
+    tags: [rust, runtime, offline-training, model-bundle]
+    fields:
+      decision: >
+        Exclude Python, virtualenvs, NumPy, and PyTorch from Raspberry Pi, Mac, and Linux cloud runtime; export only reviewed inference state and frozen preprocessing/threshold data into a versioned bundle.
+      rationale: >
+        The current temporal detection operators are small enough for explicit Rust inference, and a narrow runtime reduces deployment dependencies and prevents accidental online training.
+      alternatives: >
+        Python embedded in the target, a Python bridge, ONNX or a large ML framework without a separate operator/dependency review, or automatic model updates at runtime.
+    links:
+      - type: satisfies
+        target: REQ-026
+      - type: satisfies
+        target: REQ-013
+
+  - id: DD-009
+    type: design-decision
+    title: Keep replay standalone and make Zwinger a thin confinement adapter
+    status: draft
+    description: >
+      The same Rust replay binary shall run alone or under Zwinger, with local evidence and human-reviewed offline learning rather than a deployed learning service.
+    tags: [zwinger, standalone, confinement, offline-learning]
+    fields:
+      decision: >
+        Keep model scoring independent of Zwinger; add generic no-network profiles, exact hash/approval gates, local alert/evidence files, and human-triggered device handoffs around the binary.
+      rationale: >
+        Separation permits synthetic standalone verification before confinement and prevents Zwinger profile text or Slack/GitHub messages from becoming data or training approval.
+      alternatives: >
+        Building the model into Zwinger, requiring Python under confinement, live capture, continuous recording, automatic labels, or online retraining.
+    links:
+      - type: satisfies
+        target: REQ-026
+      - type: satisfies
+        target: REQ-016
+      - type: satisfies
+        target: REQ-021
+
+  - id: DD-010
+    type: design-decision
+    title: Adopt Zwinger-style falsification without claiming equivalent formal assurance
+    status: draft
+    description: >
+      Layer locked tests, real-platform evidence, explicit skips, consistency checks, mutation and planted bugs, state/model review, independent review, and later formal/release evidence only as each is implemented.
+    tags: [verification, mutation, planted-bugs, model-checking, formal-methods]
+    fields:
+      decision: >
+        Require nonempty falsifiable oracles and preserve claim boundaries; defer Kani, Verus, Stateright, spar, SBOM, signatures, and SLSA claims until the corresponding approved tool and evidence actually exist.
+      rationale: >
+        Zwinger's assurance comes from independent layers and proof that gates fail, not from copying tool names or test counts.
+      alternatives: >
+        Treating unit tests or Rivet links as proof, hiding skips, accepting empty mutant/proof runs, or weakening tolerances to obtain green results.
+    links:
+      - type: satisfies
+        target: REQ-027
+      - type: satisfies
+        target: REQ-008
+
+  - id: DD-011
+    type: design-decision
+    title: Sequence integrated runtime and research work behind existing approval gates
+    status: draft
+    description: >
+      Combine the Rust/Zwinger plan, both Macs and Pi/Linux, dataset and pattern-lab proposals, both existing approval documents, and Apple/PR #6 holds without allowing one workstream to authorize another.
+    tags: [planning, approvals, datasets, baselines, pattern-lab, apple-silicon]
+    fields:
+      decision: >
+        Permit reviewed synthetic software contracts first; keep real payloads, external packages/checkpoints, pattern research claims, MPS, issues #4/#5, and PR #6 merge behind their own exact-base evidence and human decisions.
+      rationale: >
+        Integrated planning reduces repeated restart and handoff ambiguity but must not become a blanket approval.
+      alternatives: >
+        Treating the integrated document as dataset, dependency, training, deployment, or merge approval; tuning on final test data; or bypassing EXP-001.
+    links:
+      - type: satisfies
+        target: REQ-002
+      - type: satisfies
+        target: REQ-005
+      - type: satisfies
+        target: REQ-010
+      - type: satisfies
+        target: REQ-017
+      - type: satisfies
+        target: REQ-013
+      - type: depends-on
+        target: EXP-001
+
+  - id: FEAT-028
+    type: feature
+    title: Rust model bundle and standalone offline replay binary
+    status: draft
+    description: >
+      Planned versioned inference bundle and Rust-only binary for approved offline files, frozen thresholds, minimized local scores/alerts, and hashed evidence without Python or training.
+    tags: [rust, model-bundle, offline-replay, local-evidence]
+    fields:
+      phase: phase-3
+      acceptance-criteria:
+        - Given an approved bundle and synthetic input, when the Rust binary runs twice on one device, then deterministic scores/alerts and complete hashes are emitted.
+        - Given malformed, unapproved, hash-mismatched, or PCAP input, when replay is requested, then scoring stops before model execution and no alert evidence is emitted.
+        - Given golden offline reference outputs, when parity is checked, then score drift and every discrete difference are reported without changing the frozen threshold.
+    links:
+      - type: satisfies
+        target: REQ-026
+      - type: satisfies
+        target: REQ-015
+      - type: satisfies
+        target: REQ-016
+
+  - id: FEAT-029
+    type: feature
+    title: Zwinger offline-replay adapter and four-device validation matrix
+    status: draft
+    description: >
+      Planned generic no-network Zwinger profiles and exact-base evidence packages for Raspberry Pi, Mac mini M4, MacBook M1, and approved Linux cloud hosts.
+    tags: [zwinger, confinement, raspberry-pi, macos, linux, device-validation]
+    fields:
+      phase: phase-3
+      acceptance-criteria:
+        - Given a replay profile, when `zwinger check --require` and confined execution run, then required grants, no-network mode, output restrictions, and event correlation are recorded.
+        - Given each target device, when its exact-base handoff runs, then actual hardware/software/profile/binary/input/output evidence and every skip or numerical difference are preserved.
+    links:
+      - type: satisfies
+        target: REQ-026
+      - type: satisfies
+        target: REQ-013
+      - type: satisfies
+        target: REQ-021
+
+  - id: FEAT-030
+    type: feature
+    title: Integrated metadata-first dataset and external-baseline approval sequence
+    status: draft
+    description: >
+      Planned NF3-UNSW-NB15, GeNIS, and MAWIFlow metadata cards plus the existing MAWIFlow and external-baseline approval plans, with no payload or package approval implied.
+    tags: [datasets, external-baselines, rights, licenses, metadata-first]
+    fields:
+      phase: phase-3
+      acceptance-criteria:
+        - Given a candidate dataset, when its metadata card is reviewed, then rights, hashes, labels, exporter, feature roles, timestamps, groups, and split/final-holdout manifests are explicit before payload access.
+        - Given an external baseline, when its approval card is reviewed, then exact implementation/dependencies/checkpoint terms, memory, cost, data protocol, and kill rules are explicit before installation.
+    links:
+      - type: satisfies
+        target: REQ-004
+      - type: satisfies
+        target: REQ-005
+      - type: satisfies
+        target: REQ-017
+
+  - id: FEAT-031
+    type: feature
+    title: Offline rule-based generator-held-out pattern lab
+    status: draft
+    description: >
+      Planned synthetic behavior records, validity gates, generator/parameter holdouts, strong controls, and kill rules for offline pattern research without live injection or large learned generators first.
+    tags: [pattern-lab, generator-holdout, offline, validity, draft]
+    fields:
+      phase: phase-3
+      acceptance-criteria:
+        - Given versioned rule-based behavior records, when validity and duplicate audits run, then implausible, unsupported, memorized, or cross-partition patterns are rejected or explicitly marked invalid.
+        - Given frozen controls and alert budgets, when generator tiers are compared, then per-family recall, PR-AUC, benign false positives, calibration, and grouped uncertainty are reported with negative results preserved.
+    links:
+      - type: satisfies
+        target: REQ-010
+      - type: satisfies
+        target: REQ-017
+      - type: satisfies
+        target: REQ-019
+
+  - id: FEAT-032
+    type: feature
+    title: Layered falsification, device evidence, and future release regime
+    status: draft
+    description: >
+      Planned Rust/Python planted-bug and mutation gates, replay state-model checks, bidirectional manifest/device/CI consistency checks, independent review, and separately gated formal and release layers.
+    tags: [verification, mutation, state-model, consistency, release-evidence]
+    fields:
+      phase: phase-3
+      acceptance-criteria:
+        - Given a required planted bug, when the relevant test/model/proof gate runs, then it fails and an empty or timed-out gate also fails.
+        - Given a claimed device/formal/release layer, when evidence is audited, then every citation resolves to a check that actually ran and unsupported claims remain blocked.
+    links:
+      - type: satisfies
+        target: REQ-027
+      - type: satisfies
+        target: REQ-008
+
+  - id: VER-021
+    type: verification
+    title: Integrated runtime and research planning contract
+    status: draft
+    description: >
+      Checks that the integrated plan includes every requested workstream, preserves approval and claim boundaries, is discoverable, and links the new draft Rivet artifacts and EXP-006.
+    tags: [verification, planning, traceability]
+    fields:
+      method: automated-test
+      test-name: test_integrated_runtime_research_plan_contract
+      test-location: tests/test_project.py
+    links:
+      - type: verifies
+        target: REQ-026
+      - type: verifies
+        target: REQ-027
+      - type: verifies
+        target: REQ-013
+      - type: verifies
+        target: REQ-016
+      - type: verifies
+        target: REQ-010
+      - type: verifies
+        target: REQ-017
+      - type: traces-to
+        target: EXP-006
+
+  - id: VER-022
+    type: verification
+    title: Planned Rust golden-parity and fail-closed replay tests
+    status: draft
+    description: >
+      Future locked Rust tests for preprocessing/inference parity, deterministic replay, approval/hash/schema refusal, output safety, and absence of training or network behavior.
+    tags: [verification, rust, golden-fixtures, fail-closed]
+    fields:
+      method: automated-test
+      test-name: "planned: rust replay unit, integration, and golden-parity tests"
+      test-location: "planned:tests/rust/"
+    links:
+      - type: verifies
+        target: REQ-026
+
+  - id: VER-023
+    type: verification
+    title: Planned Zwinger profile and exact-base device evidence
+    status: draft
+    description: >
+      Future profile grant/refusal tests, no-network and no-Python contract checks, event correlation, packaged-binary smoke, and separate Pi/Mac mini/MacBook/Linux evidence packages.
+    tags: [verification, zwinger, device-matrix, packaged-binary]
+    fields:
+      method: automated-test
+      test-name: "planned: Zwinger adapter and device validation tests"
+      test-location: "planned:tests/zwinger/"
+    links:
+      - type: verifies
+        target: REQ-026
+      - type: verifies
+        target: REQ-013
+
+  - id: VER-024
+    type: verification
+    title: Planned mutation, planted-bug, state-model, and consistency gates
+    status: draft
+    description: >
+      Future nonempty mutation and planted-bug controls, replay lifecycle model checks, bidirectional manifest/device/CI consistency checks, and separately approved formal/model/release layers.
+    tags: [verification, mutation, planted-bugs, state-model, consistency]
+    fields:
+      method: automated-test
+      test-name: "planned: falsification and consistency gates"
+      test-location: "planned:tests/falsification/"
+    links:
+      - type: verifies
+        target: REQ-027
+      - type: verifies
+        target: REQ-008
+
+  - id: VER-025
+    type: verification
+    title: Planned Apple Silicon numeric-delta and evidence-contract diagnostic
+    status: draft
+    description: >
+      Future exact-base measurement of the five representation-audit mismatches and maximum clean-score drift before choosing a platform-pinned or semantic cross-platform contract.
+    tags: [verification, apple-silicon, numerical-evidence, representation-audit]
+    fields:
+      method: automated-test
+      test-name: "planned: Apple Silicon representation evidence diagnostic"
+      test-location: "planned:tests/test_apple_silicon_evidence.py"
+    links:
+      - type: verifies
+        target: REQ-013
+      - type: verifies
+        target: REQ-008
+
+  - id: VER-026
+    type: verification
+    title: Planned dataset, baseline, and pattern-lab approval evidence audits
+    status: draft
+    description: >
+      Future metadata/rights/hash/label/exporter/split audits, external dependency/checkpoint reviews, and offline pattern validity/memorization/kill-rule evidence.
+    tags: [verification, datasets, baselines, pattern-lab, approvals]
+    fields:
+      method: review
+      test-name: "planned: approval and pattern-lab evidence audits"
+      test-location: "planned:docs/approval-evidence/"
+    links:
+      - type: verifies
+        target: REQ-004
+      - type: verifies
+        target: REQ-005
+      - type: verifies
+        target: REQ-010
+      - type: verifies
+        target: REQ-017

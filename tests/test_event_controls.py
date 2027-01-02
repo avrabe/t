@@ -17,7 +17,7 @@ from jepa_ids.errors import GateError
 from jepa_ids.event import EVENT_METADATA_FIELDS, event_detection_metrics, validate_event_metadata
 from jepa_ids.evidence import verify_run
 from jepa_ids.models import build_model, load_state_dict_json, parameter_count, state_dict_json, trainable_parameter_count
-from jepa_ids.runner import run_training
+from jepa_ids.runner import _metadata_batch_tensor, run_training
 
 
 class EventControlTests(unittest.TestCase):
@@ -78,6 +78,28 @@ class EventControlTests(unittest.TestCase):
         resampled, _ = oversample_minority(split, 7)
         self.assertEqual(8, len(resampled.metadata["campaign_id"]))
         self.assertEqual(6, len(split.metadata["campaign_id"]))
+
+    def test_event_metadata_device_boundary_dtype_policy(self):
+        # rivet: verifies REQ-024
+        import torch
+
+        float_array = np.arange(6, dtype=np.float64)
+        int_array = np.arange(6, dtype=np.int64)
+        cpu_float = _metadata_batch_tensor(torch, float_array, torch.device("cpu"))
+        self.assertEqual(torch.float64, cpu_float.dtype)
+        self.assertEqual(float_array.tolist(), cpu_float.tolist())
+        cpu_int = _metadata_batch_tensor(torch, int_array, torch.device("cpu"))
+        self.assertEqual(torch.int64, cpu_int.dtype)
+        self.assertEqual(int_array.tolist(), cpu_int.tolist())
+        if not torch.backends.mps.is_available():
+            self.skipTest("MPS backend unavailable; MPS dtype policy runs on Apple Silicon hosts only")
+        mps_float = _metadata_batch_tensor(torch, float_array, torch.device("mps"))
+        self.assertEqual(torch.float32, mps_float.dtype)
+        self.assertEqual("mps", mps_float.device.type)
+        self.assertEqual(float_array.tolist(), mps_float.cpu().tolist())
+        mps_int = _metadata_batch_tensor(torch, int_array, torch.device("mps"))
+        self.assertEqual(torch.int64, mps_int.dtype)
+        self.assertEqual(int_array.tolist(), mps_int.cpu().tolist())
 
     def test_frequency_shortcut_is_training_only_and_reloadable(self):
         # rivet: verifies REQ-024
