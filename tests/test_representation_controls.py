@@ -1,10 +1,13 @@
 import copy
 import csv
+import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -16,7 +19,8 @@ from jepa_ids.data import load_dataset
 from jepa_ids.errors import GateError
 from jepa_ids.evidence import verify_run
 from jepa_ids.models import build_model, load_state_dict_json, parameter_count
-from jepa_ids.representation import check_representation_audit, write_representation_audit
+from jepa_ids import representation
+from jepa_ids.representation import LIMITS, check_representation_audit, write_representation_audit
 from jepa_ids.runner import run_training
 from jepa_ids.shift import build_shift_report, embedding_drift, perturb_split
 
@@ -240,8 +244,116 @@ class RepresentationControlTests(unittest.TestCase):
                 writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
                 writer.writeheader()
                 writer.writerows(rows)
-            with self.assertRaisesRegex(GateError, "predictions differ"):
+            with self.assertRaisesRegex(GateError, "do not match their manifest"):
                 check_representation_audit(output, ROOT)
+
+
+class RepresentationToleranceTests(unittest.TestCase):
+    """Planted differences on a fresh run, where the same processor gives a difference of 0."""
+
+    @classmethod
+    def setUpClass(cls):
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        cls.fixture = Path(temporary.name) / "run"
+        config = RepresentationControlTests("focused_config").focused_config()
+        run_training(config, ROOT, cls.fixture, device_override="cpu")
+        write_representation_audit(cls.fixture, ROOT)
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.run_dir = Path(temporary.name) / "run"
+        shutil.copytree(self.fixture, self.run_dir)
+
+    def check_with_shifted_scores(self, shift):
+        predict = representation._predict
+
+        def shifted(*args):
+            scores, timing = predict(*args)
+            return scores + shift, timing
+
+        with mock.patch.object(representation, "_predict", shifted):
+            return check_representation_audit(self.run_dir, ROOT)
+
+    def rewrite_manifest(self, name):
+        path = self.run_dir / "representation-manifest.json"
+        manifest = json.loads(path.read_text())
+        content = (self.run_dir / name).read_bytes()
+        manifest["artifacts"][name] = {"sha256": hashlib.sha256(content).hexdigest(), "bytes": len(content)}
+        path.write_text(json.dumps(manifest))
+
+    def change_first_prediction(self, field, change):
+        name = "representation-predictions.csv"
+        with (self.run_dir / name).open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        rows[0][field] = change(rows[0][field])
+        with (self.run_dir / name).open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        self.rewrite_manifest(name)
+
+    def change_json(self, name, change):
+        path = self.run_dir / name
+        value = json.loads(path.read_text())
+        change(value)
+        path.write_text(json.dumps(value))
+        self.rewrite_manifest(name)
+
+    def assert_red(self, pattern):
+        with self.assertRaisesRegex(GateError, pattern):
+            check_representation_audit(self.run_dir, ROOT)
+
+    def test_committed_manifest_is_pinned_outside_evidence(self):
+        content = (ROOT / "evidence" / "representation-controls" / "representation-manifest.json").read_bytes()
+        self.assertEqual(
+            "53037f0d6a712560f89fedc187116a6081a2f5f378bdc8a05a7928643becd1da",
+            hashlib.sha256(content).hexdigest(),
+        )
+
+    def test_limits_cannot_hide_a_ranking_change(self):
+        groups = {}
+        with (ROOT / "evidence" / "representation-controls" / "representation-predictions.csv").open(newline="") as handle:
+            for row in csv.DictReader(handle):
+                groups.setdefault((row["arm"], row["seed"], row["condition"]), []).append(float(row["score"]))
+        closest = min(right - left for scores in map(sorted, groups.values()) for left, right in zip(scores, scores[1:]))
+        self.assertLess(2 * LIMITS["score"], closest)
+        self.assertLess(LIMITS["embedding"], 1e-5)
+        self.assertLess(LIMITS["drift"], 1e-5)
+
+    def test_processor_sized_score_shift_passes(self):
+        result = self.check_with_shifted_scores(1.2e-7)
+        self.assertEqual("PASS", result["result"])
+        self.assertAlmostEqual(1.2e-7, result["largest_differences"]["score"], delta=1e-12)
+
+    def test_score_shift_above_the_limit_fails_for_every_model(self):
+        with self.assertRaisesRegex(GateError, r"score differs by 6e-07 \(score limit 5e-07\)") as caught:
+            self.check_with_shifted_scores(6e-7)
+        for record in json.loads((self.run_dir / "metrics.json").read_text())["records"]:
+            self.assertIn(f"{record['arm']} seed {record['seed']}: ", str(caught.exception))
+
+    def test_flipped_decision_with_rewritten_manifest_fails(self):
+        self.change_first_prediction("predicted", lambda value: str(value != "True"))
+        self.assert_red("row [0-9]+ predicted differs")
+
+    def test_changed_score_with_rewritten_manifest_fails(self):
+        self.change_first_prediction("score", lambda value: str(float(value) + 1e-3))
+        self.assert_red("score differs by 0.001 ")
+
+    def test_changed_embedding_with_rewritten_manifest_fails(self):
+        def change(records):
+            records[0]["values"][0][0] += 1e-3
+
+        self.change_json("representation-embeddings.json", change)
+        self.assert_red("embedding clean .* differs by 0.001 ")
+
+    def test_saved_metric_within_the_limit_must_still_match_saved_scores(self):
+        def change(audit):
+            audit["records"][0]["conditions"]["noise"]["metrics"]["brier_score"] += 3e-7
+
+        self.change_json("representation-audit.json", change)
+        self.assert_red("contradict each other.*saved noise metrics brier_score")
 
 
 if __name__ == "__main__":
