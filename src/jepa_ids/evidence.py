@@ -10,7 +10,7 @@ from .data import _array_hash, _counts, load_dataset, split_manifest
 from .errors import GateError
 from .event import EVENT_METADATA_FIELDS, event_detection_metrics
 from .hardware import resolve_device
-from .metrics import alert_cells, alert_report, classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
+from .metrics import alert_cells, alert_report, alert_step_warnings, classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
 from .models import build_model, load_state_dict_json
 from .pattern import arm_view
 from .runner import _predict
@@ -440,6 +440,9 @@ def verify_run(run_dir):
     alerts = alert_report(prediction_rows, [(record["arm"], record["seed"]) for record in metrics.get("records", [])])
     if metrics.get("alerts", alerts) != alerts:  # older runs don't have this field
         errors.append("saved alerts differ from the saved predictions")
+    warnings = alert_step_warnings(prediction_rows, {"threshold_source": "validation", **evaluation_config})
+    if metrics.get("warnings", warnings) != warnings:  # older runs don't have this field
+        errors.append("saved warnings differ from the saved predictions")
     groups = {}
     for row in prediction_rows:
         groups.setdefault((row["arm"], row["seed"], row["split"]), []).append(row)
@@ -456,6 +459,7 @@ def verify_run(run_dir):
         "predictions_checked": len(prediction_rows),
         "constant_score_arms": constant_score_arms(prediction_rows),
         "alerts": alerts,
+        "warnings": warnings,
         "claim_level": manifest["claim_level"],
         "note": "Consistency check of the files in this folder; whoever can change all of them can pass it. Not independent model training or a research verdict.",
     }
