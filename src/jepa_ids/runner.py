@@ -18,6 +18,7 @@ from .event import EVENT_METADATA_FIELDS, event_detection_metrics
 from .hardware import resolve_device
 from .metrics import aggregate_seed_metrics, classification_metrics, family_classification_metrics, select_validation_threshold
 from .models import build_model, parameter_count, state_dict_json, trainable_parameter_count
+from .pattern import arm_view
 from .shift import build_shift_report
 
 
@@ -338,6 +339,8 @@ def _objective_for(arm):
         return "training-only median/IQR robust-z quantile control"
     if arm == "frequency_control":
         return "training-only smoothed negative-log event-triple frequency shortcut audit"
+    if arm == "one_value_threshold":
+        return "best single input value on the labelled training split"
     if arm == "pca_control":
         return "training-only PCA reconstruction error"
     if arm == "dependency_control":
@@ -477,7 +480,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
         config["device"] = device_override
     validate_config(config)
     device, hardware = resolve_device(config["device"])
-    dataset = load_dataset(config, root, data_path, approve_real_data, approval_note)
+    dataset = loaded = load_dataset(config, root, data_path, approve_real_data, approval_note)
     hashes = split_manifest(dataset)
     output.mkdir(parents=True, exist_ok=True)
     started_at = datetime.now(timezone.utc).isoformat()
@@ -499,13 +502,14 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
     for seed in seeds:
         for arm in config["arms"]:
             _seed_everything(seed)
+            dataset = arm_view(arm, loaded)
             base_arm = base_arm_name(arm)
             kind = control_kind(arm)
             objective = _objective_for(arm)
             model = build_model(
                 arm,
                 len(dataset.feature_names),
-                config["data"]["sequence_length"],
+                dataset.splits["train"].x.shape[1],
                 config["model"],
                 config["data"].get("event"),
             )
@@ -518,8 +522,10 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                     "epochs": [],
                     "plateau": _plateau_state(config, "not_applicable_no_iterative_training"),
                 }
-            elif arm in {"frequency_control", "pca_control", "dependency_control"}:
-                if arm == "frequency_control":
+            elif arm in {"frequency_control", "pca_control", "dependency_control", "one_value_threshold"}:
+                if arm == "one_value_threshold":
+                    model.fit(dataset.splits["train"].x, dataset.splits["train"].y)
+                elif arm == "frequency_control":
                     model.fit(dataset.splits["train"].x, dataset.splits["train"].metadata)
                 else:
                     model.fit(dataset.splits["train"].x)

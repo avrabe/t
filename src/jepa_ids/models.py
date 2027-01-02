@@ -4,6 +4,7 @@ import numpy as np
 
 from .arms import TEMPORAL_OBJECTIVE_ARMS, base_arm_name
 from .errors import GateError
+from .metrics import average_precision
 
 
 def _torch():
@@ -42,6 +43,29 @@ def build_model(arm, feature_count, sequence_length, model_config, event_config=
                 return robust_z.abs().amax(dim=(1, 2)) - 3.0
 
         return QuantileControl()
+    if arm == "one_value_threshold":
+        class OneValueThreshold(nn.Module):
+            """The single input value, and direction, that ranks the training attacks best."""
+
+            def __init__(self):
+                super().__init__()
+                self.register_buffer("position", torch.zeros((), dtype=torch.int64))
+                self.register_buffer("direction", torch.ones(()))
+
+            def fit(self, values, labels):
+                flat = np.asarray(values, dtype=np.float64).reshape(len(labels), -1)
+                _, position, direction = max(
+                    (average_precision(labels, direction * flat[:, position]), position, direction)
+                    for position in range(flat.shape[1]) for direction in (1.0, -1.0)
+                )
+                self.position.fill_(position)
+                self.direction.fill_(direction)
+                return self
+
+            def forward(self, values):
+                return self.direction * values.flatten(1)[:, self.position]
+
+        return OneValueThreshold()
     if arm == "frequency_control":
         event_config = event_config or model_config.get("event") or {}
         event_types = int(event_config.get("event_types", 4))

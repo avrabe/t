@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "seeds": [42, 43, 44, 45, 46],
+  "device": "cpu",
+  "data": {
+    "kind": "synthetic",
+    "fixture": "link_break",
+    "link": 0.85,
+    "attack_share": 0.2,
+    "features": 4,
+    "sequence_length": 4,
+    "train_sequences": 16000,
+    "validation_sequences": 2000,
+    "calibration_sequences": 2000,
+    "test_sequences": 4000,
+    "quality_gate": "smoke"
+  },
+  "model": {
+    "hidden_dim": 64,
+    "learning_rate": 0.003,
+    "batch_size": 128,
+    "baseline_epochs": 40
+  },
+  "evaluation": {
+    "target_fpr": 0.05,
+    "min_validation_recall": 0.0,
+    "threshold_source": "calibration"
+  },
+  "arms": [
+    "supervised_mlp",
+    "last_event_mlp",
+    "shuffled_past_mlp",
+    "one_value_threshold",
+    "answer_canary_mlp"
+  ]
+}

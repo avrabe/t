@@ -13,7 +13,18 @@ CONTROLLED_TEMPORAL_ARMS = {
     "temporal_target_multidepth",
 }
 
+# Arms of the link-break fixture (issue #33). Each is supervised_mlp with another
+# view of the same windows; pattern.py makes the views.
+VIEW_ARMS = {
+    "last_event_mlp",
+    "shuffled_past_mlp",
+    "answer_canary_mlp",
+}
+
+LINK_BREAK_ARMS = {"one_value_threshold", *VIEW_ARMS}
+
 SUPPORTED_BASE_ARMS = {
+    "one_value_threshold",
     "supervised_mlp",
     "supervised_linear",
     "supervised_temporal",
@@ -49,6 +60,8 @@ def control_kind(arm):
 
 
 def base_arm_name(arm):
+    if arm in VIEW_ARMS:
+        return "supervised_mlp"
     for suffix in CONTROL_SUFFIXES:
         if arm.endswith(suffix):
             return arm[:-len(suffix)]

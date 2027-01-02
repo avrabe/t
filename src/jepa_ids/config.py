@@ -3,7 +3,7 @@ import json
 import math
 from pathlib import Path
 
-from .arms import CONTROLLED_TEMPORAL_ARMS, EVENT_UNIT_ARMS, SUPPORTED_BASE_ARMS, TEMPORAL_OBJECTIVE_ARMS, base_arm_name, control_kind
+from .arms import CONTROLLED_TEMPORAL_ARMS, EVENT_UNIT_ARMS, LINK_BREAK_ARMS, SUPPORTED_BASE_ARMS, TEMPORAL_OBJECTIVE_ARMS, base_arm_name, control_kind
 from .errors import GateError
 
 
@@ -135,6 +135,18 @@ def validate_config(config):
             not isinstance(calibration_sequences, int) or isinstance(calibration_sequences, bool) or calibration_sequences <= 0
         ):
             raise GateError("data.calibration_sequences must be null or a positive integer for synthetic data")
+    fixture = data.get("fixture")
+    if fixture not in {None, "link_break"}:
+        raise GateError("data.fixture must be absent or link_break")
+    if fixture == "link_break":
+        if data["kind"] != "synthetic" or unit != "window" or data["sequence_length"] < 3 or data.get("capture_groups", 1) != 1:
+            raise GateError("the link_break fixture requires synthetic windows of at least 3 events and one capture group")
+        for key in ("link", "attack_share"):
+            value = data.get(key)
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0 < value < 1:
+                raise GateError(f"data.{key} must be between 0 and 1 for the link_break fixture")
+    elif any(arm in LINK_BREAK_ARMS for arm in arms):
+        raise GateError("one_value_threshold and the view arms require data.fixture: link_break")
     if data.get("window_label_policy") not in {"mixed", "binary_homogeneous", "family_homogeneous"}:
         raise GateError("data.window_label_policy must be mixed, binary_homogeneous, or family_homogeneous")
     if data.get("quality_gate") not in {"smoke", "research"}:
