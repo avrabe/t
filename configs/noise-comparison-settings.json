@@ -1,0 +1,46 @@
+{
+  "none": {
+    "jepa": {
+      "collapse_weight": 3,
+      "learning_rate": 0.0003
+    },
+    "values": {
+      "learning_rate": 0.0003,
+      "weight_decay": 0.1
+    },
+    "values_rule": {
+      "learning_rate": 0.001,
+      "weight_decay": 0.01
+    },
+    "pca_values": {
+      "components": 16,
+      "learning_rate": 0.0003
+    },
+    "plain_mlp": {
+      "learning_rate": 0.0003,
+      "weight_decay": 0.1
+    }
+  },
+  "strong": {
+    "jepa": {
+      "collapse_weight": 1,
+      "learning_rate": 0.003
+    },
+    "values": {
+      "learning_rate": 0.0003,
+      "weight_decay": 0.01
+    },
+    "values_rule": {
+      "learning_rate": 0.01,
+      "weight_decay": 0.1
+    },
+    "pca_values": {
+      "components": 4,
+      "learning_rate": 0.001
+    },
+    "plain_mlp": {
+      "learning_rate": 0.003,
+      "weight_decay": 0.1
+    }
+  }
+}
