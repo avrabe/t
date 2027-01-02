@@ -60,6 +60,7 @@ class EventShortcutTests(unittest.TestCase):
         self.assertEqual(["a seed 1"], constant_score_arms(rows))
 
     def test_the_counts_come_from_the_training_split_only(self):
+        # rivet: verifies REQ-024
         config, _, _, counts = self.run_control("linked")
         metadata = load_dataset(config, ROOT).splits["train"].metadata
         expected = np.zeros((4, 6, 4))
@@ -67,6 +68,7 @@ class EventShortcutTests(unittest.TestCase):
         self.assertEqual(expected.reshape(-1).tolist(), counts)
 
     def test_unknown_shortcuts_are_refused(self):
+        # rivet: verifies REQ-024
         config = load_config(ROOT / "configs" / "event-controls.json")
         config["data"]["event"]["shortcut"] = "other"
         with self.assertRaises(GateError):

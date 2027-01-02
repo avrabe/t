@@ -40,6 +40,7 @@ class UnknownAlertsTests(unittest.TestCase):
         self.assertEqual({"scored": 3, "alerts": 2}, self.report([0.1, 0.9, 0.95]))
 
     def test_evaluate_and_compare_say_unknown_for_committed_evidence(self):
+        # rivet: verifies REQ-015
         alerts = verify_run(EVENTS)["alerts"]
         unknown = {name for name, value in alerts.items() if value["alerts"] == "unknown"}
         self.assertEqual({f"frequency_control seed {seed}" for seed in (42, 43, 44)}, unknown)
@@ -48,6 +49,7 @@ class UnknownAlertsTests(unittest.TestCase):
         self.assertEqual(unknown, {"{} seed {}".format(*line.split(" | ")[2:4]) for line in table if line.endswith("| unknown | unknown |")})
 
     def test_a_new_run_says_it_and_evaluate_checks_it(self):
+        # rivet: verifies REQ-015
         config = load_config(ROOT / "configs" / "event-controls.json")
         config.update(device="cpu", seeds=[42], arms=["frequency_control", "quantile_control"])
         with tempfile.TemporaryDirectory() as temporary:

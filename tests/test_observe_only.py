@@ -54,12 +54,14 @@ def calls_of(text, module):
 
 class ObserveOnlyTests(unittest.TestCase):
     def test_only_the_named_places_can_reach_out(self):
+        # rivet: verifies REQ-016
         files = sorted(SOURCE.rglob("*.py"))
         self.assertGreater(len(files), 10)
         found = {(path.relative_to(SOURCE).as_posix(), name) for path in files for name in findings(path.read_text())}
         self.assertEqual(ALLOWED, found, "a new way out of the package, or an exception that is no longer needed")
 
     def test_the_named_places_do_only_what_they_are_allowed_for(self):
+        # rivet: verifies REQ-016
         programs = calls_of((SOURCE / "jepa_ids/runner.py").read_text(), "subprocess")
         self.assertEqual(2, len(programs))
         for call in programs:

@@ -23,6 +23,7 @@ class LearningCheckTests(unittest.TestCase):
         )
 
     def test_committed_run_passes(self):
+        # rivet: verifies REQ-020
         result = self.check(ROOT / "evidence" / "synthetic-comparison")
         self.assertEqual(0, result.returncode, result.stdout)
         self.assertEqual(4, len(re.findall("^ok ", result.stdout, re.MULTILINE)))
