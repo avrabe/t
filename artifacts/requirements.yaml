@@ -95,7 +95,7 @@ artifacts:
 
   - id: REQ-008
     type: requirement
-    title: Preserve reproducible and tamper-evident experiment evidence
+    title: Preserve reproducible experiment evidence and check its consistency
     status: draft
     description: >
       Each run shall record seeds, configurations, data hashes, split manifests, full commit SHA, judge output, and hashed evidence. Experiment cards shall be frozen before runs and shall not be edited afterward.
@@ -346,7 +346,7 @@ artifacts:
       priority: must
       category: functional
       verification-criteria: >
-        focused tests prove duplicate and granularity detection, concept-shift fail-closed reporting, target-loss math, matched parameter counts and state keys, deterministic training-only perturbations, invalid-config refusal, checkpoint reloads, clean/perturbed evidence recomputation, and tamper detection; negative results remain visible.
+        focused tests prove duplicate and granularity detection, concept-shift fail-closed reporting, target-loss math, matched parameter counts and state keys, deterministic training-only perturbations, invalid-config refusal, checkpoint reloads, clean/perturbed evidence recomputation, and consistency checks; negative results remain visible.
 
   - id: REQ-026
     type: requirement
