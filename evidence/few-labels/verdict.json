@@ -1,0 +1,48 @@
+{
+  "verdict": "better",
+  "reasons": [],
+  "sets": [
+    {
+      "outcome": "better",
+      "lead": {
+        "mean": 0.27530418688108843,
+        "low": 0.22228918030327077,
+        "high": 0.3283191934589061
+      },
+      "kill_test": {
+        "constant past: near chance": true,
+        "constant past: lead below 0.05": true,
+        "constant past: worse in 18 seeds": true,
+        "shuffled past: at least 0.05 worse": true,
+        "shuffled past: worse in 15 seeds": true
+      },
+      "invalid": [],
+      "undecided": [],
+      "constant_past_roc": 0.5035993699141221,
+      "constant_past_lead": -0.21445215149916966,
+      "shuffled_past_cost": 0.2591431341900353,
+      "small": false
+    },
+    {
+      "outcome": "better",
+      "lead": {
+        "mean": 0.30359616441248466,
+        "low": 0.2396885429234377,
+        "high": 0.36750378590153165
+      },
+      "kill_test": {
+        "constant past: near chance": true,
+        "constant past: lead below 0.05": true,
+        "constant past: worse in 18 seeds": true,
+        "shuffled past: at least 0.05 worse": true,
+        "shuffled past: worse in 15 seeds": true
+      },
+      "invalid": [],
+      "undecided": [],
+      "constant_past_roc": 0.5008356719264713,
+      "constant_past_lead": -0.19598036560660956,
+      "shuffled_past_cost": 0.27332430213824466,
+      "small": false
+    }
+  ]
+}

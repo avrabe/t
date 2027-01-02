@@ -212,3 +212,50 @@ PY="${JEPA_IDS_VENV:-$(bash scripts/private-env.sh)/venv}/bin/python"
 Expected verification: 9 hashed artifacts and 2 arm/seed records for each legacy run, 12 hashed artifacts and 5 records for the comparison, 35 hashed artifacts and 27 records for P0, 26 hashed artifacts and 18 records for Event-P1, and 33 hashed artifacts and 24 records for representation controls. Saved prediction counts are 128 for legacy synthetic, 480 for the five-arm comparison, 192 for reference, 2,784 for P0, 1,728 for Event-P1, and 2,304 for representation controls. The independent representation audit additionally verifies three artifacts, 96 conditions, and 3,072 clean/perturbed predictions. Verification checks safe paths, hashes and byte counts, config/data/split consistency, audit counts, checkpoints, per-arm threshold-selection rules, grouped-fold records, control/diagnostic consistency, and overall/per-family metrics recomputed from saved predictions. Event verification also recomputes campaign metrics from saved metadata and scores. Representation verification independently reloads checkpoints on CPU and recomputes clean/perturbed metrics and embedding drift. None of these checks independently retrains the models.
 
 See `docs/prototype-runbook.md` for reproduction commands and `docs/improvement-plan.md` for remaining approval gates. The temporal arm is a simplified stop-gradient latent-prediction prototype, not full I-JEPA/V-JEPA. All experiment cards remain draft and the draft judge has not produced a verdict.
+
+## Pre-training on hidden states, with few labels
+
+`few-labels/` holds the first JEPA comparison of issue #33: its settings, loss curves and numbers for 40 seeds, and the verdict. The rules were posted in the issue before any run. It isn't EXP-005.
+
+**With 300 labels, pre-training on its own hidden states helps the network: "better" by the posted rules, in both seed sets, with both kill tests passed.** All numbers are test PR-AUC on the synthetic link-break data, mean over 20 seeds; chance is about 0.20.
+
+**Seeds 101 to 120**
+
+| Arm | 300 labels | Minus labels-only (95 % interval) | 100 labels | 1,000 labels |
+|---|---|---|---|---|
+| **JEPA** | 0.694 | +0.275 (+0.222 to +0.328) | 0.418 | 0.807 |
+| **Labels only** | 0.419 |  | 0.229 | 0.712 |
+| Values | 0.773 | +0.354 (+0.287 to +0.421) | 0.450 | 0.859 |
+| JEPA, frozen | 0.869 | +0.450 (+0.377 to +0.523) | 0.717 | 0.900 |
+| Never trained | 0.207 | −0.212 (−0.283 to −0.142) | 0.203 | 0.247 |
+| JEPA, constant past | 0.204 | −0.214 (−0.287 to −0.142) | 0.203 | 0.203 |
+| JEPA, shuffled past | 0.435 | +0.016 (−0.046 to +0.079) | 0.276 | 0.548 |
+| Plain MLP | 0.621 | +0.202 (+0.138 to +0.267) | 0.259 | 0.850 |
+| Plain MLP, last event only | 0.207 | −0.212 (−0.284 to −0.140) | 0.205 | 0.204 |
+| Plain MLP, shuffled past | 0.248 | −0.171 (−0.239 to −0.103) | 0.209 | 0.575 |
+| One-value threshold | 0.203 | −0.215 (−0.288 to −0.143) | 0.203 | 0.204 |
+| Canary (sees the answer) | 1.000 | +0.581 (+0.510 to +0.652) | 1.000 | 1.000 |
+
+**Seeds 121 to 140**
+
+| Arm | 300 labels | Minus labels-only (95 % interval) | 100 labels | 1,000 labels |
+|---|---|---|---|---|
+| **JEPA** | 0.701 | +0.304 (+0.240 to +0.368) | 0.508 | 0.794 |
+| **Labels only** | 0.398 |  | 0.288 | 0.704 |
+| Values | 0.781 | +0.384 (+0.326 to +0.442) | 0.603 | 0.871 |
+| JEPA, frozen | 0.864 | +0.466 (+0.405 to +0.528) | 0.764 | 0.891 |
+| Never trained | 0.206 | −0.191 (−0.255 to −0.128) | 0.204 | 0.253 |
+| JEPA, constant past | 0.202 | −0.196 (−0.257 to −0.134) | 0.202 | 0.199 |
+| JEPA, shuffled past | 0.428 | +0.030 (−0.032 to +0.093) | 0.314 | 0.554 |
+| Plain MLP | 0.677 | +0.280 (+0.231 to +0.328) | 0.336 | 0.851 |
+| Plain MLP, last event only | 0.202 | −0.196 (−0.258 to −0.133) | 0.203 | 0.201 |
+| Plain MLP, shuffled past | 0.269 | −0.129 (−0.184 to −0.073) | 0.222 | 0.579 |
+| One-value threshold | 0.203 | −0.194 (−0.256 to −0.133) | 0.200 | 0.203 |
+| Canary (sees the answer) | 1.000 | +0.602 (+0.541 to +0.663) | 1.000 | 1.000 |
+
+- **Predicting plain values did better than JEPA**, by 0.078 and 0.080 with 300 labels (no verdict).
+- **Labels only is a weak opponent.** The plain MLP, also without pre-training, comes within 0.073 and 0.024 of JEPA with 300 labels and is ahead with 1,000.
+- **Training only the detector works much better** than training everything. Values has no such arm, so this doesn't show that JEPA beats values.
+- **What this can't show:** the attack breaks exactly what pre-training learns. A win says that the method can work, not that it works on network traffic.
+
+The seeds ran from commit `bb70f46` of the branch before it was merged; the code of the comparison is unchanged. The test scores of all arms (21 MB) aren't in the repository. `python3 -m jepa_ids.few_labels run` makes them again from the settings and the seed; on another processor the last digits may differ. `python3 -m jepa_ids.few_labels verdict --output evidence/few-labels` repeats the verdict from the saved numbers.
