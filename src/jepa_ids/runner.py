@@ -231,6 +231,19 @@ def _train_temporal_jepa(model, train, config, seed, device, objective="latent",
     return {"pretrain": pretrain, "detector": detector}
 
 
+def _metadata_batch_tensor(torch, array, device):
+    """Move one event-metadata batch slice to ``device``.
+
+    The MPS backend rejects float64 tensors, so float64 metadata is cast to
+    float32 at the device boundary on MPS only. CPU and CUDA keep the source
+    dtype, leaving their numerics bit-identical to previous runs.
+    """
+    tensor = torch.from_numpy(np.asarray(array))
+    if device.type == "mps" and tensor.dtype == torch.float64:
+        tensor = tensor.to(torch.float32)
+    return tensor.to(device)
+
+
 def _predict(model, split, device, batch_size=256):
     torch = _torch()
     model.to(device)
@@ -246,7 +259,7 @@ def _predict(model, split, device, batch_size=256):
             batch_values = values[start:start + batch_size]
             if requires_metadata:
                 batch_metadata = {
-                    key: torch.from_numpy(np.asarray(split.metadata[key])[start:start + batch_size]).to(device)
+                    key: _metadata_batch_tensor(torch, split.metadata[key][start:start + batch_size], device)
                     for key in sorted(EVENT_METADATA_FIELDS)
                 }
                 logits = model(batch_values, batch_metadata)

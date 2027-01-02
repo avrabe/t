@@ -286,3 +286,55 @@ artifacts:
         target: REQ-006
       - type: informs
         target: REQ-024
+
+  - id: EXP-006
+    type: experiment-card
+    title: Offline rule-based generator-held-out pattern lab
+    status: draft
+    description: >
+      Proposed offline pattern-validity and generalization experiment using versioned rule-based behavior records. It does not authorize real-data generation, packet-level injection, large learned generators, or a research claim before the EXP-001 data/label/split protocol is accepted.
+    tags: [pattern-generation, generator-holdout, offline, validity, draft]
+    fields:
+      question: >
+        Can offline rule-based patterns improve detection of held-out parameters and generator families at a frozen false-alert budget without memorization, validity failures, or gains explainable only by prior/threshold shift?
+      prediction: >
+        Validity-constrained generation will preserve or improve per-family recall and PR-AUC over strong controls on held-out parameters and generators, or the experiment will retain a negative, degenerate, or inconclusive result.
+      arms:
+        - id: benign-only
+          description: Benign-only replay and perturbation control.
+          config: "planned:configs/exp-006/benign-only.yaml"
+        - id: random-perturbation
+          description: Validity-blind random feature perturbation control.
+          config: "planned:configs/exp-006/random-perturbation.yaml"
+        - id: prior-and-threshold-controls
+          description: Weighted replay, class weighting, random oversampling, threshold-only, and quantile/trivial controls.
+          config: "planned:configs/exp-006/prior-threshold-controls.yaml"
+        - id: supervised-and-representation-controls
+          description: Supervised, value-only, random-encoder, and applicable JEPA comparators at matched evaluation budgets.
+          config: "planned:configs/exp-006/model-controls.yaml"
+        - id: validity-constrained-generation
+          description: Rule-based bursts, beacons, slow transitions, fan-out, and multi-stage records with protocol/telemetry/support/plausibility gates.
+          config: "planned:configs/exp-006/validity-constrained-generation.yaml"
+        - id: generator-held-out-tiers
+          description: Seen parameters, held-out parameter ranges, held-out generator family, and independently approved real data as separate tiers.
+          config: "planned:configs/exp-006/generator-held-out-tiers.yaml"
+      seeds: [42, 43, 44]
+      metric: >
+        Primary: per-family recall at the frozen alert budget on held-out parameters and generator families. Secondary: PR-AUC, false positives per 10k benign flows, per-window FPR, calibration, grouped uncertainty, validity/memorization rates, and explicit separation of perturbation robustness from unseen-family detection.
+      acceptance-rule: >
+        Keep a generation benefit only if validity-constrained patterns improve the pre-registered operational metrics over every applicable control on untouched held-out tiers with complete behavior records, grouped uncertainty, no cross-partition duplicates, and no final-test tuning; otherwise preserve the tie, negative, or inconclusive evidence.
+      kill-rule: >
+        Stop and mark invalid for memorization, generator artifacts, implausible or unsupported flows, cross-partition duplicates, gains explained only by prior/threshold shift, recall-only gains without PR-AUC improvement, unapproved data/dependencies, or any live-network injection.
+      judge:
+        path: tools/judge.py
+    links:
+      - type: informs
+        target: REQ-010
+      - type: informs
+        target: REQ-017
+      - type: informs
+        target: REQ-019
+      - type: informs
+        target: REQ-025
+      - type: depends-on
+        target: EXP-001
