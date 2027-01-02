@@ -243,6 +243,26 @@ def alert_report(rows, arms):
     return report
 
 
+def alert_step_warnings(rows, evaluation):
+    """One sentence per selection split that is too small for the false-alert target to allow even one alert."""
+    target = evaluation["target_fpr"]
+    overrides = evaluation.get("threshold_source_overrides", {})
+    benign = {}
+    for row in rows:
+        split = row["split"]
+        if split == overrides.get(row["arm"], evaluation["threshold_source"]):
+            counts = benign.setdefault(split, {})
+            model = (row["arm"], str(row["seed"]))
+            counts[model] = counts.get(model, 0) + (int(row["label"]) == 0)
+    return [
+        f"{split} has {count} benign rows, so one false alert is already {100 / count:.3g} %; "
+        f"the target of {100 * target:.3g} % means no false alert at all"
+        for split, counts in sorted(benign.items())
+        for count in sorted(set(counts.values()))
+        if count and 0 < target < 1 / count - 1e-12  # the same margin as in select_validation_threshold
+    ]
+
+
 def alert_cells(test, alerts):
     """Recall and false-positive rate for a table. Both count alerts, so they are unknown if the alerts are."""
     if alerts["alerts"] == "unknown":
