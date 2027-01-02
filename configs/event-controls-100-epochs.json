@@ -1,0 +1,53 @@
+{
+  "seed": 42,
+  "seeds": [42, 43, 44],
+  "device": "auto",
+  "data": {
+    "kind": "synthetic",
+    "unit": "event",
+    "features": 8,
+    "sequence_length": 1,
+    "train_sequences": 96,
+    "validation_sequences": 32,
+    "calibration_sequences": 32,
+    "test_sequences": 32,
+    "capture_groups": 6,
+    "quality_gate": "smoke",
+    "event": {
+      "event_types": 4,
+      "source_groups": 6,
+      "destination_groups": 4,
+      "campaign_size": 8
+    }
+  },
+  "model": {
+    "hidden_dim": 16,
+    "latent_dim": 8,
+    "pretrain_epochs": 12,
+    "plateau_patience": 3,
+    "plateau_min_delta": 0.0001,
+    "detector_epochs": 3,
+    "baseline_epochs": 100,
+    "batch_size": 16,
+    "pca_components": 4,
+    "dependency_threshold": 0.0,
+    "frequency_smoothing": 1.0
+  },
+  "evaluation": {
+    "target_fpr": 0.05,
+    "min_validation_recall": 0.0,
+    "threshold_source": "calibration",
+    "threshold_source_overrides": {}
+  },
+  "controls": {
+    "grouped_folds": 3
+  },
+  "arms": [
+    "supervised_linear",
+    "supervised_mlp",
+    "quantile_control",
+    "frequency_control",
+    "pca_control",
+    "dependency_control"
+  ]
+}

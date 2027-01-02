@@ -1,12 +1,13 @@
 # Configuration files
 
-Six executable software-smoke configurations are committed:
+Eight executable software-smoke configurations are committed:
 
 - `smoke.json`: deterministic synthetic data and the original two arms, used for backward-compatible local and CI checks.
 - `comparison.json`: deterministic synthetic data, a separate calibration split, and five local linear/supervised/frozen/latent-prediction arms.
 - `p0-controls.json`: three seeds and nine synthetic arms covering quantile/threshold/resampling controls, grouped repeated-split fixtures, random/frozen encoders, matched value-only/latent-weight-zero/latent objectives, plateau records, and validation-only collapse diagnostics.
 - `event-controls.json`: three seeds and six single-event-compatible controls with event/campaign metadata and separate campaign metrics.
 - `representation-controls.json`: CPU-only hybrid/target-layer objectives, shift/deduplication/granularity audits, and checkpoint-reloaded robustness/embedding-drift comparisons. Controlled temporal arms share the maximum epoch budget and plateau settings, not exact wall-clock/FLOP matching; early stopping is applied independently to each arm's loss history, so completed epochs and steps are not matched (per-seed epoch table in `evidence/README.md`; chief issue #16). Some arms reach the budget without an early stop. Phase C is excluded.
+- `event-controls-100-epochs.json` and `representation-controls-100-epochs.json`: the two configs above with one change, `baseline_epochs` 100 instead of 4, for the question whether the supervised baselines are undertrained (issue #53). CI doesn't run them.
 - `reference-smoke.json`: the pinned 256-row CIC-IDS2017-derived subset, requiring explicit real-data approval and exact manifest/CSV hash validation. The CSV itself is not committed.
 
 All are smoke configs, not approved or frozen research-experiment configs. The `planned:configs/...` values in `artifacts/experiments.yaml` remain deliberate draft pointers.
