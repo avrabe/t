@@ -1019,6 +1019,8 @@ artifacts:
         target: REQ-015
       - type: satisfies
         target: REQ-016
+      - type: satisfies
+        target: REQ-028
 
   - id: FEAT-029
     type: feature
@@ -1139,6 +1141,8 @@ artifacts:
     links:
       - type: verifies
         target: REQ-026
+      - type: verifies
+        target: REQ-028
 
   - id: VER-023
     type: verification

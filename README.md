@@ -43,7 +43,7 @@ root="$(bash scripts/private-env.sh)" &&
 
 ## More
 
-- [Getting started](docs/getting-started.md), [runbook](docs/prototype-runbook.md), [repository map and limits](docs/repository-map.md)
+- [Getting started](docs/getting-started.md), [runbook](docs/prototype-runbook.md), [repository map and limits](docs/repository-map.md), [hazard analysis](docs/hazard-analysis.md)
 - Plans: [experiments](docs/experiment-plan.md), [Event-P1](docs/release-plan-event-p1.md), [runtime](docs/integrated-runtime-research-plan.md), [MAWIFlow data](docs/mawiflow-approval-plan.md), [external baselines](docs/external-baselines-approval-plan.md)
 - Research: [December 2026](docs/research-2026-12-29.md), [events](docs/research-event-level-2026-12-29.md), [biology and chemistry](docs/research-biology-chemistry-2026-12-29.md)
 - [Contributing](CONTRIBUTING.md), [agent handoffs](docs/agent-handoff.md)

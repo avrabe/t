@@ -50,6 +50,9 @@ artifacts:
       category: functional
       verification-criteria: >
         the primary detection card produces performance-over-time curves and a cross-period degradation summary for every comparator.
+    links:
+      - type: constraint-satisfies
+        target: CONS-003
 
   - id: REQ-005
     type: requirement
@@ -128,6 +131,11 @@ artifacts:
       category: functional
       verification-criteria: >
         Each approved follow-up has a new draft card, baseline, threat model or ablation, and a pre-registered boundary condition.
+    links:
+      - type: constraint-satisfies
+        target: CONS-002
+      - type: constraint-satisfies
+        target: CONS-005
 
   - id: REQ-011
     type: requirement
@@ -154,6 +162,11 @@ artifacts:
       category: constraint
       verification-criteria: >
         The deployment review records the operating budget, data approval, rollback trigger, reviewer, and residual risks.
+    links:
+      - type: constraint-satisfies
+        target: CONS-004
+      - type: constraint-satisfies
+        target: CONS-006
 
   - id: REQ-013
     type: requirement
@@ -206,6 +219,11 @@ artifacts:
       category: constraint
       verification-criteria: >
         negative tests prove that unapproved or malformed real-data runs exit nonzero before model fitting, and the CLI exposes no live-response or public-server mode.
+    links:
+      - type: constraint-satisfies
+        target: CONS-004
+      - type: constraint-satisfies
+        target: CONS-005
 
   - id: REQ-017
     type: requirement
@@ -232,6 +250,9 @@ artifacts:
       category: functional
       verification-criteria: >
         calibration predictions and checkpoints use the calibration split, missing calibration data fails closed, and zero-recall threshold cases are rejected unless an explicit smoke exception is configured.
+    links:
+      - type: constraint-satisfies
+        target: CONS-003
 
   - id: REQ-019
     type: requirement
@@ -352,3 +373,22 @@ artifacts:
       category: constraint
       verification-criteria: >
         each claimed layer has a nonempty falsifiable oracle, required planted bugs fail, skips and empty runs fail closed, device evidence cites checks that actually ran, and no formal proof, architecture analysis, mutation, or release claim is made before its evidence exists.
+    links:
+      - type: constraint-satisfies
+        target: CONS-002
+
+  - id: REQ-028
+    type: requirement
+    title: Tell silence apart from no attack
+    status: draft
+    description: >
+      Any running detector shall report how many events it scored and up to which time, and shall report "unknown" instead of "no alert" when it stopped, fell behind, got no input, or gives every event the same score.
+    tags: [liveness, detector, hazard-analysis]
+    fields:
+      priority: must
+      category: functional
+      verification-criteria: >
+        a test stops one detector and gives another a constant score; both are reported as "unknown", and a working detector on quiet traffic is not.
+    links:
+      - type: constraint-satisfies
+        target: CONS-001

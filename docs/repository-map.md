@@ -56,6 +56,7 @@ Paths are relative to the repository root.
 - `artifacts/research.yaml`: academic references, technology evaluations, market findings, and company landscape records.
 - `artifacts/experiments.yaml`: draft pre-registration cards; none are frozen.
 - `artifacts/security.yaml`: a small optional threat-to-verification traceability chain.
+- `artifacts/hazards.yaml`: hazard analysis of the detector, explained in `docs/hazard-analysis.md`.
 - `docs/research-landscape.md`: GEPA/JEPA terminology, AMI Labs timeline, company approaches, and IDS evidence.
 - `docs/research-2026-12-29.md`: prioritized modern JEPA/tabular-baseline evidence and the repaired data/split protocol.
 - `docs/research-event-level-2026-12-29.md`: event-versus-campaign label semantics, primary NIDS evidence, Event-P1 controls, and draft EXP-005.
