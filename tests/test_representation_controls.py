@@ -208,6 +208,9 @@ class RepresentationControlTests(unittest.TestCase):
             self.assertEqual(1, len({by_arm[arm]["parameter_count"] for arm in temporal_arms}))
             self.assertIn("skipped-pretext", by_arm["temporal_latent_zero"]["control_metadata"]["matching"])
             self.assertIn("same-architecture", by_arm["temporal_hybrid"]["control_metadata"]["matching"])
+            for text in (by_arm["temporal_hybrid"]["control_metadata"]["matching"], metrics["comparison_protocol"]["matching"]):
+                self.assertIn("completed epochs and steps are not matched", text)
+                self.assertNotIn("optimizer-step", text)
             self.assertIn("context arm", by_arm["supervised_temporal"]["control_metadata"]["matching"])
             self.assertEqual("final", by_arm["temporal_hybrid"]["representation_diagnostics"]["target_layer"])
             self.assertEqual("intermediate", by_arm["temporal_target_intermediate"]["representation_diagnostics"]["target_layer"])

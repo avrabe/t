@@ -625,9 +625,9 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             }
             if representation_enabled:
                 if base_arm == "temporal_latent_zero":
-                    matching = "explicit skipped-pretext control; not optimizer-step matched"
+                    matching = "explicit skipped-pretext control; completes no pretraining epochs"
                 elif base_arm in TEMPORAL_OBJECTIVE_ARMS:
-                    matching = "same-architecture and optimizer-step matched temporal objective arm; exact wall-clock and FLOP matching are not claimed"
+                    matching = "same-architecture temporal objective arm with the same maximum epoch budget and plateau settings; completed epochs and steps are not matched; exact wall-clock and FLOP matching are not claimed"
                 else:
                     matching = "context arm only; not capacity- or compute-matched"
                 metadata["control_metadata"] = {
@@ -725,7 +725,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             "controlled_arms": sorted(arm for arm in config["arms"] if base_arm_name(arm) in TEMPORAL_OBJECTIVE_ARMS and base_arm_name(arm) != "temporal_latent_zero"),
             "skipped_pretext_controls": sorted(arm for arm in config["arms"] if base_arm_name(arm) == "temporal_latent_zero"),
             "context_arms": sorted(arm for arm in config["arms"] if base_arm_name(arm) not in TEMPORAL_OBJECTIVE_ARMS),
-            "matching": "Controlled temporal objective arms share architecture, data, seeds, and optimizer-step budgets; latent-zero is an explicit skipped-pretext control. Exact wall-clock and FLOP matching are not claimed; measured seconds and parameter counts are preserved.",
+            "matching": "Controlled temporal objective arms share architecture, data, seeds, the maximum epoch budget, and plateau settings; early stopping applies to each arm separately, so completed epochs and steps are not matched; latent-zero is an explicit skipped-pretext control. Exact wall-clock and FLOP matching are not claimed; measured seconds and parameter counts are preserved.",
             "research_gate": "These runs do not execute or freeze EXP-002, EXP-003, EXP-005, or Phase C and do not bypass EXP-001 or representative-data gates.",
         }
     if config["data"].get("unit") == "event":
