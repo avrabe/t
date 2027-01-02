@@ -20,7 +20,7 @@ Five small runs on synthetic data and one on 256 rows of the public CIC-IDS2017 
 | Value prediction only | 1.000 | 1.000 | 0.000 |
 | Temporal JEPA | 0.929 | 0.667 | 0.021 |
 
-In no saved run does the temporal JEPA beat the best supervised model. On the CIC rows it found none of the attacks. These runs test the software; they don't answer the question. All numbers, including weak seeds: [evidence](evidence/README.md).
+In no saved run does the temporal JEPA beat the best supervised model on clean test data. On the CIC rows it found none of the attacks. These runs test the software; they don't answer the question. All numbers, including weak seeds: [evidence](evidence/README.md).
 
 ## What isn't measured
 
