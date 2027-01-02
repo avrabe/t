@@ -206,6 +206,12 @@ The manifest hashes every other run file. It also records the code commit/dirty 
 
 **Not protected:** everything `evaluate` compares lies in the run's own folder or is made from it. Somebody who can change the whole folder can write better scores and make all files agree again; the saved models aren't run to compare. What lies outside the folder is Git's history: `git log -p -- evidence/<run>` shows every change since the run was committed, as long as you compare with a copy the editor couldn't rewrite. `tests/test_representation_controls.py` also holds the hash of one file, the manifest of the representation audit.
 
+`references/run-manifests.sha256` holds the hash of every committed run manifest outside the run folders. A test compares them: a changed manifest, a run without a pin and a pin without a run are red. Whoever can change the repository can change both in one commit, but then both show in the diff. `evaluate` itself doesn't read this file. After adding a run on purpose, write the file anew from the repository root:
+
+```bash
+find evidence -name run-manifest.json | sort | xargs shasum -a 256 > references/run-manifests.sha256
+```
+
 To compare separate synthetic and reference runs without treating them as scientifically comparable:
 
 ```bash
