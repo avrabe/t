@@ -52,6 +52,29 @@ def _seed_everything(seed):
         torch.cuda.manual_seed_all(seed)
 
 
+# Trainable parts that an arm leaves as they were initialized, on purpose.
+UNTRAINED_ON_PURPOSE = {
+    "random_temporal": ("encoder.",),
+    "temporal_latent_zero": ("encoder.", "predictor."),
+}
+
+
+def _trainable_values(model):
+    return {name: value.detach().cpu().clone() for name, value in model.named_parameters() if value.requires_grad}
+
+
+def _require_trained(model, before, arm, seed):
+    """Stop if training left a parameter exactly as it was before (issue #13)."""
+    allowed = UNTRAINED_ON_PURPOSE.get(base_arm_name(arm), ())
+    after = dict(model.named_parameters())
+    unchanged = [
+        name for name, value in before.items()
+        if not name.startswith(allowed) and _torch().equal(value, after[name].detach().cpu())
+    ]
+    if unchanged:
+        raise GateError(f"Training didn't change {arm} seed {seed}: {', '.join(unchanged)}")
+
+
 def _batches(torch, values, labels, batch_size, seed, device):
     generator = np.random.default_rng(seed)
     order = generator.permutation(len(labels))
@@ -509,6 +532,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
                 config["model"],
                 config["data"].get("event"),
             )
+            initial_values = _trainable_values(model)
             train_started = time.perf_counter()
             control_report = None
             if arm == "quantile_control":
@@ -550,6 +574,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
             else:
                 raise GateError(f"Unsupported training arm: {arm}")
             training_seconds = time.perf_counter() - train_started
+            _require_trained(model, initial_values, arm, seed)
             evaluation = config["evaluation"]
             selection_split = evaluation.get("threshold_source_overrides", {}).get(arm, evaluation["threshold_source"])
             split_key = {"training": "train", "validation": "validation", "calibration": "calibration"}[selection_split]
