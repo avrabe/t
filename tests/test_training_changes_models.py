@@ -47,12 +47,14 @@ class TrainingChangesModelsTests(unittest.TestCase):
         self.assertEqual(parts, {name.split(".")[0] for name in names})
 
     def test_trained_and_deliberately_untrained_arms_pass(self):
+        # rivet: verifies REQ-020
         self.train(
             "supervised_linear", "supervised_mlp", "supervised_temporal",
             "random_temporal", "temporal_latent_zero", "temporal_jepa", "temporal_value_only",
         )
 
     def test_missing_optimizer_step_is_found_in_every_phase(self):
+        # rivet: verifies REQ-020
         for arm, number, parts in (
             ("supervised_linear", 0, {"network"}),
             ("supervised_mlp", 0, {"network"}),
@@ -67,6 +69,7 @@ class TrainingChangesModelsTests(unittest.TestCase):
                     self.assert_stopped(arm, parts)
 
     def test_skipped_pretraining_is_found(self):
+        # rivet: verifies REQ-020
         original = runner._train_temporal_jepa
 
         def skip(*arguments, **options):

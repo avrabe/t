@@ -34,12 +34,14 @@ class PrivateEnvironmentTests(unittest.TestCase):
         self.assertIn("Refused", result.stderr)
 
     def test_folder_is_created_private_and_used_again(self):
+        # rivet: verifies REQ-013
         for _ in range(2):
             result = self.bash("-c", f'umask 000; bash "{SCRIPTS}/private-env.sh"')
             self.assertEqual((0, f"{self.folder}\n"), (result.returncode, result.stdout), result.stderr)
             self.assertEqual(0o700, self.folder.stat().st_mode & 0o777)
 
     def test_unsafe_folder_is_refused(self):
+        # rivet: verifies REQ-013
         target = self.directory / "target"
         target.mkdir(mode=0o700)
         self.folder.symlink_to(target)
@@ -61,6 +63,7 @@ class PrivateEnvironmentTests(unittest.TestCase):
         self.assert_refused(path=f"{fake}:")
 
     def test_every_script_uses_the_private_folder_and_stops_if_refused(self):
+        # rivet: verifies REQ-013
         self.folder.mkdir()
         self.folder.chmod(0o755)
         users = 0
