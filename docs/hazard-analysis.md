@@ -37,7 +37,7 @@ flowchart TD
 | Blind, but checks are green (`HAZ-002`) | Tests that can fail show what a model finds (`CONS-002`) | CI: supervised models learned, a planted shortcut is found. Evidence: kill tests of both JEPA comparisons | The JEPA arm's learning, long enough training, real traffic, an attacker who knows the detector |
 | | Training traffic has a known origin (`CONS-005`) | Approval flag and pinned hash for real data | Planted traffic in the training data, new model against old |
 | Alerts wrong or too many (`HAZ-003`) | A threshold counts only for similar traffic (`CONS-003`) | A threshold that finds too few attacks is refused, if the config sets a minimum | Alert rate during use, changed traffic |
-| | The detector only reports, a person decides (`CONS-004`) | Nothing | A test that the code can't act on a network, a count of unread alerts |
+| | The detector only reports, a person decides (`CONS-004`) | A simple guard: a test fails if `src/` imports a way to reach a network or start a program, outside two named places. It finds an honest mistake, not a hidden one | A person who decides, a count of unread alerts |
 | Recordings without rules (`HAZ-004`) | Readers, end date, checked deletion (`CONS-006`) | Git ignores the usual recording files outside `evidence/` | Who can read a recording, how long it stays, whether it was deleted |
 
 ## What we measured
