@@ -379,7 +379,7 @@ artifacts:
     title: The detector only reports; a person decides before anything changes
     status: draft
     description: >
-      Nothing yet. The code has no action on a network today, but no test would notice if someone added one. No unread alerts are counted, because nobody handles alerts.
+      Checked today by a simple guard: a test fails if the package imports a way to reach a network or start a program outside two named places (tests/test_observe_only.py). It finds an honest mistake, not a hidden one, and can't see code outside src/ or inside numpy and torch. Nothing yet: a person who decides, and a count of unread alerts, because nobody handles alerts.
     tags: [stpa, observe-only, alert-budget, nothing-yet]
     fields:
       constraint: >
