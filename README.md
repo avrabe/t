@@ -31,13 +31,12 @@ Representative real traffic, unseen attacks at a pre-registered false-alert budg
 With Python 3.12 to 3.15 and Bash, from the repository root:
 
 ```bash
-export JEPA_IDS_VENV="${TMPDIR:-/tmp}/jepa-ids-venv"
-export JEPA_IDS_TOOLS="${TMPDIR:-/tmp}/jepa-ids-tools"
-bash scripts/boot.sh
-bash scripts/install-rivet.sh
-export RIVET="$JEPA_IDS_TOOLS/rivet"
-bash scripts/check.sh
-bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
+root="$(bash scripts/private-env.sh)" &&
+  bash scripts/boot.sh &&
+  bash scripts/install-rivet.sh &&
+  export RIVET="${JEPA_IDS_TOOLS:-$root/tools}/rivet" &&
+  bash scripts/check.sh &&
+  bash scripts/smoke.sh "${TMPDIR:-/tmp}/jepa-ids-smoke-output"
 ```
 
 `check.sh` runs all checks; `smoke.sh` trains two small models on synthetic data.

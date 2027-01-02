@@ -173,7 +173,7 @@ After `scripts/boot.sh`, run from the repository root:
 
 ```bash
 export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
-PY="${JEPA_IDS_VENV:-${TMPDIR:-/tmp}/jepa-ids-venv}/bin/python"
+PY="${JEPA_IDS_VENV:-$(bash scripts/private-env.sh)/venv}/bin/python"
 "$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-smoke
 "$PY" -m jepa_ids evaluate --run-dir evidence/synthetic-comparison
 "$PY" -m jepa_ids evaluate --run-dir evidence/reference-smoke

@@ -6,13 +6,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VENV="${JEPA_IDS_VENV:-${TMPDIR:-/tmp}/jepa-ids-venv}"
-if [[ -n "${JEPA_IDS_PYTHON:-}" ]]; then
-  PYTHON="$JEPA_IDS_PYTHON"
-elif [[ -x "$VENV/bin/python" ]]; then
+PYTHON="${JEPA_IDS_PYTHON:-}"
+if [[ -z "$PYTHON" ]]; then
+  VENV="${JEPA_IDS_VENV:-$(bash "$ROOT/scripts/private-env.sh")/venv}"
   PYTHON="$VENV/bin/python"
-else
-  PYTHON="python3"
+  [[ -x "$PYTHON" ]] || PYTHON="python3"
 fi
 cd "$ROOT"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
