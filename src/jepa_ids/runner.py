@@ -819,7 +819,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
         "hardware": hardware,
         "software": metrics["software"],
         "resource_usage": metrics["resource_usage"],
-        "approval": {"real_data": bool(approve_real_data), "note": approval_note or ("not required for synthetic data" if dataset.audit["synthetic"] else "explicit CLI flag")},
+        "approval": {"real_data": bool(approve_real_data), "note": approval_note or "not required for synthetic data"},
         "claim_level": "software_smoke_only",
         "experiment_status": "not_frozen_not_a_research_verdict",
         "artifacts": artifacts,

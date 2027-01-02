@@ -176,7 +176,7 @@ class TrainingPrototypeTests(unittest.TestCase):
             bad_hash = temporary / "bad.csv"
             bad_hash.write_text("not the pinned CSV\n")
             with self.assertRaisesRegex(GateError, "SHA-256 mismatch"):
-                load_dataset(config, ROOT, bad_hash, approve_real_data=True)
+                load_dataset(config, ROOT, bad_hash, approve_real_data=True, approval_note="unit test")
 
             manifest = json.loads((ROOT / "references" / "cic-ids2017-smoke.json").read_text())
             manifest["features"] = ["a", "b", "c"]
@@ -195,7 +195,7 @@ class TrainingPrototypeTests(unittest.TestCase):
                 "reference_sha256": digest,
             })
             with self.assertRaisesRegex(GateError, "Unknown reference label"):
-                load_dataset(malformed_config, temporary, malformed, approve_real_data=True)
+                load_dataset(malformed_config, temporary, malformed, approve_real_data=True, approval_note="unit test")
 
             source = temporary / "source.csv"
             source.write_text("a,b\n1,2\n")
@@ -210,7 +210,7 @@ class TrainingPrototypeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             temporary = Path(temporary)
             config, reference, _ = self.reference_fixture(temporary)
-            dataset = load_dataset(config, temporary, reference, approve_real_data=True)
+            dataset = load_dataset(config, temporary, reference, approve_real_data=True, approval_note="unit test")
             splits = split_manifest(dataset)
             for name in ("train", "validation", "test"):
                 construction = dataset.audit["window_construction"][name]
@@ -235,7 +235,7 @@ class TrainingPrototypeTests(unittest.TestCase):
             config["data"]["max_sequences_per_split"] = None
             config["data"]["window_label_policy"] = "family_homogeneous"
             validate_config(config)
-            dataset = load_dataset(config, temporary, reference, approve_real_data=True)
+            dataset = load_dataset(config, temporary, reference, approve_real_data=True, approval_note="unit test")
             for name in ("train", "validation", "test"):
                 construction = dataset.audit["window_construction"][name]
                 self.assertEqual(6, construction["candidate_windows_before_filter"])
@@ -248,7 +248,7 @@ class TrainingPrototypeTests(unittest.TestCase):
                 self.assertIn("onset", construction["policy_caution"])
             config["data"]["quality_gate"] = "research"
             with self.assertRaises(GateError) as caught:
-                load_dataset(config, temporary, reference, approve_real_data=True)
+                load_dataset(config, temporary, reference, approve_real_data=True, approval_note="unit test")
             self.assertIn("quality gate blocked", str(caught.exception))
             self.assertIn("Research window loading requires verified timestamp ordering", str(caught.exception))
 

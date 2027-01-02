@@ -9,6 +9,10 @@ if [[ "${JEPA_IDS_APPROVE_REAL_DATA:-0}" != "1" ]]; then
   printf 'Refusing reference audit. Set JEPA_IDS_APPROVE_REAL_DATA=1 only after reviewing data rights and the read-only scope.\n' >&2
   exit 2
 fi
+if [[ "${JEPA_IDS_APPROVAL_NOTE:-}" != *[![:space:]]* ]]; then
+  printf 'Refusing without an approval note. Set JEPA_IDS_APPROVAL_NOTE to who approved what.\n' >&2
+  exit 2
+fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV="${JEPA_IDS_VENV:-$(bash "$ROOT/scripts/private-env.sh")/venv}"
 PYTHON="${JEPA_IDS_PYTHON:-$VENV/bin/python}"
@@ -21,5 +25,5 @@ export PYTHONDONTWRITEBYTECODE=1
   --data "$1" \
   --output "$OUTPUT" \
   --approve-real-data \
-  --approval-note "${JEPA_IDS_APPROVAL_NOTE:-Explicit local read-only reference audit approval}"
+  --approval-note "$JEPA_IDS_APPROVAL_NOTE"
 printf 'Read-only reference audit: %s\nNo training or live-network response was started.\n' "$OUTPUT"

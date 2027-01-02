@@ -72,7 +72,7 @@ class PrivateEnvironmentTests(unittest.TestCase):
             self.assertNotRegex(text, r"jepa-ids-(venv|tools)", script.name)
             if "JEPA_IDS_VENV" in text or "JEPA_IDS_TOOLS" in text:
                 users += 1
-                result = self.bash(script, "argument", JEPA_IDS_APPROVE_REAL_DATA="1")
+                result = self.bash(script, "argument", JEPA_IDS_APPROVE_REAL_DATA="1", JEPA_IDS_APPROVAL_NOTE="unit test")
                 self.assertEqual(2, result.returncode, script.name + result.stderr)
                 self.assertIn("Refused", result.stderr, script.name)
         self.assertEqual(10, users)
