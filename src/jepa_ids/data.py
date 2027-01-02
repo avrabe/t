@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .audit import audit_feature_vectors, audit_window_context, validate_source_splits
+from .audit import audit_feature_vectors, audit_window_context, require_approval_note, validate_source_splits
 from .config import canonical_json, sha256_bytes, sha256_file
 from .errors import GateError
 from .event import build_event_metadata, synthetic_event_labels, validate_event_metadata
@@ -276,6 +276,7 @@ def _window_allowed(values, selected, policy):
 def _reference_dataset(config, root, data_path, approve_real_data, approval_note):
     if not approve_real_data:
         raise GateError("Reference-data training requires explicit --approve-real-data approval")
+    require_approval_note(approval_note)
     manifest, manifest_path = _read_manifest(config, root)
     path = Path(data_path or config["data"].get("reference_path") or "")
     if not path.is_absolute():
@@ -434,7 +435,7 @@ def _reference_dataset(config, root, data_path, approve_real_data, approval_note
             "window_construction": construction,
             "window_policy": f"contiguous row-order windows within source_file; label policy {label_policy}; target is final row; not validated temporal data",
             "subset_selection": manifest.get("subset", {}).get("selection"),
-            "approval": {"provided": True, "note": approval_note or "explicit CLI flag"},
+            "approval": {"provided": True, "note": approval_note},
             "limitations": [
                 "The pinned subset is label-stratified for software smoke coverage and is not representative benchmark sampling.",
                 "Source-file periods are a proxy holdout, not a validated timestamp-based temporal split.",

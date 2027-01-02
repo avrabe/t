@@ -41,7 +41,7 @@ Run a read-only audit after reviewing data rights:
 
 ```bash
 export JEPA_IDS_APPROVE_REAL_DATA=1
-export JEPA_IDS_APPROVAL_NOTE='Explicit local read-only reference audit approval'
+export JEPA_IDS_APPROVAL_NOTE='<who approved what, and when>'
 bash scripts/audit-reference.sh /path/to/cic.csv /tmp/cic-audit.json
 ```
 

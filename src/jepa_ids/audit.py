@@ -11,6 +11,11 @@ from .reference import load_manifest
 SPLIT_ORDER = ("train", "validation", "calibration", "test")
 
 
+def require_approval_note(note):
+    if not note.strip():
+        raise GateError("Real data requires an --approval-note that says who approved what")
+
+
 def validate_source_splits(source_splits):
     if not isinstance(source_splits, dict) or not {"train", "validation", "test"}.issubset(source_splits):
         raise GateError("Reference manifest source_splits must define train, validation, and test")
@@ -214,6 +219,7 @@ def _record_stream(reader, feature_names, label_mapping, source_to_split):
 def audit_reference_file(manifest_path, data_path, approve_real_data=False, approval_note=""):
     if not approve_real_data:
         raise GateError("Reference-data audit requires explicit --approve-real-data approval")
+    require_approval_note(approval_note)
     manifest = load_manifest(manifest_path)
     path = Path(data_path)
     if not path.is_file():
@@ -265,7 +271,7 @@ def audit_reference_file(manifest_path, data_path, approve_real_data=False, appr
         "feature_count": len(feature_names),
         "timestamp_columns": timestamp_columns,
         "identity_columns": identity_columns,
-        "approval": {"provided": True, "note": approval_note or "explicit CLI flag"},
+        "approval": {"provided": True, "note": approval_note},
         "audit": audit,
         "claim_level": "data_quality_audit_only_not_model_evidence",
     }

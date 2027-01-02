@@ -108,7 +108,7 @@ After the user explicitly approves this exact minimal public-reference local bat
 
 ```bash
 export JEPA_IDS_APPROVE_REAL_DATA=1
-export JEPA_IDS_APPROVAL_NOTE='User requested a minimal public-reference local training batch'
+export JEPA_IDS_APPROVAL_NOTE='<who approved what, and when>'
 export WORK="${TMPDIR:-/tmp}/jepa-ids-reference-work"
 export REFERENCE_OUTPUT="${TMPDIR:-/tmp}/jepa-ids-reference-output"
 bash scripts/reference-smoke.sh "$WORK" "$REFERENCE_OUTPUT"
@@ -121,7 +121,7 @@ export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 PY="$JEPA_IDS_VENV/bin/python"
 WORK="${TMPDIR:-/tmp}/jepa-ids-reference-work"
 REFERENCE_OUTPUT="${TMPDIR:-/tmp}/jepa-ids-reference-output"
-NOTE='User requested a minimal public-reference local training batch'
+NOTE='<who approved what, and when>'
 mkdir -p "$WORK"
 "$PY" -m jepa_ids download-reference --manifest references/cic-ids2017-smoke.json --output "$WORK/cic-full.csv"
 "$PY" -m jepa_ids prepare-reference --manifest references/cic-ids2017-smoke.json --input "$WORK/cic-full.csv" --output "$WORK/cic-smoke.csv"
@@ -130,7 +130,7 @@ mkdir -p "$WORK"
 "$PY" -m jepa_ids evaluate --run-dir "$REFERENCE_OUTPUT"
 ```
 
-Omitting `--approve-real-data`, changing the CSV hash, using malformed labels/sources, or requesting an unsupported device fails closed before model fitting. `prepare-reference` also refuses to overwrite its input. CI never downloads or trains on the reference CSV.
+Omitting `--approve-real-data` or the approval note, changing the CSV hash, using malformed labels/sources, or requesting an unsupported device fails closed before model fitting. `prepare-reference` also refuses to overwrite its input. CI never downloads or trains on the reference CSV.
 
 ## Read-only reference audit
 
@@ -138,7 +138,7 @@ After reviewing data rights, audit exact vector duplicates, per-label distinct c
 
 ```bash
 export JEPA_IDS_APPROVE_REAL_DATA=1
-export JEPA_IDS_APPROVAL_NOTE='Explicit local read-only reference audit approval'
+export JEPA_IDS_APPROVAL_NOTE='<who approved what, and when>'
 bash scripts/audit-reference.sh /path/to/cic.csv "${TMPDIR:-/tmp}/cic-audit.json"
 ```
 
