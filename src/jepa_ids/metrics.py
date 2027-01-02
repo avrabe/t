@@ -220,3 +220,31 @@ def aggregate_seed_metrics(records):
             "values": values,
         }
     return aggregate
+
+
+def alert_report(rows, arms):
+    """How many alerts each arm and seed raised on the test rows, or "unknown" if the scores can't tell."""
+    report = {}
+    for arm, seed in arms:
+        own = [row for row in rows if row["split"] == "test" and (row["arm"], str(row["seed"])) == (arm, str(seed))]
+        scores = [float(row["score"]) for row in own]
+        reason = None
+        if not scores:
+            reason = "no row was scored"
+        elif not all(map(math.isfinite, scores)):
+            reason = "a score isn't a finite number"
+        elif len(set(scores)) == 1:
+            reason = "every row got the same score"
+        if reason:
+            value = {"scored": len(own), "alerts": "unknown", "reason": reason}
+        else:
+            value = {"scored": len(own), "alerts": sum(score >= float(row["threshold"]) for score, row in zip(scores, own))}
+        report[f"{arm} seed {seed}"] = value
+    return report
+
+
+def alert_cells(test, alerts):
+    """Recall and false-positive rate for a table. Both count alerts, so they are unknown if the alerts are."""
+    if alerts["alerts"] == "unknown":
+        return "unknown | unknown"
+    return f"{test['recall']:.6f} | {test['false_positive_rate']:.6f}"

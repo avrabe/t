@@ -16,7 +16,7 @@ from .data import SplitData, load_dataset, preprocessing_json, split_manifest
 from .errors import GateError
 from .event import EVENT_METADATA_FIELDS, event_detection_metrics
 from .hardware import resolve_device
-from .metrics import aggregate_seed_metrics, classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
+from .metrics import alert_cells, alert_report, aggregate_seed_metrics, classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
 from .models import build_model, parameter_count, state_dict_json, trainable_parameter_count
 from .pattern import arm_view
 from .shift import build_shift_report
@@ -454,7 +454,7 @@ def _comparison_markdown(metrics):
         test = record["test"]
         lines.append(
             f"| {record['arm']} | {record['seed']} | {test['pr_auc_average_precision']:.6f} | "
-            f"{test['recall']:.6f} | {test['false_positive_rate']:.6f} | "
+            f"{alert_cells(test, metrics['alerts'][f'{record["arm"]} seed {record["seed"]}'])} | "
             f"{test['latency_ms_per_sequence']:.6f} | {test['throughput_sequences_per_second']:.6f} |"
         )
     lines.append("")
@@ -743,6 +743,7 @@ def run_training(config, root, output_dir, data_path=None, approve_real_data=Fal
         "records": records,
         "aggregates": aggregates,
         "constant_score_arms": constant_score_arms(prediction_rows),
+        "alerts": alert_report(prediction_rows, [(record["arm"], record["seed"]) for record in records]),
         "unavailable_operational_metrics": {
             "false_alerts_per_day": "No timestamps or observation-window duration are available.",
             "detection_delay_seconds": "No event timestamps or attack-start annotations are available.",

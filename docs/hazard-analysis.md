@@ -33,7 +33,7 @@ flowchart TD
 
 | Hazard | What must hold | Checked today | Nothing yet |
 |---|---|---|---|
-| Silence is read as safety (`HAZ-001`) | The detector says "unknown" when it can't judge (`CONS-001`) | `evaluate` names models with one constant score, but doesn't fail | Events scored and up to when, stopped detector, missing input, delay |
+| Silence is read as safety (`HAZ-001`) | The detector says "unknown" when it can't judge (`CONS-001`) | Offline: `evaluate` and the result tables say "unknown" and why if no row was scored, all scores are equal, or one isn't a number | During use: events scored and up to when, stopped detector, missing input, delay |
 | Blind, but checks are green (`HAZ-002`) | Tests that can fail show what a model finds (`CONS-002`) | CI: supervised models learned, a planted shortcut is found. Evidence: kill tests of both JEPA comparisons | The JEPA arm's learning, long enough training, real traffic, an attacker who knows the detector |
 | | Training traffic has a known origin (`CONS-005`) | Approval flag and pinned hash for real data | Planted traffic in the training data, new model against old |
 | Alerts wrong or too many (`HAZ-003`) | A threshold counts only for similar traffic (`CONS-003`) | A threshold that finds too few attacks is refused, if the config sets a minimum | Alert rate during use, changed traffic |
