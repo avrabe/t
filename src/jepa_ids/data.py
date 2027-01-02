@@ -11,6 +11,7 @@ from .audit import audit_feature_vectors, audit_window_context, validate_source_
 from .config import canonical_json, sha256_bytes, sha256_file
 from .errors import GateError
 from .event import build_event_metadata, synthetic_event_labels, validate_event_metadata
+from .pattern import link_break_windows
 
 
 @dataclass
@@ -174,6 +175,12 @@ def _synthetic_dataset(config):
                 labels[indices] = group_labels
             row_ids = row_offset + np.arange(count, dtype=np.int64)
         source_indices = np.arange(count, dtype=np.int64) % capture_groups
+        if data_config.get("fixture") == "link_break":
+            x, labels = link_break_windows(rng, count, data_config)
+            families = np.where(labels == 1, "link_break", "benign")
+            raw_splits[split_name] = (x, labels, families, sources, row_offset + row_ids, None)
+            row_offset += count
+            continue
         if unit == "event":
             labels = synthetic_event_labels(count, source_indices, data_config["event"])
         x = rng.normal(0, 0.25, size=(count, sequence_length, features)).astype(np.float32)

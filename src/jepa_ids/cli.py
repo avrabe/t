@@ -9,6 +9,7 @@ from .config import config_digest, load_config, validate_config
 from .errors import GateError
 from .evidence import compare_runs, verify_run
 from .hardware import hardware_report
+from .pattern_check import run_pattern_check
 from .reference import download_reference, prepare_reference
 from .representation import check_representation_audit, write_representation_audit
 from .runner import run_training
@@ -56,6 +57,12 @@ def _parser():
     train.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"])
     train.add_argument("--approve-real-data", action="store_true")
     train.add_argument("--approval-note", default="")
+
+    pattern = subparsers.add_parser("pattern-check", help="Train on the link-break fixture, one run per data seed, and apply the rules of issue #33")
+    pattern.add_argument("--config", required=True)
+    pattern.add_argument("--output", required=True)
+    pattern.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"])
+    pattern.add_argument("--seeds", type=int, nargs="+", help="Data seeds to use instead of the config's")
 
     evaluate = subparsers.add_parser("evaluate", help="Verify run hashes and recompute saved-prediction metrics")
     evaluate.add_argument("--run-dir", required=True)
@@ -127,6 +134,8 @@ def main(argv=None):
                 "training_executed": False,
             })
             return 0
+        if args.command == "pattern-check":
+            return run_pattern_check(config, root, args.output, args.seeds)
         if args.command == "train":
             manifest = run_training(
                 config,
