@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "jepa-ids"
 version = "0.1.0"
 description = "Local software smoke prototype for JEPA-style network intrusion detection research"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.16"
 dependencies = ["numpy==2.6.0"]
 
