@@ -111,7 +111,7 @@ def main(argv=None):
             output = Path(args.output)
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(result["markdown"])
-            _print_json({"output": str(output), "runs": result["runs"]})
+            _print_json({"output": str(output), "runs": result["runs"], "partly_checked": result["partly_checked"]})
             return 0
         root = Path.cwd().resolve()
         config = load_config(args.config)

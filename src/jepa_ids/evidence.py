@@ -5,11 +5,17 @@ from pathlib import Path
 import numpy as np
 
 from .arms import base_arm_name, control_kind
-from .config import canonical_json, config_digest, sha256_bytes, sha256_file
-from .data import _array_hash, _counts
+from .config import canonical_json, config_digest, load_config, sha256_bytes, sha256_file
+from .data import _array_hash, _counts, load_dataset, split_manifest
 from .errors import GateError
 from .event import EVENT_METADATA_FIELDS, event_detection_metrics
+from .hardware import resolve_device
 from .metrics import alert_cells, alert_report, classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
+from .models import build_model, load_state_dict_json
+from .pattern import arm_view
+from .runner import _predict
+
+REFERENCE_MANIFEST = Path(__file__).resolve().parents[2] / "references" / "cic-ids2017-smoke.json"
 
 
 def _read_json(path):
@@ -180,6 +186,46 @@ def _verify_rows(config, splits, metrics, groups, errors):
             errors.append(f"saved decisions or thresholds don't follow from the scores {label}")
 
 
+def _score_again(root, config, manifest, splits, metrics, groups, errors):
+    """Make the data and every score again. Returns what couldn't be checked and why, or None.
+
+    An editor can change everything read here, so a skipped check must always be named in the result.
+    """
+    from .representation import LIMITS  # imports this module
+
+    checkpoints = {(record["arm"], str(record["seed"])): _read_json(root / record["checkpoint"]["path"]) for record in metrics["records"]}
+    hardware = manifest.get("hardware")
+    if not hardware or any(saved.get("hardware") != hardware for saved in (metrics, *checkpoints.values())):
+        errors.append("the hardware in the run manifest, metrics and checkpoints differs")
+        return None
+    if config["data"]["kind"] == "reference":
+        pinned = _read_json(REFERENCE_MANIFEST)["subset"]["sha256"]
+        if {config["data"]["reference_sha256"], manifest["data_sha256"]} != {pinned}:
+            errors.append("the data isn't the pinned reference subset")
+            return None
+        return "scores not made again: the reference data isn't in the repository"
+    loaded = load_dataset(config, root)
+    if loaded.data_sha256 != manifest["data_sha256"] or split_manifest(loaded) != splits:
+        errors.append("the saved data hashes can't be made again from the config")
+        return None
+    on_cpu = hardware["device"] == "cpu"
+    for (arm, seed, split), rows in groups.items():
+        name = "train" if split == "training" else split
+        label, data = f"for {arm} seed {seed} {split}", arm_view(arm, loaded)
+        for column, values in (("family", data.splits[name].families), ("source", data.splits[name].sources)):
+            if [row[column] for row in rows] != list(map(str, values)):
+                errors.append(f"{column} differs from the data made again {label}")
+        if not on_cpu:
+            continue
+        model = build_model(arm, len(data.feature_names), data.splits["train"].x.shape[1], config["model"], config["data"].get("event"))
+        load_state_dict_json(model, checkpoints[arm, seed]["state_dict"])
+        scores, _ = _predict(model, data.splits[name], resolve_device("cpu")[0], config["model"]["batch_size"])
+        difference = np.abs(scores - [float(row["score"]) for row in rows]).max()
+        if not difference <= LIMITS["score"]:
+            errors.append(f"saved scores differ from the checkpoint by {difference:.3g} {label}")
+    return None if on_cpu else f"scores not made again: the run says it was made on {hardware['device']}, and the limit is measured for CPUs only"
+
+
 def verify_run(run_dir):
     root = Path(run_dir).resolve()
     manifest = _read_json(root / "run-manifest.json")
@@ -207,6 +253,7 @@ def verify_run(run_dir):
             errors.append(f"byte count mismatch: {relative}")
     metrics = _read_json(root / "metrics.json")
     config = _read_json(root / "config.json")
+    load_config(root / "config.json")  # refuses an invalid one; older runs lack fields that have a default today
     splits = _read_json(root / "split-manifest.json")
     audit = _read_json(root / "data-audit.json")
     if config_digest(config) != manifest["config_sha256"]:
@@ -397,10 +444,12 @@ def verify_run(run_dir):
     for row in prediction_rows:
         groups.setdefault((row["arm"], row["seed"], row["split"]), []).append(row)
     _verify_rows(config, splits, metrics, groups, errors)
+    not_checked = None if errors else _score_again(root, config, manifest, splits, metrics, groups, errors)
     if errors:
         raise GateError("Evidence verification failed: " + "; ".join(errors))
     return {
-        "result": "PASS",
+        "result": "PARTIAL" if not_checked else "PASS",
+        "not_checked": not_checked,
         "run_id": manifest["run_id"],
         "artifacts_checked": len(manifest["artifacts"]),
         "records_checked": len(recomputed),
@@ -416,10 +465,10 @@ def compare_runs(run_dirs):
     runs = []
     for run_dir in run_dirs:
         root = Path(run_dir)
-        alerts = verify_run(root)["alerts"]
+        checked = verify_run(root)
         manifest = _read_json(root / "run-manifest.json")
         metrics = _read_json(root / "metrics.json")
-        runs.append({"manifest": manifest, "metrics": metrics, "path": str(root), "alerts": alerts})
+        runs.append({"manifest": manifest, "metrics": metrics, "path": str(root), "alerts": checked["alerts"], "checked": checked})
     if not runs:
         raise GateError("At least one run is required for comparison")
     lines = [
@@ -427,6 +476,7 @@ def compare_runs(run_dirs):
         "",
         "Descriptive smoke-run comparison only; no judge, acceptance decision, or research verdict is produced.",
         "",
+        *(f"**Partly checked:** {run['manifest']['run_id']}, {run['checked']['not_checked']}.\n" for run in runs if run["checked"]["not_checked"]),
         "| Run | Data SHA-256 | Arm | Seed | Test PR-AUC | Test recall | Test FPR |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: |",
     ]
@@ -439,4 +489,5 @@ def compare_runs(run_dirs):
                 f"{alert_cells(test, run['alerts'][f'{record["arm"]} seed {record["seed"]}'])} |"
             )
     lines.extend(["", "Different data hashes are not scientifically comparable; the table is an inventory, not a controlled cross-dataset benchmark.", ""])
-    return {"runs": [run["manifest"]["run_id"] for run in runs], "markdown": "\n".join(lines)}
+    partial = {run["manifest"]["run_id"]: run["checked"]["not_checked"] for run in runs if run["checked"]["not_checked"]}
+    return {"runs": [run["manifest"]["run_id"] for run in runs], "partly_checked": partial, "markdown": "\n".join(lines)}
