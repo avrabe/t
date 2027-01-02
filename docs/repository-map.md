@@ -74,6 +74,7 @@ Paths are relative to the repository root.
 - `src/jepa_ids/`: local data, model, training, metrics, reference, CLI, and evidence-verification code.
 - `configs/`: deterministic synthetic, five-arm calibration comparison, nine-arm P0 controls, six-arm Event-P1 controls, CPU representation controls, and gated reference smoke configurations.
 - `references/cic-ids2017-smoke.json`: pinned source, hashes, subset selection, features, labels, and source holdouts; CSV data is not committed.
+- `references/run-manifests.sha256`: hash of every committed run manifest, kept outside the run folders.
 - `scripts/`: isolated bootstrap, Rivet installation, checks, and synthetic/reference smoke helpers.
 - `evidence/`: complete measured smoke-run directories and descriptive comparisons, when present.
 - `tools/judge.py`: draft judge boundary; it is not an experiment result or an approved judge yet.
