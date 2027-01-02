@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ApprovalNoteTests(unittest.TestCase):
     def test_scripts_stop_without_an_approval_note(self):
+        # rivet: verifies REQ-016
         with tempfile.TemporaryDirectory() as temporary:
             for script in ("reference-smoke.sh", "audit-reference.sh"):
                 for note in (None, "", "  "):
@@ -28,6 +29,7 @@ class ApprovalNoteTests(unittest.TestCase):
                     self.assertIn("JEPA_IDS_APPROVAL_NOTE", result.stderr)
 
     def test_python_refuses_an_empty_note(self):
+        # rivet: verifies REQ-016
         config = load_config(ROOT / "configs" / "reference-smoke.json")
         for note in ("", "  "):
             with self.assertRaisesRegex(GateError, "approval-note"):
