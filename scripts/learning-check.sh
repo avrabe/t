@@ -7,7 +7,7 @@
 # below it. Trained arms measure 1.0 and random_temporal 0.542; the base rate is
 # 0.5. Every supervised arm counts: without training, supervised_mlp once reached
 # 0.976 by luck, while the other two fell below 0.5.
-# Not covered: temporal_jepa (owner decision, 30 December 2026). If only its
+# Not covered: temporal_jepa (see the decision in issue #13). If only its
 # pretraining or the detector's training breaks, this check stays green.
 #
 # Run `jepa_ids evaluate` on the same folder first; it checks that metrics.json
