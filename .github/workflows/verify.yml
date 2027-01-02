@@ -13,19 +13,22 @@ env:
   PYTHONDONTWRITEBYTECODE: 1
 
 jobs:
-  verify:
+  tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13', '3.14', '3.15']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
       - name: Install Python dependencies
         id: python
         run: |
-          python3 -m pip install --disable-pip-version-check --upgrade pip
-          python3 -m pip install --disable-pip-version-check 'numpy>=1.26'
-          python3 -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+          bash scripts/install-python.sh python3
           (grep -m1 'model name' /proc/cpuinfo || uname -m) && python3 -c 'import torch; print("torch cpu capability:", torch.backends.cpu.get_cpu_capability())'
       - name: Install the pinned Rivet binary
         env:
@@ -61,6 +64,9 @@ jobs:
       - name: Run Rivet oracles
         if: ${{ !cancelled() }}
         run: scripts/check.sh rivet
+      - name: Check shell scripts
+        if: ${{ !cancelled() }}
+        run: shellcheck scripts/*.sh
       - name: Run synthetic training and evidence smoke
         if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |
@@ -103,3 +109,13 @@ jobs:
       - name: Verify committed measured evidence
         if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: JEPA_IDS_PYTHON=python3 scripts/check.sh evidence audit compare
+
+  # The branch rule requires a check called "verify". It is green only if all
+  # four Python versions are.
+  verify:
+    if: always()
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.tests.result }}" = "success"

@@ -9,13 +9,7 @@ export PYTHONDONTWRITEBYTECODE=1
 if [[ ! -x "$VENV/bin/python" ]]; then
   "$PYTHON" -m venv "$VENV"
 fi
-"$VENV/bin/python" -m pip install --disable-pip-version-check --upgrade pip
-"$VENV/bin/python" -m pip install --disable-pip-version-check 'numpy>=1.26'
-if [[ "$(uname -s)" == "Darwin" ]]; then
-  "$VENV/bin/python" -m pip install --disable-pip-version-check 'torch>=2.2'
-else
-  "$VENV/bin/python" -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
-fi
+bash "$ROOT/scripts/install-python.sh" "$VENV/bin/python"
 cd "$ROOT"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 "$VENV/bin/python" -m jepa_ids hardware

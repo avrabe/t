@@ -85,7 +85,7 @@ class CheckScriptTests(unittest.TestCase):
         setup, checks = workflow.split("      - name: Check configs\n")
         self.assertIn("        id: python\n", setup)
         steps = ("      - name: Check configs\n" + checks).split("      - name: ")[1:]
-        self.assertEqual(14, len(steps))
+        self.assertEqual(15, len(steps))
         for step in steps:
             self.assertRegex(step, r"\n        if: \$\{\{ !cancelled\(\)", step.splitlines()[0])
         for part in PARTS:
