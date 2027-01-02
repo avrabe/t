@@ -13,8 +13,15 @@ dist/
 
 # Data files and run output outside evidence/ must not be committed accidentally.
 *.csv
+*.pcap
+*.pcapng
+*.parquet
+*.npz
 run-output/
 run-outputs/
 runs/
+jepa-ids-*-output/
+jepa-ids-reference-work/
+jepa-ids-reference-audit.json
 # Project evidence remains tracked, including CSVs and run directories.
 !evidence/**
