@@ -1,0 +1,176 @@
+{
+  "approval": {
+    "note": "not required for synthetic data",
+    "real_data": false
+  },
+  "artifacts": {
+    "checkpoints/dependency_control-seed42.json": {
+      "bytes": 6752,
+      "sha256": "04b584efbde38f524acf9014c3de138d9cc47c6196f128d989708f17fea70b2b"
+    },
+    "checkpoints/dependency_control-seed43.json": {
+      "bytes": 6752,
+      "sha256": "b68029c6c3541b4502e46a1dfdfa58375d9cf7224409aa9c593e37eb199dd217"
+    },
+    "checkpoints/dependency_control-seed44.json": {
+      "bytes": 6752,
+      "sha256": "837e24f882266ff209de3774dd85258993a0c994130d92014ef03b72f1fda09b"
+    },
+    "checkpoints/frequency_control-seed42.json": {
+      "bytes": 5831,
+      "sha256": "bea47d75a8a06e6ac85cc8f7da8a99d543f41f9ce2f47750d7dc379ffe4722fd"
+    },
+    "checkpoints/frequency_control-seed43.json": {
+      "bytes": 5831,
+      "sha256": "0fb2abbfa3d7419ad5f514f0794fef1acb2b3a1576b250ea874877f46bda94e8"
+    },
+    "checkpoints/frequency_control-seed44.json": {
+      "bytes": 5831,
+      "sha256": "c8df0d529226b40fb3fc2853c35267240a5fce97efa0f35d59f40abb0b84572a"
+    },
+    "checkpoints/pca_control-seed42.json": {
+      "bytes": 5446,
+      "sha256": "9b97c9699d1da67df32e429da54116542b2e25cf2a1d7e92c74f586e69ec144d"
+    },
+    "checkpoints/pca_control-seed43.json": {
+      "bytes": 5445,
+      "sha256": "351ff26cfcdb6d9840f6f7ae2bbad310db691efefa10f5721ee454d8aace1af3"
+    },
+    "checkpoints/pca_control-seed44.json": {
+      "bytes": 5446,
+      "sha256": "a57c0fecc7b3a7fbd25eb011620fab600426a417bd7af5a52b0e926e13673bcf"
+    },
+    "checkpoints/quantile_control-seed42.json": {
+      "bytes": 5300,
+      "sha256": "6d4654aa471e7d04885429f1dd44f5256cab91ea1323ad6c23f4cd3a3f9886ac"
+    },
+    "checkpoints/quantile_control-seed43.json": {
+      "bytes": 5299,
+      "sha256": "6f8e516a5621f543306115b4e56248dac305eaf6b97a303d1d83075f69b3156c"
+    },
+    "checkpoints/quantile_control-seed44.json": {
+      "bytes": 5300,
+      "sha256": "9fc093d07017b576f74e6bd9255b7753dbde724a7d76503b395af071adb27772"
+    },
+    "checkpoints/supervised_linear-seed42.json": {
+      "bytes": 7083,
+      "sha256": "166b17550a008b0aee4bebc90994f093c2c592517ec2b3a37ca6bca789ca7627"
+    },
+    "checkpoints/supervised_linear-seed43.json": {
+      "bytes": 7079,
+      "sha256": "b3fc59a4881045d1301b11c62a5bacea27da77179b61b4e1199360a6d7122504"
+    },
+    "checkpoints/supervised_linear-seed44.json": {
+      "bytes": 7072,
+      "sha256": "7714179794027a0c05704a49948df3629654cd230ef2da5fa83e677137820739"
+    },
+    "checkpoints/supervised_mlp-seed42.json": {
+      "bytes": 11126,
+      "sha256": "b4a8ae56f578d81d1307d87d0892d0548395fa2bf5eea05f00a1e5ec525f0c3a"
+    },
+    "checkpoints/supervised_mlp-seed43.json": {
+      "bytes": 10870,
+      "sha256": "c0eb23a42156fa6b483d4bfaf022965e2ac6498de80cbace3e595da7f798aa8d"
+    },
+    "checkpoints/supervised_mlp-seed44.json": {
+      "bytes": 10805,
+      "sha256": "2c4045cd4baad04fe07228175f5fd119a5206be049f94433a6892247bca42c90"
+    },
+    "comparison.md": {
+      "bytes": 2333,
+      "sha256": "b833041d32949c7d1a40efcfd42bdfdec926193bb80bd1cf5b332495b976e3e3"
+    },
+    "config.json": {
+      "bytes": 1350,
+      "sha256": "93f7dc8cc807f78ffe1a05d42ed78a9be45891ae8d22ccbb22cbd5c5e1c4f670"
+    },
+    "data-audit.json": {
+      "bytes": 4120,
+      "sha256": "8ad91f1cfedf6fa798535496af8c758874c25193f9c7e0c1bcca1b34f28704e1"
+    },
+    "grouped-folds.json": {
+      "bytes": 4709,
+      "sha256": "356ff791654563388edfd7184e5ec5056f9b84b7309fe452d0ae6d803d72c2c3"
+    },
+    "metrics.json": {
+      "bytes": 519787,
+      "sha256": "a9dc72e67504c39b76a8f8e1b1743e2c90b06daaaecd94bffd40dfebb08d5397"
+    },
+    "predictions.csv": {
+      "bytes": 212455,
+      "sha256": "cdacd4caebca3fe6652fcc3019ebf13f2134df65e9178122aaf2d276fda789d7"
+    },
+    "preprocessing.json": {
+      "bytes": 847,
+      "sha256": "6e4a1cba3dc54a5820a5b5ec881ab5fdeab3c1797ef79d154e6fcc183e20c48e"
+    },
+    "split-manifest.json": {
+      "bytes": 8975,
+      "sha256": "e065435f3e2915dd5bdf9772d17d2f99bcc9145b4c04233589a795671324cbfc"
+    }
+  },
+  "claim_level": "software_smoke_only",
+  "code": {
+    "commit": "b87bba4ff8bd5d5f65702403a03b7b8b647e788d",
+    "dirty": false
+  },
+  "completed_at": "2027-01-02T10:28:55.319821+00:00",
+  "config_sha256": "2ecd67a2c27ba76606b67d808135153b5e9cf1f741c2cab0cef7909981cd8814",
+  "data_sha256": "083a0d671711e0d61181ab22911aa5b4184534eab1ae74ea63ccbac5a573cc0a",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "format": "jepa-ids-run-manifest-v1",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "arm64",
+    "mps_available": true,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "requested_device": "cpu",
+    "torch": "2.16.0"
+  },
+  "resource_usage": {
+    "cloud_cost": null,
+    "cloud_cost_reason": "Local batch only; no managed job, paid API call, or cloud spending was used.",
+    "parameter_counts": {
+      "dependency_control": 0,
+      "frequency_control": 0,
+      "pca_control": 0,
+      "quantile_control": 0,
+      "supervised_linear": 9,
+      "supervised_mlp": 161
+    },
+    "trainable_parameter_counts": {
+      "dependency_control": 0,
+      "frequency_control": 0,
+      "pca_control": 0,
+      "quantile_control": 0,
+      "supervised_linear": 9,
+      "supervised_mlp": 161
+    },
+    "training_seconds_total": 1.0165371275506914
+  },
+  "root_relative_output": "event-controls",
+  "run_id": "16b157d3028a4588",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "software": {
+    "numpy": "2.6.0",
+    "python": "3.15.2",
+    "torch": "2.16.0"
+  },
+  "split_counts": {
+    "calibration": 32,
+    "test": 32,
+    "train": 96,
+    "validation": 32
+  },
+  "split_manifest_sha256": "083a0d671711e0d61181ab22911aa5b4184534eab1ae74ea63ccbac5a573cc0a",
+  "started_at": "2027-01-02T10:28:54.153927+00:00"
+}

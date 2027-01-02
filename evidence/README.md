@@ -128,7 +128,7 @@ The central `temporal_jepa` means are PR-AUC 0.929493 and recall 0.666667; weak 
 
 Two other arms have a predictor effective rank near 1 of 8 (`representation-controls/metrics.json`): `temporal_target_intermediate` in all seeds (seed 43 1.031, seed 42 1.041, seed 44 1.045) and `temporal_target_multidepth` in two of three (seed 42 1.052, seed 43 1.053, seed 44 1.413). On the validation split their predictor outputs vary along almost one direction only. Single seeds of other arms are low too: `temporal_value_only` seed 44 1.068, `temporal_hybrid` seed 43 1.122 and seed 44 1.127. Rank does not track the scores here: the intermediate arm is perfect on the clean test split, while the multi-depth arm finds no attack with seed 43 and is perfect with seed 42, at almost the same rank (chief issue #18).
 
-Stopping rule (`model` section of the P0, Event-P1 and representation configs): a training phase ends at its maximum epoch count, or earlier after `plateau_patience: 3` epochs in a row in which the training loss doesn't fall more than `plateau_min_delta: 0.0001` below its best value so far. The maximum is 12 epochs for pretraining, 4 for supervised baselines (`baseline_epochs`) and 3 for detectors on a frozen encoder (`detector_epochs`). The weights of the last epoch are used, not those of the best. With a patience of 3, a phase can stop after its fourth epoch at the earliest, so the rule can shorten pretraining only. The supervised baselines always ran all 4 epochs, and their training loss was still falling by 6.8 to 37.1 percent in the last one; they may be undertrained, and the budgets were not tuned. The three older configs (`smoke`, `comparison`, `reference-smoke`) have no plateau rule and always train for the full epoch count (chief issue #18).
+Stopping rule (`model` section of the P0, Event-P1 and representation configs): a training phase ends at its maximum epoch count, or earlier after `plateau_patience: 3` epochs in a row in which the training loss doesn't fall more than `plateau_min_delta: 0.0001` below its best value so far. The maximum is 12 epochs for pretraining, 4 for supervised baselines (`baseline_epochs`) and 3 for detectors on a frozen encoder (`detector_epochs`). The weights of the last epoch are used, not those of the best. With a patience of 3, a phase can stop after its fourth epoch at the earliest, so the rule can shorten pretraining only. The supervised baselines always ran all 4 epochs, and their training loss was still falling by 6.8 to 37.1 percent in the last one, and the budgets were not tuned. Four epochs are too few: see [the run with 100 epochs](#supervised-baselines-with-100-epochs). The three older configs (`smoke`, `comparison`, `reference-smoke`) have no plateau rule and always train for the full epoch count (chief issue #18).
 
 The older optimizer-step-matched wording remains in `src/jepa_ids/representation.py` (in the audit's limitations) and in the committed representation metrics, audit JSON, and temporal checkpoints. New runs write the corrected text from `src/jepa_ids/runner.py`. Changing the text in `representation.py` would also change the committed audit file it is compared with, so it stays open (chief issue #16). No evidence data files are rewritten.
 
@@ -148,6 +148,29 @@ The independent CPU audit reloaded every checkpoint, reproduced clean evidence, 
 Value-only, hybrid, and intermediate-target arms are perfect on this clean fixture, while pure latent and multi-depth trail on PR-AUC/recall. The robustness result is deliberately negative: hybrid and intermediate drop to zero mean suppression recall, pure latent reaches only 0.020833, and multi-depth reaches 0.166667. High clean scores and high embedding cosine therefore do not establish rare-signal preservation or robustness. No arm was tuned after seeing these results. The suppression fixture is an offline synthetic interpolation toward a training-only benign centroid, not a realizable network attack or operational evaluation.
 
 `shift-audit.json` reports zero exact transformed-vector overlap, overlapping synthetic source names, disjoint fine-grained attack families but shared coarse `attack` labels, and concept shift as `not_evaluated`; `confirmatory` remains false. The source run contains 33 hashed artifacts, 24 arm/seed records, and 2,304 predictions. The independent representation manifest contains three hashed artifacts, 96 arm/seed/condition results, and 3,072 predictions. Full metrics, losses, thresholds, family breakdowns, embeddings, and negative results are under `representation-controls/`; this is software smoke evidence, not EXP-002, EXP-003, EXP-005, Phase C, or an IDS verdict.
+
+## Supervised baselines with 100 epochs
+
+**Four epochs are too few for the supervised baselines.** With up to 100 epochs, four of nine arm and seed pairs leave the limits that issue #53 fixed before the run: at most 1 of 32 test decisions changed, PR-AUC changed by less than 0.02, and at most 1 of 16 attacks with the signal suppressed. Only `baseline_epochs` was changed; the other arms made the same decisions as before.
+
+| Arm | Seed | Epochs | Changed test decisions | Test PR-AUC | Test Brier score | Attacks found with the signal suppressed | Limits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `supervised_linear` (events) | 42 | 100, still improving | 0 | 1.000 → 1.000 | 0.159 → 0.006 | | within |
+| `supervised_linear` (events) | 43 | 100, still improving | 7 | 0.214 → 1.000 | 0.244 → 0.008 | | over |
+| `supervised_linear` (events) | 44 | 100, still improving | 0 | 1.000 → 1.000 | 0.185 → 0.007 | | within |
+| `supervised_mlp` (events) | 42 | 74 | 2 | 0.911 → 1.000 | 0.109 → 0.001 | | over |
+| `supervised_mlp` (events) | 43 | 65 | 1 | 1.000 → 1.000 | 0.063 → 0.001 | | within |
+| `supervised_mlp` (events) | 44 | 63 | 4 | 0.976 → 1.000 | 0.079 → 0.000 | | over |
+| `supervised_temporal` (windows) | 42 | 25 | 0 | 1.000 → 1.000 | 0.047 → 0.001 | 3 → 0 of 16 | over |
+| `supervised_temporal` (windows) | 43 | 29 | 0 | 1.000 → 1.000 | 0.053 → 0.000 | 0 → 0 of 16 | within |
+| `supervised_temporal` (windows) | 44 | 22 | 0 | 1.000 → 1.000 | 0.047 → 0.000 | 0 → 0 of 16 | within |
+
+- **Settled:** the MLP and the temporal model stopped by the plateau rule, and three of their six pairs are over a limit.
+- **Not settled:** the linear event model still improved in epoch 100, by 1.1 to 1.2 percent, so its final level is unknown.
+- **The tables above understate the supervised event models.** Longer training didn't make `supervised_temporal` more robust: with the signal suppressed it now finds 0 of 48 attacks, before 3. `temporal_jepa` finds 1 of 48 in both runs; none of these numbers is good.
+- **Still open:** the detectors on frozen encoders, JEPA's included, train for 3 epochs only. A fair comparison needs enough epochs on both sides, chosen from the training loss and not from test results.
+
+Runs: `16b157d3028a4588` (events) and `dd6fcdd7e8e93714` (windows), made at `b87bba4` on an Apple processor (CPU) with the configs `event-controls-100-epochs.json` and `representation-controls-100-epochs.json`. A control with the unchanged configs gave all 7,104 saved decisions again, with scores at most 1.2e-7 apart. To stay small, `baseline-epochs-100/` holds configs, manifests, metrics and predictions only, without checkpoints and embeddings, so `evaluate` can't check these two folders. This is one small synthetic data set per config and says nothing about real traffic.
 
 ## Reference provenance and data-quality audits
 

@@ -1,0 +1,208 @@
+{
+  "approval": {
+    "note": "not required for synthetic data",
+    "real_data": false
+  },
+  "artifacts": {
+    "checkpoints/random_temporal-seed42.json": {
+      "bytes": 9791,
+      "sha256": "8b320da1121e4c9f4685c55a853619460e7fee84119ae38a94a25ff1721cece8"
+    },
+    "checkpoints/random_temporal-seed43.json": {
+      "bytes": 9779,
+      "sha256": "672c7ad60f79a61855b086485d936cea12bcdc561db4f464897b8ff91c744b24"
+    },
+    "checkpoints/random_temporal-seed44.json": {
+      "bytes": 9785,
+      "sha256": "3088f9b0df4783c171a769fd3a0225147d7d2c8daa0f4ace45822d4dc9d87708"
+    },
+    "checkpoints/supervised_temporal-seed42.json": {
+      "bytes": 10339,
+      "sha256": "db9b0df4ab0e15f51d9ddcd2892d148c6badf8576f8cba5a614caaf6d7490218"
+    },
+    "checkpoints/supervised_temporal-seed43.json": {
+      "bytes": 10455,
+      "sha256": "3e2cdee3535227e46e17697f9280fc0d8c00f39727cb04b9dfbd0bf683393fcd"
+    },
+    "checkpoints/supervised_temporal-seed44.json": {
+      "bytes": 10269,
+      "sha256": "04fb5dcaca01ba7683f8df499e9f80e738f03de9b16c0cf21c238e5ce0be00ed"
+    },
+    "checkpoints/temporal_hybrid-seed42.json": {
+      "bytes": 22192,
+      "sha256": "e05b96c93c48b2ffde3051b4a172763d2a6ee95b0ab958a37e493f3f0f589313"
+    },
+    "checkpoints/temporal_hybrid-seed43.json": {
+      "bytes": 22195,
+      "sha256": "ed51ba3c441a8ce8e5ecce21c4fac113c753c622d07e769170ce998705206644"
+    },
+    "checkpoints/temporal_hybrid-seed44.json": {
+      "bytes": 22184,
+      "sha256": "fd5e8a53737d91fd7abbee87fc34894125034b11171f2dc9e3e9f5d860865e86"
+    },
+    "checkpoints/temporal_jepa-seed42.json": {
+      "bytes": 22247,
+      "sha256": "7791496bed1f73b7a71e17bc467d3f8573ecb23c27e3179b1e986e583726b173"
+    },
+    "checkpoints/temporal_jepa-seed43.json": {
+      "bytes": 22324,
+      "sha256": "47317a2cb1d53b5731d8f32fd3ce1c6e2030ed698473c28f36e7e5cd261c40c3"
+    },
+    "checkpoints/temporal_jepa-seed44.json": {
+      "bytes": 22146,
+      "sha256": "61d9da8064cfe712cf40b373227b2bfd4100c33f9931d23ed541b7e819737d96"
+    },
+    "checkpoints/temporal_latent_zero-seed42.json": {
+      "bytes": 21856,
+      "sha256": "4f8b8977b52580f2bdfbc8cfc43da6ad699ff678cb84849fc67c6058e8d67d61"
+    },
+    "checkpoints/temporal_latent_zero-seed43.json": {
+      "bytes": 21825,
+      "sha256": "cfd8034241e876eb7f9e586723ffbfcf80997a9b834254f61c74334e48735ef3"
+    },
+    "checkpoints/temporal_latent_zero-seed44.json": {
+      "bytes": 21860,
+      "sha256": "5031a8a27e7d690c068b9c755cd4a53b399a814cb789faeaae6eac1c25ed7de0"
+    },
+    "checkpoints/temporal_target_intermediate-seed42.json": {
+      "bytes": 22340,
+      "sha256": "9d9a5a6fa16dd7e6b852ceafa52d0092dffb94b93b1a45af678e5de50d6f7e20"
+    },
+    "checkpoints/temporal_target_intermediate-seed43.json": {
+      "bytes": 22244,
+      "sha256": "0d1536ab7a4aa9c5c1bcc52138eec96ab236ea980c50bc1cbf311e7888eee158"
+    },
+    "checkpoints/temporal_target_intermediate-seed44.json": {
+      "bytes": 22200,
+      "sha256": "59e2d0a3b7d66e9bffa09bb4dfe91719672731bd7fee405c0e7e7bb6ec78c557"
+    },
+    "checkpoints/temporal_target_multidepth-seed42.json": {
+      "bytes": 22288,
+      "sha256": "0ca5c64f0354fa306f839f37601dc328409fdb71e2040ec928c3423b34e2f00f"
+    },
+    "checkpoints/temporal_target_multidepth-seed43.json": {
+      "bytes": 22252,
+      "sha256": "4b176cd4d95f77bdb5e381c8697f8ae984c2096c5c5bc98cdfbd702f36b1ef3c"
+    },
+    "checkpoints/temporal_target_multidepth-seed44.json": {
+      "bytes": 22165,
+      "sha256": "d480fad9c9fe9d6156bf1e677a7dd96786455efa1865e6bf0a1559832887abf2"
+    },
+    "checkpoints/temporal_value_only-seed42.json": {
+      "bytes": 22295,
+      "sha256": "a5812120da078602bb4ab621ce007484f361f1b71f07d5383d2c029e3d3ed0d9"
+    },
+    "checkpoints/temporal_value_only-seed43.json": {
+      "bytes": 22334,
+      "sha256": "910641397abfe465e7baa8f9b939b8001198278fab8f60c460698b7dad39d384"
+    },
+    "checkpoints/temporal_value_only-seed44.json": {
+      "bytes": 22336,
+      "sha256": "eb6f9284accf53c94a746753b2e507a991a54a602d0f33c731ae860b79fb4e49"
+    },
+    "comparison.md": {
+      "bytes": 2858,
+      "sha256": "fc5480812efe802a0ac15fa8731e729f6f767ae114e31ae4818a1b03fa16b928"
+    },
+    "config.json": {
+      "bytes": 2674,
+      "sha256": "572bc233de69282395bf4709266825b3e50cd7e90c8214511b372e8f73f3a1b1"
+    },
+    "data-audit.json": {
+      "bytes": 824,
+      "sha256": "b31992002844d680cfe52986a8fe894e56e91139e6871e69334e97113e6d7845"
+    },
+    "grouped-folds.json": {
+      "bytes": 4406,
+      "sha256": "93aa2ce93f07b00bbefdc554bef3bb9a3b90f970e57aebda62af3df2536d2687"
+    },
+    "metrics.json": {
+      "bytes": 572090,
+      "sha256": "a89d0be02631775febfa7a10f7e5a5bd3f6f39e81858131da64272b383e3948b"
+    },
+    "predictions.csv": {
+      "bytes": 253456,
+      "sha256": "93b7ad33e23e7a83f0e9ba3182a838778cdb1d410f1f370813310bd4d9e5a2b0"
+    },
+    "preprocessing.json": {
+      "bytes": 848,
+      "sha256": "0a74f660eb43cac42ddc452327c94232de859d10213d94098f58e2ff3c5f8c87"
+    },
+    "shift-audit.json": {
+      "bytes": 8162,
+      "sha256": "0fa387b96e3d38e9586b8e7438ebdcce41a6c73f01b79f376c7facdfa03faa7a"
+    },
+    "split-manifest.json": {
+      "bytes": 3533,
+      "sha256": "343eb6a833d91458f9e31ab70733da64ee209f1907350261b04ce638a8f6d730"
+    }
+  },
+  "claim_level": "software_smoke_only",
+  "code": {
+    "commit": "b87bba4ff8bd5d5f65702403a03b7b8b647e788d",
+    "dirty": false
+  },
+  "completed_at": "2027-01-02T10:28:57.801578+00:00",
+  "config_sha256": "8dec74ae8cb083bb1eb923c44e71aa1aa15f4b8233e9e389407861d724a90024",
+  "data_sha256": "14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa",
+  "experiment_status": "not_frozen_not_a_research_verdict",
+  "format": "jepa-ids-run-manifest-v1",
+  "hardware": {
+    "cuda_available": false,
+    "device": "cpu",
+    "hardware_note": "Availability and selection are reported here; MPS execution is marked tested only after a completed training run.",
+    "machine": "arm64",
+    "mps_available": true,
+    "mps_selected": false,
+    "mps_tested": false,
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "requested_device": "cpu",
+    "torch": "2.16.0"
+  },
+  "resource_usage": {
+    "cloud_cost": null,
+    "cloud_cost_reason": "Local batch only; no managed job, paid API call, or cloud spending was used.",
+    "parameter_counts": {
+      "random_temporal": 153,
+      "supervised_temporal": 153,
+      "temporal_hybrid": 441,
+      "temporal_jepa": 441,
+      "temporal_latent_zero": 441,
+      "temporal_target_intermediate": 441,
+      "temporal_target_multidepth": 441,
+      "temporal_value_only": 441
+    },
+    "trainable_parameter_counts": {
+      "random_temporal": 9,
+      "supervised_temporal": 153,
+      "temporal_hybrid": 9,
+      "temporal_jepa": 9,
+      "temporal_latent_zero": 9,
+      "temporal_target_intermediate": 9,
+      "temporal_target_multidepth": 9,
+      "temporal_value_only": 9
+    },
+    "training_seconds_total": 0.9283116285223514
+  },
+  "root_relative_output": "representation-controls",
+  "run_id": "dd6fcdd7e8e93714",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "software": {
+    "numpy": "2.6.0",
+    "python": "3.15.2",
+    "torch": "2.16.0"
+  },
+  "split_counts": {
+    "calibration": 32,
+    "test": 32,
+    "train": 96,
+    "validation": 32
+  },
+  "split_manifest_sha256": "14e779a7de3bd6c3f22cd91dd2d6f609c145ea24f291020ff5e1b888c004dafa",
+  "started_at": "2027-01-02T10:28:56.651777+00:00"
+}
