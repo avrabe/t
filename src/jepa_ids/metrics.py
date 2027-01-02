@@ -92,6 +92,15 @@ def calibration_metrics(y, scores, bins=10):
     return {"brier_score": brier, "expected_calibration_error": float(ece), "calibration_bins": bins}
 
 
+def constant_score_arms(rows):
+    """Arm and seed pairs that give every test row the same score, so their metrics say nothing."""
+    scores = {}
+    for row in rows:
+        if row["split"] == "test":
+            scores.setdefault(f"{row['arm']} seed {row['seed']}", set()).add(float(row["score"]))
+    return sorted(name for name, values in scores.items() if len(values) == 1)
+
+
 def classification_metrics(y, scores, threshold):
     y = np.asarray(y, dtype=np.int64)
     scores = np.asarray(scores, dtype=np.float64)

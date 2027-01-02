@@ -8,7 +8,7 @@ from .arms import base_arm_name, control_kind
 from .config import canonical_json, config_digest, sha256_bytes, sha256_file
 from .errors import GateError
 from .event import EVENT_METADATA_FIELDS, event_detection_metrics
-from .metrics import classification_metrics, family_classification_metrics, select_validation_threshold
+from .metrics import classification_metrics, constant_score_arms, family_classification_metrics, select_validation_threshold
 
 
 def _read_json(path):
@@ -368,6 +368,7 @@ def verify_run(run_dir):
         "artifacts_checked": len(manifest["artifacts"]),
         "records_checked": len(recomputed),
         "predictions_checked": len(prediction_rows),
+        "constant_score_arms": constant_score_arms(prediction_rows),
         "claim_level": manifest["claim_level"],
         "note": "Hashes and saved-prediction metrics verified; this is not independent model training or a research verdict.",
     }
